@@ -8,6 +8,8 @@ var prop
 var flash
 var wrist
 var forearm
+const Exchange=preload("res://Game/Exchange.gd")
+var spare
 var insert
 var phase=0.
 var lean=0.
@@ -20,6 +22,9 @@ func equip(node,style,arms=false):
 	Classic.model(prop,style,false,arms)
 	insert=piece(prop)
 	Classic.model(insert,style,true,arms)
+	spare=piece(prop)
+	Classic.model(spare,style,true,arms)
+	spare.visible=false
 	if arms:
 		wrist=piece(prop)
 		forearm=Cast.attach(wrist,0,true)
@@ -114,7 +119,7 @@ func drive(u,d):
 	floor_last=ground
 	last_vy=v.y
 	v.y=0.
-	pose(u.age,d,v,u.crouching,u.pitch,u.kick,sin(PI*u.loading/u.duration),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
+	pose(u.age,d,v,u.crouching,u.pitch,u.kick,Exchange.arc(u.reload_phase()),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
 
 func animate(t,d,speed,crouch,pitch,kick,reloading,dead):
 	pose(t,d,Vector3.FORWARD*speed,crouch,pitch,kick,reloading,dead)
@@ -191,7 +196,12 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var shift=cos(cycle)*stride
 	var push=sin(cycle)*stride
 	var pulse=sin((t+identity*1.83)*(1.91+.048*identity))
-	var brace=clampf(hit*2.8,0.,1.)*(1.-sink)
+	var recoil_side=u.reaction if u else side
+	var brace=hit*(1.-sink)
+	var twist=brace*recoil_side
+	if u: brace*=.87+.29*sin(u.last_hurt*28.)
+	var recoil=u.impulse if u else Vector3.ZERO
+	var t_reload=u.reload_phase() if u and !dead else 0.
 	var bounce=(.5+.5*cos(2.*cycle))*stride
 	var drop=.044+lean*.394+(.031+.055*dash)*bounce+.012*stride+.133*impact+.065*slide_amount
 	if u and !u.idx: drop-=.031*(1.-stride)*(1.-lean)
@@ -201,23 +211,26 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var pelvis=Quaternion.from_euler(Vector3(-.045*lean,-.134*push-.19*turn+.14*dir.x*stride,.047*shift))
 	skeleton.set_bone_pose_rotation(0,pelvis)
 	var hip=pivot(0,pelvis)
-	var pitch_body=clampf(pitch,-1.,1.)*.45-.065-.095*stride-.151*dash-.25*lean+kick*.014+.108*brace-.17*impact-.12*vault
-	var torso=Quaternion.from_euler(Vector3(pitch_body+.008*pulse,.063*push+.095*turn-.038*reloading,-.036*shift-.12*dir.x*stride-.08*turn+.082*brace*side))
+	var pitch_body=clampf(pitch,-1.,1.)*.45-.065-.095*stride-.151*dash-.25*lean+kick*.014+.214*brace+recoil.y-.17*impact-.12*vault
+	var torso=Quaternion.from_euler(Vector3(pitch_body+.008*pulse,.063*push+.095*turn-.125*reloading+.19*twist,-.036*shift-.12*dir.x*stride-.08*turn+.172*twist))
 	var waist=pelvis.inverse()*torso
 	skeleton.set_bone_pose_rotation(1,waist)
 	chest.transform=hip*pivot(1,waist)
 	var glance=(.122*sin(.78*t+identity)+.067*sin(1.41*t))*(1.-stride*.8)
 	var lift=.048+.16*lean+.05*stride+.085*dash
 	skeleton.set_bone_pose_rotation(2,Quaternion.from_euler(Vector3(lift+pitch*.29-.18*sink,glance*.58+.088*turn,.029*shift)))
-	skeleton.set_bone_pose_rotation(3,Quaternion.from_euler(Vector3(.022+pitch*.21+.014*pulse-.19*reloading-.148*brace,glance*.61+.075*turn-.123*sink*side,.025*sin(t*.89+identity))))
+	skeleton.set_bone_pose_rotation(3,Quaternion.from_euler(Vector3(.022+pitch*.21+.014*pulse-.19*reloading-.31*brace,glance*.61+.075*turn-.12*twist-.123*sink*side+.15*twist,.025*sin(t*.89+identity))))
 	var beat=fposmod(t+1.12*identity,3.63+.154*identity)
-	blink=maxf(maxf(1.-smoothstep(.012,.116,absf(beat-.41)),sink),brace*.5)
+	blink=maxf(maxf(1.-smoothstep(.012,.116,absf(beat-.41)),sink),brace*1.65)
 	for j in 2:
 		skeleton.set_bone_pose_rotation(16+2*j,Quaternion(Vector3.RIGHT,-.519*blink))
 		skeleton.set_bone_pose_rotation(17+2*j,Quaternion(Vector3.RIGHT,.158*blink))
 	prop.position=Vector3(.058+.015*shift,1.377+.006*pulse+kick*.018-.103*dash+.026*push-.195*sink,-.389+.032*reloading)
 	prop.rotation=Vector3(-.13+pitch*.48+kick*.086-reloading*.67-.22*dash-.25*sink,.34+.107*dash+.042*stride+.02*sin(t*.96),-.056+.077*push-.17*reloading)
-	flash.visible=kick>.73 and !dead
+	prop.position+=Vector3(recoil.x-.041*twist,recoil.y-.057*brace,recoil.z)
+	prop.rotation+=Vector3(.79*reloading+recoil.y*2.4-.13*brace,.45*reloading-.18*twist,-.21*reloading+.2*twist)
+	var contact=Exchange.pose(self,t_reload,false)
+	flash.visible=kick>.73 and !dead and (!u or !u.game.cfg.dim)
 	for i in 2:
 		var sign_x=i*2.-1.
 		var b=4+6*i
@@ -242,7 +255,9 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		var shoe=Quaternion.from_euler(Vector3(toe,-.119*sign_x-.22*dir.x*stride,0))
 		pose_limb(b+3,hip.affine_inverse()*(foot-root.position),pelvis.inverse()*Vector3((.157+.16*lean)*sign_x,0,-1),pelvis.inverse()*shoe)
 		var goal=prop.transform*(Vector3(-.072,-.076,-.126) if i==0 else Vector3(.065,-.113,.224))
-		if i==0: goal+=Vector3(-.085,-.12,.209)*reloading
+		if i==0 and t_reload>0.:
+			var hold=smoothstep(.025,.185,t_reload)*(1.-smoothstep(.769,.96,t_reload))
+			goal=goal.lerp(prop.transform*contact,hold)
 		goal=goal.lerp(Vector3(.281*sign_x,1.042,-.301),sink)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())

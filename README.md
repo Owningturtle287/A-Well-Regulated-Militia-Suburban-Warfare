@@ -1,12 +1,28 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.6.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.6.5** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## New in 0.6.0
+## New in 0.6.5
+
+**Play → Start Match** lets you hear both teams across Mercer Bend. Stereo position, distance, walls and interiors shape the sound. Shot travel, drop and slowing now happen between frames. The game checks the full path at each physics step. Hit confirmation waits for contact.
+
+**Settings → Combat feedback** controls kick, directional flinch, blood overlay and other players’ shot volume. Damage adds a red texture at the edges of the screen. It clears during health recovery. Characters react through the torso, head, eyelids and arms.
+
+![Combat feedback settings](Docs/Captures/Feedback.jpg)
+
+**V** or **D-pad right** changes the game firing mode. The HUD now shows it in Free Roam too. **R** or **X** starts a reload after ammo has been used. The outgoing and incoming magazines are separate props moving with the glove. The player and other characters share the same animation clock.
+
+![Mid-reload in Free Roam](Docs/Captures/Release.jpg)
+
+**Classes** shows five match ratings. They determine damage, range, accuracy, mobility and fire rate. The exterior model has revised metal shading, a recessed front face, sharper sight details and a 4096 × 2048 procedural layer over the wood maps. These are game-specific visuals and fictional ratings.
+
+![Class ratings and model](Docs/Captures/Classes.jpg)
+
+## Movement and Free Roam
 
 **Play → Free Roam** opens Mercer Bend without bots or a clock. Try the controls at your own pace. A small display tracks your current movement and speed. Press H to hide it. Esc opens camera settings and a position reset.
 
@@ -32,9 +48,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.6.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.6.5.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.6.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.6.5.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -54,7 +70,7 @@ $Engine = Join-Path $env:LOCALAPPDATA 'SW-Tools/Godot-4.7.2'
 ./Build/Package.ps1 -EngineRoot $Engine -Configuration release
 ```
 
-Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.6.0 tag can publish a prerelease only if the checks succeed and the token has release permissions.
+Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.6.5 tag can publish a prerelease only if the checks succeed and the token has release permissions.
 
 For local development open project.godot or run these commands with the 4.7.2 editor available as godot.
 
@@ -62,12 +78,13 @@ For local development open project.godot or run these commands with the 4.7.2 ed
 godot --headless --import
 godot --headless --fixed-fps 60 --script Build/InputTests.gd
 godot --headless --fixed-fps 60 --script Build/MotionTests.gd
+godot --headless --fixed-fps 60 --script Build/FeedbackTests.gd
 godot --headless --fixed-fps 60 -- --smoke
 godot --headless --fixed-fps 60 -- --trials
 godot -- --captures
 ```
 
-The movement suite exercises the local motor, camera, visibility, clearance and menu transitions. The capture pass saves frames in the per-user game directory or the SW_CAPTURE_DIR directory. It uses a staged encounter and forces High. Test runs use dedicated preference files.
+The movement suite exercises the local motor, camera, visibility, clearance and menu transitions. The combat suite checks projectile timing and collisions, animation events, view settings, sound routing and reset behavior. The capture pass saves frames in the per-user game directory or the SW_CAPTURE_DIR directory. It uses a staged encounter and forces High. Test runs use dedicated preference files.
 
 ## Project guide
 
@@ -82,7 +99,7 @@ The movement suite exercises the local motor, camera, visibility, clearance and 
 
 ## Optional art tools
 
-The checked-in Art and Audio files are sufficient for Godot. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. Fit.py imports Build/Tailor.py. Run python3 Build/Badges.py from the project root to rebuild the name tapes. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
+The checked-in Art and Audio files are sufficient for Godot. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. Fit.py imports Build/Tailor.py. Run python3 Build/Badges.py from the project root to rebuild the name tapes. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. Run Build/ActionAudio.py after Build/Score.py to regenerate the combat audio. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
 
 Build/Wagon.py generates the crossover. Build/Lettering.py uses fontTools and the bundled typeface to make the relief mask. To regenerate the surface maps, run `python3 Build/SurfaceSource.py` then `python3 Build/Materials.py Surfaces` with curl and ImageMagick available. The first command downloads the source maps into Surfaces. Only the optimized set under Art is needed in the game.
 

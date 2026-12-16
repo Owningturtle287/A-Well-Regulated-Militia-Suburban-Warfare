@@ -367,8 +367,8 @@ func update_view(d):
 			frame_camera(target+Vector3(.085,.101+tilt*.19,-1.)*dist,target,38.)
 		"Classes":
 			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
-			var target=STAGE+Vector3(-2.775-.202*zoom,1.32-.059*zoom,16.89)
-			frame_camera(target+Vector3(0,.23-.177*zoom,-1.52+.862*zoom),target,43.)
+			var target=STAGE+Vector3(-2.72-.257*zoom,1.32-.059*zoom,16.89)
+			frame_camera(target+Vector3(0,.23-.177*zoom,-1.82+1.162*zoom),target,43.)
 			if has_pad: zoom_goal=clampf(zoom_goal+d*(Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)),0.,1.)
 			preview.rotation=Vector3(tilt,PI*.5+angle+.04+drift,.045)
 			if has_pad:
@@ -405,6 +405,7 @@ func _process(d):
 	if !automation or (harness and harness.visual):
 		update_view(d)
 		world.mirror_view(cam,cfg.quality,mode in ["Intro","Match","Results"] or review_camera)
+		lens.injury(player if mode=="Match" else null,cfg)
 		lens.update(cam,cam.position.x<160. and (mode in ["Intro","Match","Pause","Results"] or review_camera),cfg,d,automation)
 		sound.update(d)
 		ui.queue_redraw()

@@ -239,6 +239,16 @@ func classes():
 	txt(90,758,"Edits create or update Custom.",20,SOFT)
 	if g.menu_orig=="Pause": txt(90,791,"Changes apply on your next spawn.",21,GOLD)
 	if g.zoom<.22:
+		bar(685,100,810,129,Color("090e11dc"))
+		txt(708,133,"MATCH RATINGS    /    100",21,GOLD,true)
+		for i in R.PROFILE.size():
+			var key=R.PROFILE.keys()[i]
+			var v=R.PROFILE[key]
+			var at=710+155*i
+			txt(at,173,key.to_upper(),19,CHALK,true)
+			txt(at+133,173,v,21,GOLD,true,1)
+			bar(at,193,133,5,FAINT)
+			bar(at,193,1.33*v,5,GOLD)
 		bar(685,645,810,151,Color("090e11ee"))
 		var index=clampi(focus-1,0,3)
 		txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
@@ -253,7 +263,7 @@ func settings():
 	dim(.83)
 	header("Settings","Player preferences")
 	row(90,230,710,60,"Section","Page",g.GROUPS[g.page],true)
-	if g.page<4 or g.page==g.CAMERA_PAGE:
+	if g.page<4 or g.page>=g.CAMERA_PAGE:
 		for i in g.OPTIONS[g.page].size():
 			var option=g.OPTIONS[g.page][i]
 			row(90,310+i*54,710,51,option[0],"Opt"+str(i),g.value(option[1]),true)
@@ -265,7 +275,19 @@ func settings():
 	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
 	bar(x,233,51,5,GOLD)
-	if g.page==g.CAMERA_PAGE:
+	if g.page==7:
+		txt(x,294,"COMBAT FEEDBACK",37,CHALK,true)
+		txt(x,350,"The red border fades as you recover.",21,SOFT)
+		txt(x,388,"Set Blood overlay to zero to hide it.",21,SOFT)
+		txt(x,445,"Kick motion changes the view after a shot.",21,SOFT)
+		txt(x,483,"Hit flinch changes the view on impact.",21,SOFT)
+		txt(x,521,"Both keep the same match rules.",21,SOFT)
+		bar(x,560,580,1,FAINT)
+		txt(x,616,"SPATIAL AUDIO",29,GOLD,true)
+		txt(x,659,"Other players’ shots follow the Effects level.",21,SOFT)
+		txt(x,697,"A wall between you softens the sound.",21,SOFT)
+		bottom()
+	elif g.page==g.CAMERA_PAGE:
 		txt(x,294,"FIRST-PERSON VIEW",37,CHALK,true)
 		txt(x,355,"Head movement controls breathing and stride.",21,SOFT)
 		txt(x,393,"Tilt follows turns, sidesteps and slides.",21,SOFT)
@@ -371,6 +393,28 @@ func clock_text():
 	var seconds=ceili(g.clock)
 	return "%d:%02d"%[seconds/60,seconds%60]
 
+func ammo(p,x,h,contrast):
+	bar(x,h-30,316,115 if !g.free_roam else 92,Color(INK,contrast))
+	var mode_key="D-R" if g.has_pad else g.label(15)
+	var state="SINGLE" if p.single else "AUTO"
+	var bright=clampf(p.mode_flash*3.,0.,1.)
+	txt(x+16,h, "10/22",22,CHALK,true)
+	txt(x+16,h+26,state+"   ["+mode_key+"]",19,GOLD.lerp(CHALK,bright),true)
+	txt(x+221,h+20,"%02d"%p.clip,50,GOLD if p.clip<=7 else CHALK,true,1)
+	txt(x+294,h+18,"/  "+str(p.stock),26,SOFT,true,1)
+	bar(x+16,h+37,282,4,FAINT)
+	bar(x+16,h+37,282*(p.reload_phase() if p.loading>0. else float(p.clip)/R.CAP),4,GOLD if p.loading>0. or p.clip<=7 else BLUE)
+	if bright>0.:
+		bar(x,h-30,4,72,Color(GOLD,bright))
+		txt(mid.x,mid.y+91,state,22,Color(GOLD,bright),true,.5,true)
+	if p.loading>0.:
+		txt(mid.x,mid.y+147,"RELOADING",21,CHALK,true,.5,true)
+		bar(mid.x-62,mid.y+158,124,4,INK)
+		bar(mid.x-62,mid.y+158,124*p.reload_phase(),4,GOLD)
+	elif p.clip<=7:
+		var key="X" if g.has_pad else g.label(7)
+		txt(mid.x,mid.y+141,("["+key+"]   Reload") if p.stock else "Reserve empty",20,GOLD,false,.5,true)
+
 func hud():
 	var p=g.player
 	if g.board:
@@ -386,6 +430,7 @@ func hud():
 	else:
 		var contrast=1. if g.cfg.contrast else .70
 		if g.free_roam:
+			ammo(p,width-354,height-101,contrast)
 			var motor=p.motor
 			var col=GOLD if p.sliding>0. or p.vault>0. else BLUE
 			var y=height-120
@@ -405,7 +450,7 @@ func hud():
 			draw_circle(mid,2.6,INK)
 			draw_circle(mid,1.5,CHALK)
 			return
-		var gap=7.+p.kick*7.+(1.-p.aim)*4.
+		var gap=5.+p.kick*7.+g.spread_for(p)*412.
 		var c=mid
 		for i in 4:
 			var v=Vector2.RIGHT.rotated(i*PI/2.)
@@ -421,11 +466,6 @@ func hud():
 			var a=p.hit_from+p.rotation.y-PI/2.
 			draw_arc(mid,104,a-.44,a+.44,23,RED,6,true)
 		if g.award_time>0: txt(c.x,c.y+90,g.award,29,GOLD,true,.5,true)
-		if p.loading>0:
-			txt(c.x,c.y+141,"RELOADING",21,CHALK,true,.5,true)
-			bar(c.x-62,c.y+154,124,4,INK)
-			bar(c.x-62,c.y+154,124*(1.-p.loading/p.duration),4,GOLD)
-		elif p.clip<=7: txt(c.x,c.y+141,("["+g.label(7)+"]   Reload") if p.stock else "Reserve empty",20,GOLD,false,.5,true)
 		var h=height-124
 		var x=width-354
 		bar(38,h,289,85,Color(INK,contrast))
@@ -435,16 +475,10 @@ func hud():
 		bar(56,h+56,248,7,FAINT)
 		bar(56,h+56,248*p.hp/100.,7,RED if p.hp<35 else CHALK)
 		bar(56,h+70,248*p.energy/R.ENDURANCE,4,GOLD)
-		bar(x,h-30,316,115,Color(INK,contrast))
-		txt(x+16,h-3,"10/22",24,CHALK,true)
-		var mode_key="D-R" if g.has_pad else g.label(15)
-		txt(x+16,h+17,("SINGLE" if p.single else "AUTO")+"    ["+mode_key+"]",18,GOLD,true)
-		txt(x+221,h+16,"%02d"%p.clip,50,GOLD if p.clip<=7 else CHALK,true,1)
-		txt(x+294,h+14,"/  "+str(p.stock),26,SOFT,true,1)
-		bar(x+17,h+25,281,1,FAINT)
+		ammo(p,x,h,contrast)
 		var keys=["LB","RB"] if g.has_pad else [g.label(8),g.label(9)]
-		txt(x+15,h+61,keys[0]+"   "+R.ITEMS[0][p.kit[0]]+"  "+str(p.charges),22,GOLD if p.charges else SOFT,true)
-		txt(x+297,h+61,keys[1]+"   "+R.ITEMS[1][p.kit[1]]+"  "+(str(ceili(p.field))+"s" if p.field>0 else "✓"),22,GOLD if p.field<=0 else SOFT,true,1)
+		txt(x+15,h+70,keys[0]+"   "+R.ITEMS[0][p.kit[0]]+"  "+str(p.charges),22,GOLD if p.charges else SOFT,true)
+		txt(x+297,h+70,keys[1]+"   "+R.ITEMS[1][p.kit[1]]+"  "+(str(ceili(p.field))+"s" if p.field>0 else "✓"),22,GOLD if p.field<=0 else SOFT,true,1)
 		for u in g.units:
 			if u==p or u.hp<=0: continue
 			var pos=u.position+Vector3.UP*2.15

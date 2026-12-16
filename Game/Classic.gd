@@ -1,10 +1,23 @@
 extends RefCounted
 static var shells=[]
+static var grain
+# A shared 4K scalar grain field. Mip levels tame fine lines at a distance.
+static func grain_field():
+	var n=FastNoiseLite.new()
+	n.seed=650
+	n.noise_type=FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.fractal_type=FastNoiseLite.FRACTAL_NONE
+	n.frequency=.147
+	var density=n.get_image(4096,2048,false,false,false)
+	density.generate_mipmaps()
+	return ImageTexture.create_from_image(density)
+
 static var clips=[]
 const tones={"Steel":"303338","Plate":"626669","Blue":"454b51","Dot":"f4db99","Rubber":"242426","Shadow":"0b0e11","Insert":"1e2124","Rim":"373b40","Plastic":"35353a"}
 
 static func prepare():
 	if shells: return
+	grain=grain_field()
 	var packed=FileAccess.get_file_as_bytes("res://Art/Classic.bin")
 	var bytes=StreamPeerBuffer.new()
 	bytes.data_array=packed.slice(4).decompress(packed.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
@@ -26,7 +39,8 @@ static func prepare():
 			mat.shader=preload("res://Game/Finish.gdshader")
 			mat.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 			mat.set_shader_parameter("tint",Color(tones.get(id,["a56743","58392a"][i])))
-			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":5,"Steel":1,"Dot":3,"Plate":4,"Plastic":6}.get(id,2))
+			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":5,"Steel":1,"Dot":3,"Plate":4,"Well":7,"Plastic":6}.get(id,2))
+			mat.set_shader_parameter("density",grain)
 			mat.set_shader_parameter("grain_map",preload("res://Art/Surfaces/Oak.jpg"))
 			mat.set_shader_parameter("pores",preload("res://Art/Surfaces/Grain.jpg"))
 			mat.set_shader_parameter("fiber",preload("res://Art/Surfaces/GrainNR.jpg"))

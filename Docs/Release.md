@@ -1,20 +1,25 @@
-# A Well Regulated Militia: Suburban Warfare
+# A Well Regulated Militia — Suburban Warfare
 
-Windows x64 preview v0.6.0 · Mercer Bend
+Windows x64 preview v0.6.5 · Mercer Bend
 
-Extract the entire ZIP and start SuburbanWarfare.exe. Choose Play → Free Roam to try the new movement on your own. Play → Start Match starts the usual four-on-four match.
+Extract the entire archive and open SuburbanWarfare.exe. Keep the PCK alongside it. This unsigned Godot 4.7.2 preview works offline. See PLAY.txt for controls and Docs/Verification.md for the test environment and known limitations.
 
-## First-person movement
+## Try it in a match
 
-- Walk, sprint, sidestep and stop. Your steps follow the distance you cover. Walking into a wall stops the footfalls and head bob.
-- Press Ctrl during a sprint to slide. Steer with movement input and pull back to slow down. On a controller, use B while sprinting.
-- Jump as you approach a low planter to vault it. The game checks for headroom and moves the player through the collision scene. A short input buffer helps just before landing, and a small grace window helps near ledges.
-- Look down to see your legs. The local body and its shadow use the same skeleton. Changing direction shifts your weight and the forearm follows through.
+Choose **Play → Start Match**. Both teams now have positional shot audio. Nearby sounds arrive quickly and distant ones arrive later, lose high frequencies and fade with distance. Walls soften the sound. Nearby surface impacts leave short-lived dust and marks.
 
-## Camera and comfort
+Hits move the head, torso and arms of the character. Your own view reacts to the direction of the hit. A textured red border builds as health falls. The border clears with health recovery and resets at respawn.
 
-The camera blends movement between physics updates and reads your current look direction every frame. Acceleration, steps, breathing and landing contribute separately. Under Settings → Camera you can adjust head movement, tilt, landing motion, hand movement and the extra field of view during sprints. Head bob, visible legs and Reduced Motion are also available here. Preferences carry over from v0.5.5.
+## Try it at your own pace
 
-Free Roam has a speed and movement display, no bots and no time limit. Press Esc to adjust the camera or reset your position. Press H to hide the display.
+Choose **Play → Free Roam** to explore alone. The lower-right panel displays ammo and the current mode. **V** or **D-pad right** switches between Single and Auto. You can reassign the keyboard or mouse control in Settings → Bindings 2. The panel flashes briefly to confirm the change.
 
-The unsigned Godot 4.7.2 preview works offline. See PLAY.txt for controls and Docs/Verification.md for test conditions and limitations.
+Press **R** or **X** after using some ammo. The view turns sideways, the glove carries the old magazine out of view and a separate one replaces it. Five sound cues follow the animation. An interrupted animation keeps your previous count. An empty reload takes longer.
+
+Open **Classes** to rotate and zoom the model. A shared 4096 × 2048 procedural grain layer adds detail to the two wood finishes. Five game ratings govern damage, falloff and range, spread, movement while aiming and shot timing.
+
+## Tune the experience
+
+In **Settings → Combat feedback**, adjust blood coverage, kick, hit flinch and the sound of other players' shots. Set Blood overlay to zero for a clear view. Reduce flashes and Reduced motion are available here as well. Audio → Effects still controls the overall effects volume.
+
+Projectiles travel over time, lose speed and curve down. A collision test covers each segment of the path. All ratings and motion use fictional game balance. The exterior prop is decorative, and the sound effects are original synthesis.

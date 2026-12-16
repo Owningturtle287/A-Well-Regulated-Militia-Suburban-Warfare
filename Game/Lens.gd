@@ -40,3 +40,13 @@ func update(cam,show,options,delta,snap):
 	material.set_shader_parameter("lift",lift)
 	material.set_shader_parameter("quality",options.quality)
 	material.set_shader_parameter("optics",.26 if options.dim else 1.)
+
+func injury(u,cfg):
+	var value=Vector3.ZERO
+	if u and cfg.blood>0 and u.hp>0. and u.stain>0.:
+		var level=maxf(1.-u.hp/100.,u.stain*.8)
+		var fresh=exp(-u.last_hurt*5.8) if !cfg.dim and !cfg.reduce else 0.
+		value=Vector3(level,fresh,sin(u.hit_from+u.rotation.y))
+	material.set_shader_parameter("trauma",value)
+	material.set_shader_parameter("blood_level",cfg.blood*.01)
+	return value

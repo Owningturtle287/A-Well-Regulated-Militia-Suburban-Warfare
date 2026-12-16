@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform int surface_type;
 uniform vec3 tint : source_color;
+uniform sampler2D density: filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D grain_map: source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D pores: source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D fiber: filter_linear_mipmap_anisotropic,repeat_enable;
@@ -39,19 +40,35 @@ void fragment(){
 		float l=dot(fibers,vec3(.42,.48,.1));
 		vec3 bump=texture(fiber,uv*1.8).rgb;
 		float mottling=texture(pores,uv*1.7).r;
-		float burl=.41+l*1.13+mottling*.48+(fine-.5)*.112;
+		// Long rays through a curved annual ring field. Vary density separately
+		// from the existing color scans so the figure holds up on closeups.
+		vec2 fig=vec2(q.z*.94+.496,.46-flow*2.64+.75*abs(q.x));
+		float meander=texture(density,fig*vec2(.026,.074)).r-.5;
+		float curl=sin(13.*q.z+7.*q.x+16.*flow);
+		float layer=flow+.010*curl+.17*q.x+.006*meander;
+		float lines=layer*1290.+1.8*sin(q.z*21.+layer*53.);
+		float aa=1.-smoothstep(.38,2.7,fwidth(lines));
+		float ring=pow(.5+.5*cos(lines),4.)*aa;
+		vec2 fibers_uv=vec2(fig.x*.18,.25+2.13*layer);
+		float striation=texture(density,fibers_uv).r-.5;
+		float pin=texture(density,vec2(fig.x*.81,fig.y*1.61)).r-.5;
+		float fleck=smoothstep(.14,.41,pin)*smoothstep(-.06,.19,-striation);
+		float burl=.43+l*1.03+mottling*.54+(fine-.5)*.094;
+		burl*=1.15+.60*striation+.21*pin-.18*ring-.30*fleck+.127*meander;
 		float lip=1.-smoothstep(.002,.009,abs(.014-q.y));
-		ALBEDO=tint*burl*(.931+lip*.066)*(.90+.10*grain);
-		EMISSION=ALBEDO*.219;
-		ROUGHNESS=.29+.105*bump.b+.08*fine;
+		ALBEDO=tint*burl*(.977+lip*.079)*(.90+.12*grain)*vec3(1.13,1.04,.93);
+		EMISSION=ALBEDO*.31;
+		ROUGHNESS=.27+.105*bump.b+.07*fine+.12*fleck+.042*striation;
 		SPECULAR=.43;
-		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*(vec3(0.,bump.g-.5,bump.r-.5))*.18);
+		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*(vec3(0.,bump.g-.5+.24*striation+.23*fleck,bump.r-.5))*.24);
 	}else{
 		bool black=surface_type==1||surface_type==4||surface_type==5;
 		float scuff=smoothstep(.77,.92,noise(p*vec2(41.,289.)))*smoothstep(.69,.88,grain);
 		vec3 base=tint*(.92+.108*fine+.079*grain);
 		base+=vec3(.14,.143,.153)*scuff;
-		float shine=black?.274:.504;
+		float brushed=noise(p*vec2(128.,6100.))-.5;
+		float shine=black?.235+.061*brushed:.492;
+		if(black) base*=1.+.17*brushed;
 		float metal=black?.59:.06;
 		float ink=0.;
 		if(surface_type==4 && N.x>.52){
@@ -92,7 +109,14 @@ void fragment(){
 		SPECULAR=.45;
 		float crown=smoothstep(-.21,1.,(mat3(INV_VIEW_MATRIX)*NORMAL).y);
 		EMISSION=tint*.198+vec3(.084,.093,.12)*edge+vec3(.044,.062,.082)*crown;
-		if(surface_type==3) EMISSION=tint*1.23;
+		if(surface_type==3) EMISSION=tint*1.16;
+		if(surface_type==7){
+			ALBEDO=vec3(.001);
+			METALLIC=.0;
+			ROUGHNESS=1.;
+			SPECULAR=.0;
+			EMISSION=vec3(.001);
+		}
 	}
 	vec3 p_world=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
 	EMISSION+=ALBEDO*indirect(p_world,mat3(INV_VIEW_MATRIX)*NORMAL)*1.;

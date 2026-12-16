@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.6.0  /  Work in progress
+Windows x64  /  v0.6.5  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -29,6 +29,16 @@ Hold Shift to sprint, press Ctrl while moving at speed to slide, then steer
 or press back to brake. Jump to exit a slide. Press Space near a low planter
 to vault when there is room above it. Look down to see your legs.
 In Free Roam press Esc or Menu for Camera, Reset Position or Return to Lobby.
+
+Combat feedback
+Press V or D-pad right to switch between Auto and Single. The HUD displays
+both the mode and ammo count in Free Roam and regular matches. Change the
+keyboard or mouse binding in Settings, Bindings 2, Fire mode.
+Select Combat feedback two steps to the right of Display. Adjust kick,
+flinch, the red overlay or other players' shot volume. Zero disables an
+effect. For quieter peaks enable Reduced dynamics under Audio.
+The overlay clears as health returns. Single and Auto, flight behavior
+and the five Classes ratings use fictional match rules.
 
 Camera
 In Settings, move Section one step right from Display to Camera. Adjust head

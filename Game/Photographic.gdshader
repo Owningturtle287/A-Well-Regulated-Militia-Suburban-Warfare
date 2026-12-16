@@ -7,6 +7,46 @@ uniform int quality;
 uniform vec3 to_sun;
 uniform float lift=1.;
 uniform float optics=1.;
+uniform vec3 trauma=vec3(0.);
+uniform float blood_level=0.;
+float pattern(vec2 p) {
+	vec3 h=fract(p.xyx*vec3(.1031,.103,.0973));
+	h+=dot(h,h.yzx+33.33);
+	return fract((h.x+h.y)*h.z);
+}
+float tissue(vec2 p) {
+	vec2 q=floor(p),w=fract(p);
+	w=w*w*(3.-2.*w);
+	return mix(mix(pattern(q),pattern(q+vec2(1.,0.)),w.x),mix(pattern(q+vec2(0.,1.)),pattern(q+1.),w.x),w.y);
+}
+float flecks(vec2 p,float amt){
+	vec2 q=floor(p);
+	float k=pattern(q+163.7);
+	vec2 center=vec2(pattern(q+31.3),pattern(q+10.1))*.57+.215;
+	vec2 shift=fract(p)-center;
+	float r=length(shift*vec2(1.,.77));
+	float size=.028+.141*pow(k,3.);
+	return (1.-smoothstep(size*.41,size+.023,r))*smoothstep(.58,1.,pattern(q+88.)+.22*amt);
+}
+vec3 injury(vec3 c,vec2 uv,float aspect){
+	// Stable glass coordinates. Widen at low health, preserve a clear center.
+	vec2 edge=abs(2.*uv-1.);
+	vec2 p=uv*vec2(aspect,1.);
+	float d=pow(pow(edge.x,4.)+pow(edge.y,4.),.25);
+	float amt=trauma.x;
+	float side=(uv.x-.5)*trauma.z;
+	float warp=tissue(p*9.)*.57+tissue(p*24.)*.29+tissue(p*87.)*.14;
+	float reach=d+.37*(warp-.5)+.092*side;
+	float veil=smoothstep(1.-amt*.45,1.17-.23*amt,reach);
+	float mask=smoothstep(.4,.82,d+.065*warp);
+	float grain=flecks(p*14.+9.,amt)+.75*flecks(p*37.,amt)+.45*flecks(p*81.,amt);
+	float dark=clamp(veil*(.29+.67*amt)+grain*mask*(.32+.62*amt),0.,.95);
+	float flash=trauma.y*.23*mask*(1.+side);
+	float strength=blood_level*(.29+.76*amt);
+	vec3 pigment=mix(vec3(.112,.005,.009),vec3(.58,.033,.018),warp*warp);
+	vec3 washed=mix(c,vec3(dot(c,vec3(.3,.57,.13))),amt*amt*.41*blood_level);
+	return mix(washed,pigment,clamp((dark+flash)*strength,0.,.93));
+}
 void vertex(){
 	POSITION=vec4(VERTEX.xy,1.,1.);
 }
@@ -79,6 +119,7 @@ void fragment(){
 	c+=glow*optics*(1.-.89*c);
 	vec2 offset=uv-.5;
 	c*=1.-.11*smoothstep(.11,.57,dot(offset,offset));
+	if(trauma.x>0.) c=injury(c,uv,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y);
 	ALBEDO=clamp(c+vec3(.0029*(seed-.5)),vec3(.0),vec3(1.));
 	ALPHA=1.;
 }

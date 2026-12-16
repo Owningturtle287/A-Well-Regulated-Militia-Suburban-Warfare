@@ -7,6 +7,10 @@ var rain
 var previous=0
 var drip=0.
 var active=[]
+var pending=[]
+const FOLEY=["cloth","release","out","in","settle","debris","select","shock"]
+const MAX_VOICES=72
+
 const STEPS=["wood","grass","water","stone"]
 const REPORTS=[preload("res://Audio/Impact0.ogg"),preload("res://Audio/Impact1.ogg"),preload("res://Audio/Impact2.ogg")]
 
@@ -24,22 +28,22 @@ func setup(game):
 	rng.seed=29
 	score=ambience(preload("res://Audio/AfterTheSirens.ogg"))
 	rain=ambience(preload("res://Audio/Eaves.ogg"))
-	for key in STEPS: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
+	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
 	for key in ["click","hit","confirm","signal","slide","latch","win","loss","draw","breath"]:
 		clips[key]=synth(key)
-	for bus in ["Street","Room","Distant"]:
+	for bus in ["Street","Room","Across","Distant","Occluded"]:
 		var i=AudioServer.bus_count
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(i,bus)
-		if bus=="Distant":
+		if bus in ["Distant","Across","Occluded"]:
 			var lp=AudioEffectLowPassFilter.new()
-			lp.cutoff_hz=1450
+			lp.cutoff_hz={"Distant":2450,"Across":5550,"Occluded":1280}[bus]
 			AudioServer.add_bus_effect(i,lp)
 		var echo=AudioEffectReverb.new()
 		echo.room_size=.34 if bus=="Room" else .77
 		echo.damping=.72
 		echo.predelay_msec=13 if bus=="Room" else 68
-		echo.wet=.21 if bus=="Room" else .105
+		echo.wet={"Room":.19,"Street":.115,"Across":.21,"Distant":.29,"Occluded":.18}[bus]
 		AudioServer.add_bus_effect(i,echo)
 	var limiter=AudioEffectLimiter.new()
 	limiter.ceiling_db=-1
@@ -88,15 +92,67 @@ func play(id,db=0.,speed=0.):
 func spatial(id,p,db):
 	if p.distance_squared_to(g.player.position)<1800: emit(id,p,db,0.)
 
-func emit(id,p,db,speed):
-	if g.silent or active.size()>=36: return
+# Resolve the source and line of hearing at the event, with a brief travel
+# delay. Fixed world ticks freeze the queue in pause and clear it on reset.
+func acoustic(distance,blocked):
+	var damp=8. if blocked else 0.
+	var gain=-5.-11.2*log(1.+distance*.085)-damp
+	var channel="Street"
+	if blocked: channel="Occluded"
+	elif distance>45.: channel="Distant"
+	elif distance>20.: channel="Across"
+	return {"bus":channel,"db":gain,"delay":minf(.38,distance*.0032)}
+
+func report(p,local):
+	if g.silent or (!local and g.cfg.remote==0): return
+	if local:
+		emit("report",null,-3.,0.)
+		return
+	var eye=g.player.eye()
+	var data=acoustic(p.distance_to(eye),!g.ray(eye,p,1).is_empty())
+	data.pos=p
+	if data.bus=="Street" and !g.ray(p,p+Vector3.UP*3.8,1).is_empty(): data.bus="Room"
+	pending.append(data)
+
+func update_field(d):
+	for i in range(pending.size()-1,-1,-1):
+		var event=pending[i]
+		event.delay-=d
+		if event.delay<=0.:
+			emit("report",event.pos,event.db,0.,event.bus)
+			pending.remove_at(i)
+
+func retire(a):
+	active.erase(a)
+	a.queue_free()
+
+func clear_field():
+	pending.clear()
+	for a in active.duplicate():
+		if a.has_meta("field"):
+			a.stop()
+			a.stream=null
+			retire(a)
+
+func emit(id,p,db,speed,route=""):
+	if g.silent: return
 	var group="effects"
 	if id in ["win","loss","draw"]: group="music"
 	elif id=="breath": group="ambience"
 	elif id in STEPS: group="footsteps"
 	elif id=="click": group="interface"
 	var gain=g.cfg.master*g.cfg[group]*.0001
+	if id=="report" and p!=null: gain*=.01*g.cfg.remote
 	if gain<=0: return
+	if active.size()>=MAX_VOICES-10 and p!=null and id!="report": return
+	if active.size()>=MAX_VOICES:
+		# Sacrifice the oldest distant tail before dropping a close transient.
+		var spare=null
+		for voice in active:
+			if voice is AudioStreamPlayer3D and (!spare or voice.volume_db<spare.volume_db): spare=voice
+		if !spare: spare=active[0]
+		spare.stop()
+		retire(spare)
 	var a
 	if p==null: a=AudioStreamPlayer.new()
 	else:
@@ -105,10 +161,15 @@ func emit(id,p,db,speed):
 		a.max_distance=46
 		a.position=p
 		if g.cfg.headphones: a.panning_strength=1.52
-		if !g.ray(g.player.eye(),p,1).is_empty():
+		if route!="":
+			# Godot supplies the stereo position. Apply distance gain only once.
+			a.attenuation_model=AudioStreamPlayer3D.ATTENUATION_DISABLED
+			a.max_distance=0.
+			a.bus=route
+		elif !g.ray(g.player.eye(),p,1).is_empty():
 			a.bus="Distant"
 			db-=7.
-	if group in ["effects","footsteps"] and a.bus!="Distant" and g.mode=="Match":
+	if route=="" and group in ["effects","footsteps"] and a.bus!="Distant" and g.mode=="Match":
 		var src=g.player.eye() if p==null else p
 		a.bus="Street" if g.ray(src,src+Vector3.UP*3.8,1).is_empty() else "Room"
 	add_child(a)
@@ -118,10 +179,9 @@ func emit(id,p,db,speed):
 	else: a.stream=clips[id]
 	a.pitch_scale=speed if speed else rng.randf_range(.94,1.06)
 	a.volume_db=linear_to_db(gain)+db+(-4. if g.cfg.quiet and id=="report" else 0.)
+	if g.mode=="Match": a.set_meta("field",true)
 	active.append(a)
-	a.finished.connect(func():
-		active.erase(a)
-		a.queue_free())
+	a.finished.connect(retire.bind(a))
 	a.play()
 
 func update(d):

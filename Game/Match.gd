@@ -18,6 +18,24 @@ var spawn_deaths=0
 var end_count=0
 var history=[]
 var effects=[]
+var flying=[]
+class Flight:
+	var owner
+	var start:Vector3
+	var at:Vector3
+	var momentum:Vector3
+	var distance=0.
+	func _init(unit,origin,direction):
+		owner=unit
+		start=origin
+		at=origin
+		momentum=direction*R.TRAVEL
+	func advance(dt):
+		var next=momentum*exp(-R.DECAY*dt)+Vector3.DOWN*R.WEIGHT*dt
+		var delta=(momentum+next)*(.5*dt)
+		momentum=next
+		return at+delta.limit_length(maxf(0.,R.REACH-distance))
+
 var clouds=[]
 var echoes=[]
 var feed=[]
@@ -57,6 +75,8 @@ func change(next):
 	mode=next
 
 func hide_roster():
+	flying.clear()
+	if sound: sound.clear_field()
 	for u in units:
 		u.visible=false
 		u.collision_layer=0
@@ -88,6 +108,8 @@ func begin():
 func finish():
 	if mode!="Match": return
 	end_count+=1
+	flying.clear()
+	if sound: sound.clear_field()
 	change("Results")
 	if !silent: sound.play("win" if scores[0]>scores[1] else ("loss" if scores[0]<scores[1] else "draw"))
 
@@ -110,11 +132,17 @@ func tick_match(d):
 			if e.t<=0:
 				if e.has("node"): e.node.queue_free()
 				arr.remove_at(j)
+			elif e.has("life"):
+				e.node.position+=e.drift*d
+				e.node.material_override.set_shader_parameter("elapsed",e.life-e.t)
 			elif e.has("next"):
 				e.next-=d
 				if e.next<=0:
 					foot(e.p,e.team,-1,true)
 					e.next=.33
+	update_flights(d)
+	if mode!="Match": return
+	if sound: sound.update_field(d)
 	if free_roam:
 		player.tick(d)
 		return
@@ -225,44 +253,81 @@ func tactical(u):
 		callout(R.ITEMS[0][u.kit[0]]+" active")
 		if !silent: sound.play("slide")
 
-func spark(p,color,size_m,duration):
-	if silent or effects.size()>[7,14,23,36][cfg.quality]: return
-	var n=MeshInstance3D.new()
-	n.mesh=BoxMesh.new()
-	n.scale=Vector3.ONE*size_m
-	n.rotation=Vector3(randf(),randf(),randf())
-	add_child(n)
-	n.position=p
-	var m=StandardMaterial3D.new()
-	m.albedo_color=color
-	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	n.material_override=m
-	effects.append({"t":duration,"node":n})
+func contact_fx(at,normal):
+	if silent or normal.length_squared()<.5: return
+	var max_pairs=[6,12,18,24][cfg.quality]
+	while effects.size()+2>2*max_pairs: effects.pop_front().node.queue_free()
+	var surface=normal.normalized()
+	var spin=randf()*TAU
+	for puff in [false,true]:
+		var n=MeshInstance3D.new()
+		n.mesh=QuadMesh.new()
+		n.mesh.size=Vector2.ONE*(.59 if puff else .142)
+		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m=ShaderMaterial.new()
+		m.shader=preload("res://Game/ContactFX.gdshader")
+		m.set_shader_parameter("variation",spin*13.)
+		m.set_shader_parameter("cloud",puff)
+		m.set_shader_parameter("bright",!cfg.dim)
+		n.material_override=m
+		add_child(n)
+		n.position=at+surface*(.039 if puff else .005)
+		if !puff:
+			n.basis=Basis(Quaternion(Vector3.BACK,surface))*Basis(Vector3.BACK,spin)
+		var duration=.46 if puff else 2.15
+		var drift=surface*.36+Vector3(.083,.16,.037) if puff else Vector3.ZERO
+		effects.append({"node":n,"life":duration,"t":duration,"drift":drift})
+
+func spread_for(u):
+	var movement=Vector2(u.velocity.x,u.velocity.z).length()/R.RUN
+	var wobble=clampf(movement*.46+u.heat*.59+u.flinch*.43,0.,1.5)
+	return lerpf(.014,R.AIM_ERROR,u.aim)*(1.+wobble)+.0023*wobble
 
 func shoot(u):
+	if mode!="Match" or u.hp<=0.: return
 	var origin=u.eye()
-	var spread=lerpf(.014,.0017,u.aim)
+	var spread=spread_for(u)
 	var dir=(u.facing()+Vector3(random.randfn(0,spread),random.randfn(0,spread),random.randfn(0,spread))).normalized()
-	var hit=ray(origin,origin+dir*105.,3,[u.get_rid()])
-	if !silent:
-		if !u.idx: sound.play("report",-3)
-		else: sound.spatial("report",origin,-6)
+	flying.append(Flight.new(u,origin,dir))
+	if !silent: sound.report(origin,u.idx==0)
 	noise(origin,u.team,29.)
-	if hit:
-		if hit.collider is Competitor:
-			damage(u,hit.collider)
-		else:
-			spark(hit.position+hit.normal*.034,Color("ffdb92"),.092,.09)
-			spark(hit.position+hit.normal*.01,Color("302e31"),.037,1.38)
 
-func damage(u,v):
+func update_flights(d):
+	# Sweep each visible stretch at the physics rate. A tiny collider between
+	# two positions still blocks the shot. Removing a flight precedes scoring
+	# because the winning hit can end the match and clear the whole list.
+	for i in range(flying.size()-1,-1,-1):
+		var f=flying[i]
+		var to=f.advance(d)
+		var hit=ray(f.at,to,3,[f.owner.get_rid()])
+		var dest=to if hit.is_empty() else hit.position
+		f.distance+=f.at.distance_to(dest)
+		f.at=dest
+		if hit.is_empty() and f.distance<R.REACH-.001: continue
+		flying.remove_at(i)
+		if hit.is_empty(): continue
+		if hit.collider is Competitor:
+			damage(f.owner,hit.collider,f.distance,f.start)
+			if mode!="Match": return
+		else:
+			contact_fx(dest,hit.normal)
+			if !silent and player.eye().distance_squared_to(dest)<185.:
+				sound.spatial("debris",dest+hit.normal*.045,-12.)
+
+func damage_at(distance):
+	return R.DAMAGE*lerpf(1.,.58,smoothstep(R.FLAT_ZONE,R.REACH*.75,distance))
+
+func damage(u,v,distance=0.,source=null):
 	if mode!="Match" or u.team==v.team or v.hp<=0 or v.invulnerable>0: return
-	v.hp=maxf(0.,v.hp-R.DAMAGE)
+	v.hp=maxf(0.,v.hp-damage_at(distance))
 	v.contributors[u.idx]=true
 	v.last_hurt=0.
 	v.flinch=R.FLINCH if v.kit[2] else 1.
-	var from=u.position-v.position
+	var from=(u.position if source==null else source)-v.position
 	v.hit_from=atan2(from.x,-from.z)
+	v.reaction=clampf(sin(v.hit_from+v.rotation.y),-1.,1.)
+	v.stain=minf(1.,v.stain+.31)
+	if !v.idx and !silent: sound.play("shock",-5.)
 	if !u.idx:
 		marker=.14
 		if !silent: sound.play("hit",-4)

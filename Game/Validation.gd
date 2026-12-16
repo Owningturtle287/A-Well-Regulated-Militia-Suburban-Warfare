@@ -92,6 +92,49 @@ func movement_photos():
 	g.review_camera=false
 	g.activate("Return to Lobby")
 
+func combat_photos():
+	var p=g.player
+	var prior=g.caption_time
+	g.caption_time=0.
+	p.duration=R.PARTIAL
+	p.clip=8
+	p.single=true
+	for step in [.277,.465,.641]:
+		p.loading=(1.-step)*p.duration
+		await shot("Release" if step<.3 else ("Exchange" if step<.5 else "Return"))
+	p.loading=0.
+	p.clip=R.CAP
+	p.single=false
+	p.kick=1.
+	p.impulse=Vector3(.011,.018,.039)
+	p.punch=Vector2(.023,.006)
+	await shot("Kick")
+	p.kick=0.
+	p.impulse=Vector3.ZERO
+	p.punch=Vector2.ZERO
+	var v=g.units[5]
+	var saved=v.position
+	v.position=Vector3(.63,.05,5.9)
+	g.damage(p,v)
+	v.rig.drive(v,.016)
+	g.damage(v,p)
+	await shot("Flinch")
+	g.damage(v,p)
+	g.damage(v,p)
+	await shot("Critical")
+	p.last_hurt=50.
+	p.flinch=0.
+	p.hp=R.HEALTH
+	p.stain=0.
+	p.contributors.clear()
+	v.position=saved
+	v.hp=R.HEALTH
+	v.flinch=0.
+	v.contributors.clear()
+	v.rig.animate(1.,.1,2.,false,0.,0.,0.,false)
+	g.marker=0.
+	g.caption_time=prior
+
 func capture():
 	await shot("Main")
 	g.ui.hide()
@@ -138,6 +181,9 @@ func capture():
 	g.cfg.vsync=true
 	g.apply_video()
 	await shot("Settings")
+	g.page=7
+	await shot("Feedback")
+	g.page=0
 	g.cfg.vsync=false
 	g.apply_video()
 	g.back()
@@ -157,6 +203,7 @@ func capture():
 	for u in g.units:
 		if u.idx: u.rig.animate(1.,.1,2.,false,0.,0.,0.,false)
 	await shot("Street")
+	await combat_photos()
 	p.inspect=.91
 	await shot("Inspect")
 	p.inspect=0.

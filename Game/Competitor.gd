@@ -13,6 +13,15 @@ var hp=100.
 var invulnerable=0.
 var last_hurt=50.
 var hit_from=0.
+var reaction=0.
+var stain=0.
+var heat=0.
+var impulse=Vector3.ZERO
+var impulse_speed=Vector3.ZERO
+var roll=0.
+var mode_flash=0.
+var cue=0
+var sequence=0
 var flinch=0.
 var contributors={}
 var kills=0
@@ -120,6 +129,15 @@ func spawn(p,safety):
 	life=0.
 	invulnerable=1.0 if safety else 0.
 	last_hurt=50.
+	reaction=0.
+	stain=0.
+	heat=0.
+	impulse=Vector3.ZERO
+	impulse_speed=Vector3.ZERO
+	roll=0.
+	mode_flash=0.
+	cue=0
+	sequence=0
 	flinch=0.
 	streak=0
 	restart=0.
@@ -191,13 +209,33 @@ func tick(d):
 	last_hurt+=d
 	if last_hurt>4.:
 		hp=minf(R.HEALTH,hp+R.HEALTH*d/2.)
+		stain=maxf(0.,stain-d*.64)
+		if hp>=R.HEALTH: stain=0.
 		contributors.clear()
 	var cmd=decide(d) if ai else game.commands(d)
 	act(d,cmd)
 	if idx: rig.drive(self,d)
 
+func reload_phase():
+	return 1.-loading/duration if loading>0. else 0.
+
+func reload_cues():
+	var keys=["release","out","cloth","in","settle"]
+	var marks=[.135,.255,.461,.696,.831]
+	while cue<marks.size() and reload_phase()>=marks[cue]:
+		if !game.silent:
+			if !idx: game.sound.play(keys[cue],-3.)
+			elif position.distance_squared_to(game.player.position)<160.:
+				game.sound.spatial(keys[cue],eye(),-10.)
+		cue+=1
+
 func act(d,c):
-	flinch=move_toward(flinch,0.,d*4.7)
+	flinch=move_toward(flinch,0.,d*3.35)
+	mode_flash=maxf(0.,mode_flash-d)
+	heat=move_toward(heat,0.,d*1.3)
+	impulse_speed+=(-impulse*600.-impulse_speed*31.)*d
+	impulse+=impulse_speed*d
+	roll=move_toward(roll,0.,d*5.)
 	kick=move_toward(kick,0.,d*9.)
 	spring+=(-punch*410.-spring*28.)*d
 	punch+=spring*d
@@ -206,7 +244,7 @@ func act(d,c):
 	sliding-=d
 	vault=move_toward(vault,0.,d*2.8)
 	inspect=move_toward(inspect,0.,d)
-	if c.inspect: inspect=1.82
+	if c.inspect and loading<=0.: inspect=1.82
 	if c.fire or c.aim or c.reload: inspect=0.
 	var wish:Vector3=c.move
 	if !ai:
@@ -230,17 +268,19 @@ func act(d,c):
 			loading=0.
 		else:
 			loading=maxf(0.,loading-d)
+			reload_cues()
 			if loading<=0.:
 				var amount=mini(R.CAP-clip,stock)
 				stock-=amount
 				clip+=amount
-				if !idx and !game.silent: game.sound.play("latch")
 	if (c.reload or (clip==0 and c.fire)) and stock>0 and clip<R.CAP and loading<=0 and !run:
 		duration=R.EMPTY if clip==0 else R.PARTIAL
 		loading=duration
-		if !idx and !game.silent: game.sound.play("slide")
+		inspect=0.
+		cue=0
+		if !idx and !game.silent: game.sound.play("cloth",-8.)
 	aim=move_toward(aim,1. if c.aim and !run and loading<=0 else 0.,d/R.ADS)
-	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,2.75,aim))
+	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,R.STRAFE,aim))
 	if !ai: motor.move(self,d,c,speed)
 	else: move_bot(d,c,wish,run,speed)
 	if c.tactical and charges:
@@ -264,7 +304,13 @@ func act(d,c):
 		clip-=1
 		cool=R.INTERVAL+maxf(-d,cool)
 		kick=1.
-		if !idx: spring+=Vector2(.51,.14*sin(clip*3.72))*(1.-.34*aim)
+		sequence+=1
+		var side=sin(sequence*2.41+.34)+.24*sin(sequence*.937)
+		var force=(1.+heat*.37+.12*cos(sequence*1.547))*(1.-aim*.28)
+		heat=minf(1.,heat+.248)
+		roll=side*.88
+		impulse_speed+=Vector3(.56*side,1.37,3.1)*force
+		if !idx: spring+=Vector2(1.28,.33*side)*force
 		game.shoot(self)
 
 func move_bot(d,c,wish,run,speed):
