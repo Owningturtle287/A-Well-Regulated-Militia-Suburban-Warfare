@@ -1,11 +1,17 @@
 shader_type spatial;
+uniform sampler2D asphalt: source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D surface: repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D shade_map: filter_linear_mipmap,repeat_disable;
+uniform sampler2D wet_view : filter_linear, repeat_disable;
+uniform bool mirror;
+uniform float wetness=1.;
 varying vec3 pos;
 float hash(vec2 p){
 	vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
 	q+=dot(q,q.yzx+33.33);
 	return fract((q.x+q.y)*q.z);
 }
-float noise(vec2 p){
+float n(vec2 p){
 	vec2 i=floor(p),s=fract(p);
 	s=s*s*(3.-2.*s);
 	return mix(mix(hash(i),hash(i+vec2(1.,0.)),s.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),s.x),s.y);
@@ -13,15 +19,27 @@ float noise(vec2 p){
 void vertex(){pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
 	vec2 p=pos.xz;
-	float n=noise(p*0.93)+0.28*noise(p*4.)+.11*noise(p*10.);
-	float grit=(noise(p*71.)-.5)*.2+(noise(p*12.)-.5)*.06;
-	float water=smoothstep(.74,.814,n);
-	vec3 base=COLOR.rgb*(.93+.11*n+grit);
-	vec3 v=normalize((INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz);
+	vec2 uv=p*.137;
+	vec3 t=texture(asphalt,uv).rgb;
+	vec3 a=texture(surface,uv).rgb;
+	float detail=n(p*1.7)+.38*n(p*5.6)+.148*n(p*17.);
+	float m=n(p*.41)+detail*.31+.06*(a.r-.5);
+	float water=smoothstep(.721,.79,m);
+	float gloss=smoothstep(.48,.77,m);
+	vec2 contact=p/vec2(144.,108.)+.5;
+	float ao=1.-textureLod(shade_map,contact,1.5).r*.53-textureLod(shade_map,contact,3.8).r*.27;
+	vec2 perturb=(a.rg-.5)*(.084-.079*water)+vec2(n(p*2.4)-.5,n(p*2.1+.27)-.5)*.009;
+	vec3 environment=vec3(.34,.42,.49);
+	if(mirror){
+		vec2 st=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+perturb;
+		environment=texture(wet_view,st).rgb;
+	}
+	vec3 v=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
 	float f=pow(1.-clamp(v.y,0.,1.),4.);
-	vec3 reflect_sky=mix(vec3(.33,.46,.59),vec3(.97,.82,.63),smoothstep(.52,1.,dot(v.xz,vec2(-.83,.56))));
-	ALBEDO=mix(base,base*.69,water);
-	EMISSION=reflect_sky*f*(.052+.24*water);
-	ROUGHNESS=mix(.64,.14,water);
-	SPECULAR=.28;
+	float reflectivity=wetness*(.066+.11*gloss+.51*water)*(.36+.64*f);
+	ALBEDO=t*vec3(.73,.76,.81)*ao*(1.-.39*gloss)*(1.-reflectivity);
+	EMISSION=environment*reflectivity*ao;
+	NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(perturb.x,0.,perturb.y)*4.);
+	ROUGHNESS=mix(.73,.13,gloss);
+	SPECULAR=.24;
 }

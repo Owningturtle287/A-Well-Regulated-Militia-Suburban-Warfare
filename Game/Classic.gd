@@ -1,7 +1,7 @@
 extends RefCounted
 static var shells=[]
 static var clips=[]
-const tones={"Steel":"31363a","Blue":"454b51","Dot":"f4db99","Rubber":"242426","Shadow":"0b0e11","Insert":"1e2124","Rim":"373b40","Plastic":"282c30"}
+const tones={"Steel":"303338","Plate":"626669","Blue":"454b51","Dot":"f4db99","Rubber":"242426","Shadow":"0b0e11","Insert":"1e2124","Rim":"373b40","Plastic":"35353a"}
 
 static func prepare():
 	if shells: return
@@ -24,8 +24,12 @@ static func prepare():
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 			var mat=ShaderMaterial.new()
 			mat.shader=preload("res://Game/Finish.gdshader")
-			mat.set_shader_parameter("tint",Color(tones.get(id,["ae6132","593324"][i])))
-			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":1,"Steel":1,"Dot":3}.get(id,2))
+			mat.set_shader_parameter("tint",Color(tones.get(id,["a56743","58392a"][i])))
+			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":5,"Steel":1,"Dot":3,"Plate":4,"Plastic":6}.get(id,2))
+			mat.set_shader_parameter("grain_map",preload("res://Art/Surfaces/Oak.jpg"))
+			mat.set_shader_parameter("pores",preload("res://Art/Surfaces/Grain.jpg"))
+			mat.set_shader_parameter("fiber",preload("res://Art/Surfaces/GrainNR.jpg"))
+			mat.set_shader_parameter("stamps",preload("res://Art/Marks.svg"))
 			mesh.surface_set_material(mesh.get_surface_count()-1,mat)
 	assert(bytes.get_available_bytes()==0)
 

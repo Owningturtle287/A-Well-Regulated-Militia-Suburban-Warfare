@@ -1,13 +1,12 @@
 # A Well Regulated Militia: Suburban Warfare
 
-Windows x64 preview v0.3.0 · After the Sirens
+Windows x64 preview v0.4.0 · Mercer Bend after rain
 
-Extract the whole ZIP to a new folder and launch SuburbanWarfare.exe. Choose Play and Start Match. The game runs offline with seven CPU players on Mercer Bend. See PLAY.txt for controls.
+Extract the whole ZIP into a new folder, then launch SuburbanWarfare.exe. Select Play, choose Lighting and start a match. Your selection carries over to the next session. See PLAY.txt for controls.
 
-- The title screen has new artwork, rain, a warm amber selection bar and a new original score. Music and ambience have independent volume settings.
-- The lobby and bots use a weighted human mesh, knit sleeves, gloves, a cap and a headset. Teams wear different armbands.
-- The new reference-inspired 10/22 game model has walnut and smoked oak finishes. Inspect it in Classes or press I in a match. V or D-pad right switches between Single and Auto. The in-game counter holds 25.
-- Camera motion includes softer stance changes, spring return, stride, sprint and landing response. Reduced motion and camera shake are available in Settings.
-- The map has new skies, vegetation, material shading and lighting. Sound varies with surface and location.
+- **After Rain** brings a cool sky and wet pavement. **Blue Hour** makes the windows and porch lights stand out against a darker sky. **Golden Hour** brings warmer sunlight and a drier street.
+- Asphalt, sidewalks, lawns, bark, masonry, roofing, timber and interior floors use photographic surface textures. New cars, foliage, trim, blinds and kitchen details fill out the neighborhood.
+- On High and Epic the street reflects the scene from a second camera. Medium and Low use a less expensive surface effect. If the frame rate dips, try Medium first.
+- In Classes, drag to turn the 10/22 model and scroll to zoom in on the wood grain, dark metal and curved magazine. The two finishes share the same geometry. This update leaves the scope off and keeps gameplay unchanged.
 
-This unsigned native Godot preview uses modeled characters and a visual prop, procedural animation, synthetic sound and fictional handling. The title portrait is separate artwork. The environment remains stylized. No accounts, external runtimes or online services are required.
+This is an unsigned offline Godot preview. The scenery and props combine modeled geometry, procedural details and photographic materials. The characters, animations, audio and handling remain stylized.

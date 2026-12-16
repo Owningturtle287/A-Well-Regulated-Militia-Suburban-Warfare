@@ -10,13 +10,128 @@ var porch
 var growth=RandomNumberGenerator.new()
 var clumps={}
 var fronds
+var grass_mat
+var reflection
+var inverted
+const SKY_MAP=preload("res://Art/Surfaces/Dusk.hdr")
+
+var sky_mat
+var env_main
+var street_lights=[]
+var windows=[]
+var clear_color
+var shade_mode=-1
+
+func lighting(mode):
+	if shade_mode==mode: return
+	shade_mode=mode
+	var blue=mode==1
+	var gold=mode==2
+	sun.position=[Vector3(36,16,-8),Vector3(-34,9,25),Vector3(35,13,21)][mode]
+	sun.look_at(Vector3.ZERO)
+	sun.light_color=Color(["ffe3bc","a8cfff","ffc589"][mode])
+	sun.light_energy=[.51,.264,.723][mode]
+	env_main.ambient_light_color=Color(["c1d6ef","9bb8e4","c3d3ef"][mode])
+	env_main.ambient_light_energy=[.49,.417,.452][mode]
+	env_main.fog_light_color=Color(["a6b4c4","596e90","d2bdaa"][mode])
+	env_main.fog_density=[.0047,.0062,.0046][mode]
+	env_main.fog_sky_affect=.11
+	sky_mat.set_shader_parameter("period",mode)
+	for id in [14,15]: mats[id].set_shader_parameter("period",mode)
+	mats[5].set_shader_parameter("wetness",[1.,.86,.41][mode])
+	for light in street_lights: light.light_energy=6.8 if blue else (.0 if gold else 2.4)
+	for light in windows: light.light_energy=1.9 if blue else (.48 if gold else 1.04)
+
+func streetlamp(point):
+	var p=point+Vector3.UP*6.7
+	var neck=p+Vector3(.11,.53,.68)
+	var tip=p+Vector3(.12,.63,2.31)
+	rod(p,neck,.041,"727681",1)
+	rod(neck,tip,.044,"8d9092",1)
+	rod(p-Vector3.UP*.39,neck+Vector3(0,.04,.84),.029,"777f85",1)
+	primitive(4,tip,Vector3(.51,.26,.88),"565d65",Vector3.ZERO,1)
+	primitive(4,tip-Vector3.UP*.097,Vector3(.389,.128,.623),"ffe4ac",Vector3.ZERO,2)
+	street_lights.append(lamp(tip-Vector3.UP*.31,"ffb573",9.35,2.4))
+
+func shadow_patch(pos,w,h,opacity,falloff):
+	var patch=MeshInstance3D.new()
+	patch.mesh=PlaneMesh.new()
+	patch.mesh.size=Vector2(w,h)
+	var mat=ShaderMaterial.new()
+	mat.shader=preload("res://Game/Contact.gdshader")
+	mat.set_shader_parameter("strength",opacity)
+	mat.set_shader_parameter("hardness",falloff)
+	patch.material_override=mat
+	patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.layers=2
+	owner_node.add_child(patch)
+	patch.position=pos
+
+func attic(x,y,z,side):
+	var center=Vector3(x,y,z)
+	rod(center,center+Vector3(0,0,.12*side),.438,TRIM)
+	rod(center+Vector3(0,0,.12*side),center+Vector3(0,0,.15*side),.368,"453f36")
+	for j in range(-4,5):
+		var v=j*.077
+		var w=sqrt(.363*.363-v*v)
+		box(center+Vector3(0,v,.17*side),Vector3(w*2.,.044,.067),"c5c0af",false,Vector3(.29*side,0,0))
+
+func surface_materials():
+	for spec in [[6,"Lawn",3.7],[7,"Bark",1.35],[8,"Brick",2.7],[9,"Roof",4.1],[10,"Timber",2.4],[11,"Floor",3.6],[12,"Wall",2.8],[13,"Wall",2.6],[16,"Walk",3.5],[17,"Grain",1.4]]:
+		var m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Surfaces.gdshader")
+		m.set_shader_parameter("kind",spec[0])
+		m.set_shader_parameter("tile",spec[2])
+		m.set_shader_parameter("base_tex",load("res://Art/Surfaces/"+spec[1]+".jpg"))
+		m.set_shader_parameter("data_tex",load("res://Art/Surfaces/"+spec[1]+"NR.jpg"))
+		mats[spec[0]]=m
+	for i in [14,15]:
+		var m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Glazing.gdshader")
+		m.set_shader_parameter("lit",i==15)
+		m.set_shader_parameter("horizon",SKY_MAP)
+		mats[i]=m
+	mats[5].set_shader_parameter("asphalt",preload("res://Art/Surfaces/Road.jpg"))
+	mats[5].set_shader_parameter("surface",preload("res://Art/Surfaces/RoadNR.jpg"))
+
+func mirror_view(camera,level,active):
+	if DisplayServer.get_name()=="headless": return
+	var reflecting=level>=2 and active and camera.position.y>.08
+	mats[5].set_shader_parameter("mirror",reflecting)
+	if !reflecting:
+		if reflection: reflection.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		return
+	if !reflection:
+		reflection=SubViewport.new()
+		owner_node.add_child(reflection)
+		reflection.world_3d=owner_node.get_world_3d()
+		reflection.disable_3d=false
+		inverted=Camera3D.new()
+		reflection.add_child(inverted)
+		inverted.cull_mask=1
+		inverted.near=.06
+		inverted.far=110.
+		inverted.current=true
+		mats[5].set_shader_parameter("wet_view",reflection.get_texture())
+	var screen=owner_node.get_window().size
+	var fraction=minf(.5 if level==3 else .32,(1024. if level==3 else 640.)/screen.x)
+	reflection.size=Vector2i(Vector2(screen)*fraction)
+	reflection.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	inverted.fov=camera.fov
+	inverted.position=camera.position*Vector3(1,-1,1)+Vector3.UP*.014
+	inverted.rotation=camera.rotation*Vector3(-1,1,-1)
+
 
 func build():
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	var sky=Sky.new()
 	var sm=ShaderMaterial.new()
+	sky_mat=sm
+	env_main=env
 	sm.shader=preload("res://Game/Overcast.gdshader")
+	sm.set_shader_parameter("dusk",SKY_MAP)
+	surface_materials()
 	var faded=ShaderMaterial.new()
 	faded.shader=preload("res://Game/Weather.gdshader")
 	mats[0]=faded
@@ -27,27 +142,27 @@ func build():
 	sky.sky_material=sm
 	env.sky=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("afccef")
-	env.ambient_light_energy=.53
+	env.ambient_light_color=Color("bfd5f1")
+	env.ambient_light_energy=.47
 	env.tonemap_mode=Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure=.84
+	env.tonemap_exposure=.88
 	env.tonemap_white=4.0
 	env.fog_enabled=true
-	env.fog_light_color=Color("9fb6c9")
-	env.fog_density=.0051
+	env.fog_light_color=Color("9facb8")
+	env.fog_density=.0047
 	env.fog_sky_affect=.12
 	owner_node.get_world_3d().environment=env
 	sun=DirectionalLight3D.new()
 	owner_node.add_child(sun)
-	sun.position=Vector3(38,13,19)
+	sun.position=Vector3(35,15,21)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ffe5c6")
-	sun.light_energy=.51
+	sun.light_color=Color("ffd2a0")
+	sun.light_energy=.644
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=82.
 	sun.shadow_bias=.035
 	sun.shadow_normal_bias=1.2
-	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true)
+	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true,Vector3.ZERO,6)
 	road()
 	yellow()
 	blue()
@@ -56,6 +171,7 @@ func build():
 	fences()
 	gardens()
 	distance()
+	lawns()
 	flush()
 	for batch in clumps.values():
 		var mi=MeshInstance3D.new()
@@ -63,6 +179,11 @@ func build():
 		mi.mesh=batch.commit()
 		mi.material_override=fronds
 	clumps.clear()
+	footprints.generate_mipmaps()
+	var contacts=ImageTexture.create_from_image(footprints)
+	for i in [5,6,7,8,9,10,11,12,13,16,17]: mats[i].set_shader_parameter("shade_map",contacts)
+	footprints=null
+	lighting(0)
 
 func road():
 	for i in range(-16,17):
@@ -103,37 +224,45 @@ func roof(x,y,z,w,d,c):
 	var pitch=.40
 	for a in [-1,1]:
 		var rot=Vector3(0,0,a*-pitch)
-		box(Vector3(x+a*w*.25,y+w*.25*tan(pitch),z),Vector3(w*.55,.28,d),ROOF,false,rot)
-		for j in range(1,15):
-			var u=w*.5*j/15
-			box(Vector3(x+a*u,y+(w*.5-u)*tan(pitch)+.152,z),Vector3(.05,.034,d-.08),"525661",false,rot,3)
+		box(Vector3(x+a*w*.25,y+w*.25*tan(pitch),z),Vector3(w*.55,.28,d),ROOF,false,rot,9)
+		box(Vector3(x+a*w*.499,y-.073,z),Vector3(.19,.15,d+.14),"918d85",false,Vector3.ZERO,1)
 		for side in [-1,1]:
 			box(Vector3(x+a*w*.25,y+w*.25*tan(pitch),z+side*d*.5),Vector3(w*.55,.29,.15),TRIM,false,rot)
+		for s in [-1,1]:
+			var drain=Vector3(x+a*(w*.5-.33),y-.06,z+s*(d*.5-.43))
+			rod(drain,drain-Vector3.UP*(y-.22),.066,"b3ada1")
+			rod(drain,drain+Vector3(a*.35,.045,0),.079,"b3ada1")
+			rod(drain-Vector3.UP*(y-.22),drain-Vector3.UP*(y-.11)+Vector3(a*.26,0,0),.073,"b3ada1")
 	for j in 14:
 		var width=(w-1.1)*(1.-j/14.)
 		var h=(w-1.1)/28*tan(pitch)
-		box(Vector3(x,y+h*(j+.32),z),Vector3(width,h+.04,d-1.1),c)
+		box(Vector3(x,y+h*(j+.32),z),Vector3(width,h+.04,d-1.1),c,false,Vector3.ZERO,12)
 	box(Vector3(x-w*.26,y+1.37,z-.7),Vector3(1.1,3.3,1.03),"9d5d46")
 	box(Vector3(x-w*.26,y+3.,z-.7),Vector3(1.28,.18,1.2),ROOF)
 
 func pane(p,w=1.75,h=1.72,side=1,warm=false):
 	box(p,Vector3(w+.24,h+.26,.14),TRIM)
-	box(p+Vector3(0,0,.078*side),Vector3(w,h,.04),"ffca7c" if warm else "394e63",false,Vector3.ZERO,2 if warm else 1)
+	box(p+Vector3(0,0,.078*side),Vector3(w,h,.04),"ffca7c" if warm else "394e63",false,Vector3.ZERO,15 if warm else 14)
 	for a in [-1,1]:
 		box(p+Vector3(a*(w/2+.35),0,0),Vector3(.38,h+.18,.15),"304956")
 		for j in 6: box(p+Vector3(a*(w/2+.35),j*.25-.62,.084*side),Vector3(.32,.04,.03),"486065",false,Vector3.ZERO,3)
 		box(p+Vector3(a*(w/2-.16),0,.11*side),Vector3(.23,h,.03),"adac9e")
+	for i in [-1,1]:
+		box(p+Vector3(i*w*.236,h*.23,.128*side),Vector3(.035,.51*h,.041),TRIM)
+		box(p+Vector3(0,(h*.5+.167)*i,.043*side),Vector3(w+.345,.082,.23),TRIM)
 	box(p+Vector3(0,0,.13*side),Vector3(.07,h,.052),TRIM)
 	box(p+Vector3(0,0,.13*side),Vector3(w,.08,.052),TRIM)
 	box(p+Vector3(0,-h/2-.13,0),Vector3(w+.38,.14,.38),TRIM)
 
 func siding(x,z,w,h,c,side,bottom=0.):
-	box(Vector3(x,h/2+bottom,z),Vector3(w,h,.26),c,true)
-	for i in int(h/.21):
-		box(Vector3(x,bottom+.12+.21*i,z+.138*side),Vector3(w,.029,.034),Color(c).darkened(.135),false,Vector3.ZERO,3)
+	box(Vector3(x,h/2+bottom,z),Vector3(w,h,.26),c,true,Vector3.ZERO,12)
+
 
 func stoop(x,z,side):
 	for a in [-1,1]:
+		for y in [.76,2.64,2.73]:
+			box(Vector3(x+2.3*a,y,z+side*1.88),Vector3(.324,.108,.324),TRIM)
+		box(Vector3(x+a*2.05,2.483,z+side*1.88),Vector3(.11,.836,.124),TRIM,false,Vector3(0,0,.693*a))
 		box(Vector3(x+2.3*a,1.44,z+side*1.88),Vector3(.2,2.88,.2),TRIM,true)
 		box(Vector3(x+2.3*a,.4,z+side*1.88),Vector3(.37,.8,.37),"9d674b")
 	box(Vector3(x,2.9,z+side*1.1),Vector3(5.36,.26,2.6),TRIM)
@@ -143,7 +272,9 @@ func stoop(x,z,side):
 	for a in [-1,1]:
 		box(Vector3(x+1.26*a,2.08,z+side*.26),Vector3(.23,.44,.2),IRON)
 		box(Vector3(x+1.26*a,2.08,z+side*.3),Vector3(.19,.31,.24),"ffcf78",false,Vector3.ZERO,2)
-	porch=lamp(Vector3(x+1.2,2.1,z+side*.66),"ffa14a",4.,2.4)
+	for s in [-1,1]:
+		porch=lamp(Vector3(x+s*1.32,2.08,z+side*.69),"ffc181",3.68,1.1)
+		windows.append(porch)
 	letters("1476",Vector3(x,2.88,z+side*2.414),.26,0 if side==1 else PI,IRON)
 
 func yellow():
@@ -166,15 +297,25 @@ func yellow():
 			if x!=3 and (side==1 or x<3): pane(Vector3(x,1.54,z+side*.18),2.1,1.63,side,x<0)
 			if x!=3 or side==-1: pane(Vector3(x,4.78,z+side*.18),1.54,1.59,side)
 		box(Vector3(3,3.19,z+.145*side),Vector3(16,.19,.16),TRIM)
-	for x in [-5,11]: box(Vector3(x,3.15,-17),Vector3(.27,6.3,14),c,true)
+	for x in [-5,11]: box(Vector3(x,3.15,-17),Vector3(.27,6.3,14),c,true,Vector3.ZERO,12)
 	for x in [1.18,4.82]: box(Vector3(x,4.77,-9.8),Vector3(.19,1.86,.28),TRIM)
 	# Open upstairs window with a recessed sill.
 	roof(3,6.35,-17,17.2,15.4,c)
+	attic(3.,7.52,-9.8,1)
+	attic(3.,7.52,-24.2,-1)
+	for i in [-1,1]:
+		var x=3+i*4.67
+		box(Vector3(x,.236,-9.82),Vector3(6.57,.48,.142),"8b563c",false,Vector3.ZERO,8)
+		box(Vector3(x,.52,-9.798),Vector3(6.67,.091,.292),TRIM)
+		box(Vector3(3+1.79*i,4.812,-9.67),Vector3(.148,1.93,.15),TRIM)
+		box(Vector3(3+1.65*i,5.64,-9.68),Vector3(.13,.095,.073),"606678")
+	box(Vector3(3,5.778,-9.712),Vector3(4.1,.19,.27),TRIM)
+	box(Vector3(3,6.27,-9.73),Vector3(16.2,.19,.32),TRIM)
 	stoop(3,-10,1)
 	box(Vector3(3,.0,-7.83),Vector3(3,.05,5.4),"b5aa96",false,Vector3.ZERO,5)
 	box(Vector3(6,.015,-25.6),Vector3(8,.08,3.2),WOOD)
 	box(Vector3(3,.004,-17),Vector3(15.9,.03,14),"b47e55")
-	for i in 41: box(Vector3(3,.021,-23.8+i*.335),Vector3(15.9,.005,.012),"906040",false,Vector3.ZERO,3)
+
 	box(Vector3(4.42,3.08,-17),Vector3(13.1,.22,14),"eee1c4",true)
 	for z in [-12,-21.9]: box(Vector3(-3.52,3.08,z),Vector3(2.9,.22,4.1),TRIM,true)
 	box(Vector3(3,6.24,-17),Vector3(16,.22,14),TRIM,true)
@@ -191,6 +332,15 @@ func yellow():
 	for x in [1.83,4.17]:
 		box(Vector3(x,1.32,-10.17),Vector3(.16,2.65,.19),TRIM)
 	box(Vector3(3,2.59,-10.17),Vector3(2.54,.14,.19),TRIM)
+	box(Vector3(3,2.77,-10.184),Vector3(2.58,.2,.13),TRIM)
+	for x in [-.95,6.94]:
+		box(Vector3(x,.16,-10.148),Vector3(5.62,.296,.081),"e6dfcb")
+		box(Vector3(x,2.87,-10.16),Vector3(5.62,.148,.101),"e6dfcb")
+	for i in 2:
+		var q=Vector3(5.25,1.5+.55*i,-10.205)
+		box(q,Vector3(.528,.41,.075),"674d3a",false,Vector3.ZERO,17)
+		box(q+Vector3(0,0,-.041),Vector3(.46,.35,.02),TRIM)
+		box(q+Vector3(0,0,-.054),Vector3(.358,.25,.018),"58848a" if !i else "a98368")
 	box(Vector3(3,.028,-10.88),Vector3(2.04,.012,1.29),"594333")
 	for j in range(6):
 		box(Vector3(3,.037,-11.36+j*.19),Vector3(1.94,.004,.035),"996644")
@@ -216,7 +366,16 @@ func kitchen(x,z,k):
 			box(p+Vector3(0,y,0),Vector3(.89,.97,.984),"e3d9c1",true)
 			box(p+Vector3(-.45*k,y,0),Vector3(.025,.81,.86),"babdae")
 			box(p+Vector3(-.51*k,y+.26,.27),Vector3(.13,.044,.19),IRON)
+			for s in [-1,1]:
+				box(p+Vector3(-.475*k,y,.397*s),Vector3(.033,.868,.065),"e5d9c0")
+				box(p+Vector3(-.475*k,y+.396*s,0),Vector3(.036,.072,.792),"e5d9c0")
 	box(Vector3(x-.34*k,1,z),Vector3(1.12,.13,8.19),"f6ead7")
+	for j in 5:
+		var origin=Vector3(x-.6*k,1.077,z-2.27+.252*j)
+		var t=.224+.05*sin(j*3.87)
+		primitive(2,origin+Vector3.UP*t*.5,Vector3(.148,t,.148),"d3bd86" if j%2 else "788c8e",Vector3.ZERO,1)
+		primitive(2,origin+Vector3.UP*t,Vector3(.148,.037,.148),"323c41",Vector3.ZERO,1)
+	box(Vector3(x-.56*k,1.716,z),Vector3(.046,.049,7.82),"fff2c7",false,Vector3.ZERO,2)
 	box(Vector3(x-3.7*k,.51,z),Vector3(1.47,1.,3.4),"446677",true)
 	box(Vector3(x-3.7*k,1.04,z),Vector3(1.62,.13,3.68),TRIM)
 	for j in 5: ball(Vector3(x-3.75*k+rng.randf_range(-.33,.33),1.2,z+j*.19),Vector3.ONE*.204,"bc4c27")
@@ -225,7 +384,7 @@ func kitchen(x,z,k):
 
 func blue():
 	var c="497ba3"
-	for x in [-6,10]: box(Vector3(x,1.75,17),Vector3(.28,3.5,14),c,true)
+	for x in [-6,10]: box(Vector3(x,1.75,17),Vector3(.28,3.5,14),c,true,Vector3.ZERO,12)
 	siding(-5.53,10,1.,3.5,c,-1)
 	siding(5.52,10,9.04,3.5,c,-1)
 	siding(-2,10,6.,1.08,"b6c7ce",-1,2.42)
@@ -236,6 +395,8 @@ func blue():
 	siding(3.4,24,2.8,1,c,1,2.5)
 	box(Vector3(2,3.48,17),Vector3(16,.2,14),TRIM,true)
 	roof(2,3.6,17,17.4,15.5,c)
+	attic(2.,4.8,9.77,-1)
+	attic(2.,4.8,24.2,1)
 	box(Vector3(-2,.001,9.0),Vector3(6.2,.044,7.9),"9b9b91",false,Vector3.ZERO,5)
 	box(Vector3(2,.006,17),Vector3(16,.04,14),"68717b")
 	for z in [12.1,21.02]: box(Vector3(1.8,1.6,z),Vector3(.18,3.2,4.2 if z<15 else 6.),"9fb4b9",true)
@@ -286,10 +447,21 @@ func house(x,z,c,n):
 	var height=3.65 if n%2==0 else 6.2
 	var w=14 if n!=3 else 16
 	var front=z+side*6
-	box(Vector3(x,height*.5,z),Vector3(w,height,12),c,true)
+	box(Vector3(x,height*.5,z),Vector3(w,height,12),c,true,Vector3.ZERO,8 if n in [1,5] else 12)
 	roof(x,height,z,w+1.04,13.2,c)
-	for j in int(height/.25):
-		box(Vector3(x,j*.25+.18,front+.013*side),Vector3(w,.025,.05),Color(c).darkened(.14),false,Vector3.ZERO,3)
+	attic(x,height+1.15,front+.093*side,side)
+	box(Vector3(x,.24,front+.045*side),Vector3(w,.49,.17),"885642",false,Vector3.ZERO,8)
+	for level in [-1,1]:
+		var back=z-side*6.1
+		pane(Vector3(x+level*3.64,1.54,back),1.92,1.51,-side,n%2==1)
+		if height>5: pane(Vector3(x+level*3.64,4.55,back),1.72,1.54,-side)
+		box(Vector3(x+level*(w*.5-.025),height*.5,back),Vector3(.23,height,.23),TRIM)
+		box(Vector3(x+level*1.02,1.48,front+side*1.61),Vector3(.15,2.96,.15),TRIM)
+		box(Vector3(x+level*1.02,.31,front+side*1.61),Vector3(.32,.62,.32),"66483a",false,Vector3.ZERO,8)
+	attic(x,height+1.15,z-side*6.079,-side)
+	windows.append(lamp(Vector3(x,2.28,front+side*.91),"ffbf7a",4.,.9))
+	box(Vector3(x,2.51,front+side*.68),Vector3(.21,.32,.21),"ffde96",false,Vector3.ZERO,2)
+
 	for i in [-1,1]:
 		pane(Vector3(x+i*4.2,1.58,front+.09*side),2.34,1.74,side,n%3==1)
 		if height>5: pane(Vector3(x+i*3.66,4.6,front+.09*side),2,1.74,side)
@@ -338,20 +510,38 @@ func hoop(x,z):
 		rod(r+b,r+a*.62-Vector3.UP*.45,.012,TRIM)
 
 func car(p,c):
-	box(p+Vector3(0,.65,0),Vector3(4.8,.91,1.96),c,true)
-	box(p+Vector3(-.43,1.27,0),Vector3(3.32,.62,1.81),"324753",true,Vector3.ZERO,1)
-	box(p+Vector3(-.44,1.63,0),Vector3(3.5,.14,1.89),c)
+	preload("res://Game/Wagon.gd").park(self,p,c)
+	wall(p+Vector3(0,.65,0),Vector3(4.8,.91,1.96))
+	wall(p+Vector3(-.43,1.27,0),Vector3(3.32,.62,1.81))
+	ground_contact(p,Vector3(5.14,1.,2.24))
+	var floor_y=.018 if absf(p.z)>8 else .011
+	shadow_patch(p+Vector3.UP*floor_y,6.46,3.15,.76,.52)
+	for a in [-1,1]:
+		for b in [-1,1]: shadow_patch(p+Vector3(a*1.49,floor_y+.002,b*.91),1.05,.52,.89,.18)
 	for s in [-1,1]:
-		for i in [-2.06,-.95,.08,1.2]: box(p+Vector3(i,1.32,.914*s),Vector3(.106,.58,.051),c)
-		box(p+Vector3(0,.93,s*.988),Vector3(4.8,.048,.027),TRIM)
-		box(p+Vector3(-.42,1.75,s*.74),Vector3(3.19,.089,.071),IRON)
-		box(p+Vector3(2.42,.82,s*.68),Vector3(.06,.22,.5),"ffd896")
-		box(p+Vector3(-2.42,.83,s*.68),Vector3(.06,.28,.52),"d94429")
-		box(p+Vector3(2.42*s,.42,0),Vector3(.15,.19,1.98),IRON)
-		for j in [-1,1]:
-			var a=p+Vector3(j*1.57,.42,.91*s)
-			rod(a-Vector3(0,0,.2),a+Vector3(0,0,.2),.43,"1c2731")
-			rod(a,a+Vector3(0,0,.218*s),.24,"98a7a8",1)
+		rod(p+Vector3(-1.66,1.692,s*.586),p+Vector3(.038,1.73,s*.586),.026,"3a3b40",1)
+		for i in [-1.59,-.11]:
+			rod(p+Vector3(i,1.62,s*.586),p+Vector3(i,1.71,s*.586),.033,"20232a")
+		rod(p+Vector3(-1.082,.29,.937*s),p+Vector3(1.1,.29,.937*s),.049,"27282b")
+		for j in [-1.12,-.2]:
+			rod(p+Vector3(j,.922,.976*s),p+Vector3(j+.169,.922,.977*s),.019,"a3a7a6",1)
+		rod(p+Vector3(.66,1.067,s*.875),p+Vector3(.638,1.12,s*1.03),.035,"181c20")
+		primitive(4,p+Vector3(.60,1.145,1.055*s),Vector3(.162,.14,.273),c,Vector3.ZERO,1)
+		primitive(4,p+Vector3(.552,1.143,1.06*s),Vector3(.08,.109,.23),"647381",Vector3.ZERO,1)
+		var lamp_pos=p+Vector3(2.307,.738,s*.68)
+		var slant=Vector3(0,s*-.38,.18)
+		box(lamp_pos,Vector3(.16,.183,.46),"262a2e",false,slant)
+		box(lamp_pos+Vector3(.059,.024,.039*s),Vector3(.056,.094,.404),"b6b4ab",false,slant,1)
+		box(lamp_pos+Vector3(.09,.06,.048*s),Vector3(.019,.021,.394),"fbe9c9",false,slant,2)
+		box(p+Vector3(-2.344,.85,s*.658),Vector3(.132,.168,.449),"76191b",false,Vector3(0,.25*s,-.26))
+		box(p+Vector3(-2.399,.887,s*.683),Vector3(.036,.041,.393),"de4427",false,Vector3(0,.25*s,-.26),2)
+		box(p+Vector3(2.379*s,.342,0),Vector3(.118,.113,1.48),"232529")
+		box(p+Vector3(s*2.435,.52,0),Vector3(.026,.139,.359),"dbd7bf")
+		for j in 5: box(p+Vector3(s*2.451,.52,(j-2)*.045),Vector3(.008,.068,.017),IRON)
+	box(p+Vector3(2.41,.686,0),Vector3(.026,.158,.94),"161a1f")
+	for j in 4: box(p+Vector3(2.434,.641+j*.033,0),Vector3(.02,.009,.928),"626467",false,Vector3.ZERO,1)
+	rod(p+Vector3(2.436,.713,0),p+Vector3(2.452,.713,0),.061,TRIM,1)
+	rod(p+Vector3(2.454,.713,0),p+Vector3(2.46,.713,0),.044,IRON)
 
 func mail(x,z,n,s):
 	box(Vector3(x,.61,z),Vector3(.13,1.22,.13),WOOD)
@@ -366,7 +556,7 @@ func fence(p,w,side=false,height=2.15):
 	for j in int(w*3.):
 		var u=(j+.5)/3.-w*.5
 		var h=height+rng.randf_range(-.06,.06)
-		box(p+Vector3.UP*h*.5+dir*u,Vector3(.19,h,.307) if side else Vector3(.307,h,.19),Color("b08054").darkened(rng.randf()*.18),false,Vector3.ZERO,3)
+		box(p+Vector3.UP*h*.5+dir*u,Vector3(.19,h,.307) if side else Vector3(.307,h,.19),Color("b08054").darkened(rng.randf()*.18),false,Vector3.ZERO,10)
 	for j in int(w/3.)+1: box(p+dir*(j*3.-w*.5)+Vector3.UP*(height+.14)*.5,Vector3(.25,height+.14,.25),WOOD)
 
 func fences():
@@ -398,10 +588,12 @@ func foliage(pos,r,color,count):
 		var ang=growth.randf_range(-.78,.91)
 		var v=Vector3(cos(phi)*cos(ang),sin(ang),sin(phi)*cos(ang))
 		var c=pos+v*r*growth.randf_range(.36,.89)
+		if c.y>2.9 and c.y<7.7 and c.x>-5.7 and c.x<11.9 and c.z< -9.41 and c.z> -24.7: continue
+		if c.y>2. and c.y<5.6 and c.x>-6.7 and c.x<10.8 and c.z>9.8 and c.z<24.25: continue
 		var norm=(v+Vector3.UP*.43).normalized()
-		var x=norm.cross(Vector3.UP).normalized().rotated(norm,phi)*r*growth.randf_range(.41,.8)
+		var x=norm.cross(Vector3.UP).normalized().rotated(norm,phi)*r*growth.randf_range(.61,1.01)
 		var y=x.cross(norm)
-		var shade=Color(color).darkened(.21-ang*.17)
+		var shade=Color(color).darkened(.14-ang*.16)
 		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
 			st.set_color(shade)
 			st.set_normal(norm)
@@ -409,26 +601,84 @@ func foliage(pos,r,color,count):
 			st.add_vertex(c+x*(uv.x*2.-1.)+y*(uv.y*2.-1.))
 
 func hedge(p,r):
-	foliage(p+Vector3.UP*r*.56,r*.59,LEAF[2],15)
-	ball(p+Vector3.UP*r*.44,Vector3(1.24,.96,1.12)*r,LEAF[rng.randi()%5])
-	for i in 4: ball(p+Vector3(rng.randf()-.5,.72,rng.randf()-.5)*r,Vector3.ONE*r*.52,LEAF[i],3)
+	ground_contact(p,Vector3.ONE*r)
+	foliage(p+Vector3.UP*r*.51,r*.639,LEAF[2],27)
+	var tint=rng.randi()%5
+	for i in 4:
+		var stem=p+Vector3((rng.randf()-.5)*.816,.62,(rng.randf()-.5)*.81)*r
+		rod(p+Vector3.UP*.03,stem,r*.02,"685247")
+		foliage(stem,r*.42,LEAF[(i+tint)%5],7)
 
 func tree(x,z,r,far=false):
 	var p=Vector3(x,0,z)
-	rod(p,p+Vector3.UP*5.3*r,.293*r,"60483e")
+	var fork=p+Vector3(.144,2.46,-.06)*r
+	rod(p,fork,.269*r,"60483e")
+	rod(fork-Vector3.UP*.1,p+Vector3.UP*5.42*r,.202*r,"60483e")
 	if !far: wall(p+Vector3.UP*2.45,Vector3(.54*r,4.9,.54*r))
 	var tint=rng.randi()%4
 	for i in (4 if far else 8):
 		var a=Vector3(cos(i*2.4),0,sin(i*2.4))
 		var q=p+(a*rng.randf_range(1.,3.)+Vector3.UP*rng.randf_range(5.4,8.1))*r
-		rod(p+Vector3.UP*2.34*r,q,.15*r,"685247")
+		var mid=fork.lerp(q,.48)+a*.39
+		rod(fork,mid,.119*r,"685247")
+		rod(mid,q,.084*r,"685247")
 		var color=Color(LEAF[(tint+i%2)%5]).darkened(rng.randf()*.18)
-		ball(q,Vector3(3.4,3.1,3.4)*r,color.darkened(.26))
-		foliage(q,2.46*r,color,11 if far else 22)
+		foliage(q,2.42*r,color,19 if far else 28)
 		if !far:
 			for j in 4:
-				foliage(q+Vector3(rng.randfn(0,1.23),rng.randfn(.95,1.12),rng.randfn(0,1.25))*r,1.31*r,LEAF[(tint+j)%5],7)
-	foliage(p+Vector3.UP*8.4*r,2.97*r,LEAF[tint],22)
+				var delta=Vector3(rng.randfn(0,1.23),rng.randfn(.86,1.02),rng.randfn(0,1.25)).limit_length(2.25)
+				var tip=q+delta*r
+				var elbow=q.lerp(tip,.54)+Vector3(.16,.09,-.2)
+				rod(mid,elbow,.044*r,"685247")
+				rod(elbow,tip,.025*r,"685247")
+				foliage(tip,1.42*r,LEAF[(tint+j)%5],11)
+	foliage(p+Vector3.UP*8.4*r,2.97*r,LEAF[tint],31)
+
+func lawns():
+	# Small repeated clumps give the mowed edges and fence lines a soft silhouette.
+	var blade=SurfaceTool.new()
+	blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in 19:
+		var p=Vector3(growth.randf_range(-.19,.19),-.009,growth.randf_range(-.19,.19))
+		var a=Vector3(cos(j*2.4),0,sin(j*2.4))
+		var t=p+a*.048+Vector3.UP*growth.randf_range(.06,.15)
+		blade.set_normal((Vector3.UP+a*.28).normalized())
+		blade.set_color(Color("37402d"))
+		blade.add_vertex(p-a*.012)
+		blade.add_vertex(p+a*.012)
+		blade.set_color(Color("869251"))
+		blade.add_vertex(t)
+	var blade_mesh=blade.commit()
+	grass_mat=ShaderMaterial.new()
+	grass_mat.shader=preload("res://Game/Grass.gdshader")
+	for bx in range(-5,5):
+		for bz in range(-4,4):
+			var samples=[]
+			for i in 152:
+				var x=(growth.randf()+bx)*12.
+				var z=(growth.randf()+bz)*12.
+				if absf(z-sin(x/16.)*1.92)<7. or absf(x)>59 or absf(z)>44: continue
+				if (absf(x+15.)<6. and z>3.) or (absf(x-21.)<6. and z<0.): continue
+				if x> -6. and x<11.9 and z>7. and z<25.: continue
+				if x> -5.5 and x<11.5 and z< -7. and z> -27.: continue
+				if absf(z)<27. and absf(z)>9.: continue
+				if (absf(z)<31. and (absf(x-27.)<3.8 or absf(x+22.)<3.8)): continue
+				var size=growth.randf_range(.57,1.5)
+				samples.append(Transform3D(Basis(Vector3.UP,growth.randf()*TAU).scaled(Vector3.ONE*size),Vector3(x,0,z)))
+			if !samples: continue
+			var batch=MultiMesh.new()
+			batch.transform_format=MultiMesh.TRANSFORM_3D
+			batch.mesh=blade_mesh
+			batch.instance_count=samples.size()
+			for j in samples.size(): batch.set_instance_transform(j,samples[j])
+			var grass=MultiMeshInstance3D.new()
+			grass.multimesh=batch
+			grass.material_override=grass_mat
+			grass.visibility_range_end=32.
+			grass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			grass.layers=2
+			owner_node.add_child(grass)
+			decor.append(grass)
 
 func gardens():
 	mail(6.7,-7.9,1476,1)
@@ -459,6 +709,7 @@ func distance():
 		for i in range(-4,5): tree(68*a,i*12,1.6,true)
 	for j in range(-3,4):
 		var p=Vector3(j*22-10,0,-9.)
+		if absf(p.x)<61: streetlamp(p)
 		rod(p,p+Vector3.UP*9.8,.14,"614e44")
 		box(p+Vector3.UP*9.2,Vector3(.17,.19,3.3),WOOD)
 		for a in [-1,1]:

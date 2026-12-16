@@ -26,6 +26,8 @@ func equip(node,style,arms=false):
 	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
 	flash.visible=false
 	flush()
+	if arms:
+		for mesh in prop.find_children("*","MeshInstance3D",true,false): mesh.layers=4
 	return prop
 
 func person(idx,style):

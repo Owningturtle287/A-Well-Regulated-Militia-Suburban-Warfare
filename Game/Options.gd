@@ -30,7 +30,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"lighting":0,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()
@@ -57,7 +57,7 @@ func load_options():
 				elif key=="binds" and (b==0 or b< -9 or b>0x1ffffff or b in used): valid=false
 				used.append(b)
 			if !valid: continue
-		if key in ["selection","difficulty"] and (val<0 or val>2): continue
+		if key in ["selection","difficulty","lighting"] and (val<0 or val>2): continue
 		cfg[key]=val
 	for rows in OPTIONS:
 		for row in rows:
@@ -73,6 +73,8 @@ func save():
 
 func apply_video(display=false):
 	if DisplayServer.get_name()=="headless": return
+	world.fronds.set_shader_parameter("breeze",0. if cfg.reduce else 1.)
+	world.grass_mat.set_shader_parameter("breeze",0. if cfg.reduce else 1.)
 	var window=get_window()
 	if display:
 		window.mode=Window.MODE_FULLSCREEN if cfg.full else Window.MODE_WINDOWED
@@ -105,7 +107,7 @@ func change_setting(row,delta):
 		var val=cfg[key]+delta*row[4]
 		if key in ["cap","quality","res"]: val=wrapi(val,row[2],row[3]+1)
 		cfg[key]=clampi(val,row[2],row[3])
-	if page==0: apply_video(display)
+	if page==0 or key=="reduce": apply_video(display)
 	if !display: save()
 
 func keep_display(keep):

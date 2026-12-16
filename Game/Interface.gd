@@ -1,7 +1,7 @@
 extends Control
 const R=preload("res://Game/Rules.gd")
 const KEYART=preload("res://Art/AfterRain.jpg")
-const PREVIEW=preload("res://Game/Mercer.jpg")
+const PREVIEW=[preload("res://Game/Mercer.jpg"),preload("res://Game/MercerBlue.jpg"),preload("res://Game/MercerGold.jpg")]
 const FACE=preload("res://Game/Display.ttf")
 const INK=Color("0b1114")
 const CHALK=Color("ebece5")
@@ -182,7 +182,7 @@ func title():
 func lobby():
 	shade(1.04)
 	header("Local lobby","Offline    /    4 v 4")
-	draw_texture_rect_region(PREVIEW,Rect2(90,210,442,162),Rect2(0,56,656,240))
+	draw_texture_rect_region(PREVIEW[g.cfg.lighting],Rect2(90,210,442,162),Rect2(0,56,656,240))
 	bar(90,308,442,64,Color("0a1822c9"))
 	txt(106,354,"MERCER BEND",44,CHALK,true)
 	txt(92,412,"Team Deathmatch",25)
@@ -190,8 +190,9 @@ func lobby():
 	
 	row(90,473,442,74,"Start Match","Start Match","",false,true)
 	row(90,560,442,56,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
-	row(90,619,442,56,"Classes","Classes",R.CLASSES[g.cfg.selection])
-	row(90,678,442,56,"Back","Back")
+	row(90,619,442,56,"Lighting","Lighting",["After Rain","Blue Hour","Golden Hour"][g.cfg.lighting],true)
+	row(90,678,442,56,"Classes","Classes",R.CLASSES[g.cfg.selection])
+	row(90,737,442,56,"Back","Back")
 	for team in 2:
 		var y=187+team*291
 		var col=BLUE if !team else RED
@@ -217,12 +218,15 @@ func classes():
 	row(90,653,490,65,"Save & Back","Save","",false,true)
 	txt(90,758,"Edits create or update Custom.",20,SOFT)
 	if g.menu_orig=="Pause": txt(90,791,"Changes apply on your next spawn.",21,GOLD)
-	bar(685,645,810,151,Color("090e11ee"))
-	var index=clampi(focus-1,0,3)
-	txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
-	txt(714,726,R.notes(index,data[index]),22)
-	txt(714,768,R.ITEMS[index][1-data[index]]+"    /    "+R.notes(index,1-data[index]),18,SOFT)
-	txt(1490,602,"RIGHT STICK   Rotate" if g.has_pad else "DRAG   Rotate",23,CHALK,true,1,true)
+	if g.zoom<.22:
+		bar(685,645,810,151,Color("090e11ee"))
+		var index=clampi(focus-1,0,3)
+		txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
+		txt(714,726,R.notes(index,data[index]),22)
+		txt(714,768,R.ITEMS[index][1-data[index]]+"    /    "+R.notes(index,1-data[index]),18,SOFT)
+		txt(1490,602,"RIGHT STICK   Rotate      LT / RT   Zoom" if g.has_pad else "DRAG   Rotate      SCROLL   Zoom",23,CHALK,true,1,true)
+	else:
+		txt(1490,780,"RIGHT STICK   Rotate      LT / RT   Zoom" if g.has_pad else "DRAG   Rotate      SCROLL   Zoom",23,CHALK,true,1,true)
 	bottom()
 
 func settings():

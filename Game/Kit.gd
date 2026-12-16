@@ -9,6 +9,7 @@ var rng = RandomNumberGenerator.new()
 var world = false
 var grid
 var body
+var footprints
 var decor = []
 
 func _init(root, landscape=false):
@@ -21,6 +22,7 @@ func _init(root, landscape=false):
 		grid.region=Rect2i(-59,-44,119,89)
 		grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		grid.update()
+		footprints=Image.create(1152,864,false,Image.FORMAT_R8)
 		body=StaticBody3D.new()
 		root.add_child(body)
 	for i in 5:
@@ -50,6 +52,7 @@ func flush():
 		var mi=MeshInstance3D.new()
 		mi.mesh=pair[0].commit()
 		mi.material_override=mats[pair[1]]
+		if pair[1] in [5,6,16,11]: mi.layers=2
 		if pair[1]==3:
 			decor.append(mi)
 			mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -74,6 +77,15 @@ func primitive(shape,p,s,c,rot=Vector3.ZERO,mat=0):
 				mesh.top_radius=0.5 if shape==2 else 0.03
 		var a=mesh.get_mesh_arrays()
 		cache[shape]=[a[Mesh.ARRAY_VERTEX],a[Mesh.ARRAY_NORMAL],a[Mesh.ARRAY_INDEX]]
+	if world and mat==0 and c is String:
+		if c=="a46b47": mat=17
+		elif c in ["9d674b","9d5d46"]: mat=8
+		elif c in ["60483e","685247"]: mat=7
+		elif c=="966747": mat=10
+		elif c=="b47e55": mat=11
+		elif c in ["8aa49d","9fb4b9","778a94","aab2b2","eee1c4","e3d9c1","b6c7ce"]: mat=13
+		elif c=="68717b": mat=16
+	if world and mat==5 and c not in ["414653","525862","535864"]: mat=16
 	var col=Color(c) if c is String else c
 	var key=Vector3i(floori(p.x/24.),mat,floori(p.z/24.)) if world else Vector3i(0,mat,0)
 	if !buckets.has(key):
@@ -106,7 +118,13 @@ func rod(a,b,r,c,mat=0,shape=2):
 	var d=b-a
 	primitive(shape,(a+b)*.5,Vector3(r*2,d.length(),r*2),c,Basis(Quaternion(Vector3.UP,d.normalized())),mat)
 
+func ground_contact(p,s):
+	var area=Rect2i(roundi(576+(p.x-.5*s.x)*8),roundi(432+(p.z-.5*s.z)*8),maxi(1,roundi(s.x*8)),maxi(1,roundi(s.z*8)))
+	area=area.intersection(Rect2i(0,0,1152,864))
+	if area.has_area(): footprints.fill_rect(area,Color.WHITE)
+
 func wall(p,s,rot=Vector3.ZERO):
+	if p.y-s.y*.5<.42 and p.y+s.y*.5>.15: ground_contact(p,s)
 	var n=CollisionShape3D.new()
 	var shape=BoxShape3D.new()
 	shape.size=s

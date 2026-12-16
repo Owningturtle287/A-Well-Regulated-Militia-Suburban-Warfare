@@ -2,7 +2,7 @@
 
 ## Simulation
 
-Godot 4.7.2 stable, ed1daf0bf. A local run of the exported game pack used a fixed 60 Hz physics step and a seeded AI stand-in for the human. Objectives included first contact, score and time limits, duplicate eliminations, assists, respawn protection, class persistence, pause and rematches. Three sessions finished without a test failure. Results can vary with platform and scheduling.
+Godot 4.7.2 stable, ed1daf0bf. A local test run used a fixed 60 Hz physics step and a seeded AI stand-in for the human. Objectives included first contact, score and time limits, duplicate eliminations, assists, respawn protection, class persistence, pause and rematches. Three sessions finished without a test failure. Results can vary with platform and scheduling.
 
 | Session | Lake | Grove | First contact | Duration | Deaths within 3 s of spawn |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -10,7 +10,7 @@ Godot 4.7.2 stable, ed1daf0bf. A local run of the exported game pack used a fixe
 | Anchor | 40 | 38 | 5.45 s | 106.12 s | 2 |
 | Custom | 40 | 28 | 5.47 s | 102.67 s | 5 |
 
-All 30 integration checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.307 m in the first second at all three rates. The suite covers music and rain startup, keyboard and pointer navigation, movement, aim, fire modes, reloading, tactical and field abilities, pause and resume, both stair directions, building exits, VSync preferences, display rollback, controller input, binding navigation, v0.2 key migration and preference recovery.
+All 36 integration checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.307 m in the first second at all three rates. The suite covers lighting persistence and cycling, road shading, model zoom and reset, music and rain startup, keyboard and pointer navigation, movement, aim, fire modes, reloading, tactical and field abilities, pause and resume, both stair directions, building exits, VSync preferences, display rollback, controller input, binding navigation, v0.2 key migration and preference recovery.
 
 The audio test captured mixed samples through Godot's dummy driver. The score faded down after entering the match. Volume, speaker balance and controller feel need testing on a physical PC.
 
@@ -18,8 +18,8 @@ The audio test captured mixed samples through Godot's dummy driver. The score fa
 
 The Windows workflow imports the project, runs input tests, exports the Windows executable, creates and hashes the ZIP, extracts it to a path with spaces, runs three matches and renders the review scenes with the ANGLE backend. The job log identifies the device and the result for each archive. Test modes use a separate settings file.
 
-Local visual checks used 1280 × 720 High and 1720 × 720 Low on Mesa llvmpipe OpenGL 4.5. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
+Local visual checks used 1280 × 720 Low, Medium and High and a 1720 × 720 Low lobby on Mesa llvmpipe OpenGL 4.5. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
 
 ## Limits
 
-The rendered title artwork has more detail than gameplay. The map is still stylized. The eight competitors use one base mesh with clothing and complexion variations. Arms and legs use procedural joint poses. Fabric and hand intersections can occur during transitions. There is no motion capture, scanned geometry, recorded dialogue or physical firearm simulation. Navigation uses a ground-level grid. CPUs may bunch up at gates and may miss the upstairs room. Some early deaths still occur. This is the Godot desktop branch. The Unreal project is maintained separately.
+The rendered title artwork has more detail than gameplay. The map is still stylized. Reflections use a reduced-resolution camera on High and Epic. Small objects can shimmer, and reflections near the edges of puddles can break up as the camera moves. The eight competitors use one base mesh with clothing and complexion variations. Arms and legs use procedural joint poses. Fabric and hand intersections can occur during transitions. There is no motion capture, scanned geometry, recorded dialogue or physical firearm simulation. Navigation uses a ground-level grid. CPUs may bunch up at gates and may miss the upstairs room. Some early deaths still occur. This is the Godot desktop branch. The Unreal project is maintained separately.

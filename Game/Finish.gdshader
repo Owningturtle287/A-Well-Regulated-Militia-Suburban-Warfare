@@ -2,7 +2,12 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform int surface_type;
 uniform vec3 tint : source_color;
+uniform sampler2D grain_map: source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D pores: source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D fiber: filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D stamps: filter_linear_mipmap_anisotropic,repeat_disable;
 varying vec3 local;
+varying vec3 basis_normal;
 float hash(vec2 p) {
 	vec3 q=fract(p.xyx*.1031);
 	q+=dot(q,q.yzx+33.33);
@@ -13,28 +18,78 @@ float noise(vec2 p){
 	f=f*f*(3.-2.*f);
 	return mix(mix(hash(a),hash(a+vec2(1.,0.)),f.x),mix(hash(a+vec2(0.,1.)),hash(a+1.),f.x),f.y);
 }
-void vertex(){local=VERTEX;}
+float mark(vec2 uv,float row){
+	vec2 st=vec2(uv.x,(uv.y+row)*.25);
+	float f=texture(stamps,st).r;
+	return f*step(max(abs(uv.x-.5),abs(uv.y-.5)),.5);
+}
+void vertex(){local=VERTEX;basis_normal=NORMAL;}
 void fragment(){
-	vec2 p=vec2(local.z+local.x*.35,local.y+local.x*.49);
-	float fine=noise(p*vec2(520.,1450.));
-	float grain=noise(p*vec2(183.,762.));
-	float h=noise(p*vec2(12.,78.));
+	vec3 q=local;
+	vec2 p=vec2(q.z+q.x*.35,q.y+q.x*.49);
+	float fine=noise(p*vec2(1800.,1900.));
+	float grain=noise(p*vec2(173.,1024.));
 	float edge=pow(1.-abs(dot(NORMAL,VIEW)),3.);
+	vec3 N=normalize(basis_normal);
 	if(surface_type==0){
-		float ribbon=p.y*227.+(p.x*.114+p.x*p.x*.20)*160.+noise(p*vec2(4.,15.))*2.7+h*.28;
-		float fiber=noise(vec2(p.x*26.,ribbon*1.9));
-		float groove=sin(6.283*ribbon+fiber*3.);
-		float tone=.77+.19*h+.40*fiber+.18*(grain-.5)+.21*(fine-.5)+.052*groove;
-		ALBEDO=tint*tone;
-		EMISSION=tint*(.047+.024*fine)*tone;
-		ROUGHNESS=.37+.16*grain+.08*groove;
-		SPECULAR=.41;
+		float flow=q.y+.26*max(0.,q.z-.13)+.008*sin(q.z*13.+q.y*46.)+.004*cos(q.x*36.);
+		vec2 uv=vec2(-q.z*.846+.46,.55-flow*1.52+.61*abs(q.x));
+		vec3 fibers=texture(grain_map,uv).rgb;
+		float l=dot(fibers,vec3(.42,.48,.1));
+		vec3 bump=texture(fiber,uv*1.8).rgb;
+		float mottling=texture(pores,uv*1.7).r;
+		float burl=.41+l*1.13+mottling*.48+(fine-.5)*.112;
+		float lip=1.-smoothstep(.002,.009,abs(.014-q.y));
+		ALBEDO=tint*burl*(.931+lip*.066)*(.90+.10*grain);
+		EMISSION=ALBEDO*.078;
+		ROUGHNESS=.29+.105*bump.b+.08*fine;
+		SPECULAR=.43;
+		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*(vec3(0.,bump.g-.5,bump.r-.5))*.18);
 	}else{
-		ALBEDO=tint*(.84+.25*fine+.093*grain);
-		ROUGHNESS=(surface_type==1?.30:.53)+.16*grain-.04*edge;
-		METALLIC=surface_type==1?.52:.04;
-		SPECULAR=.46;
-		EMISSION=tint*.065+vec3(.023,.033,.039)*edge;
-		if(surface_type==3){ EMISSION=tint*1.28; }
+		bool black=surface_type==1||surface_type==4||surface_type==5;
+		float scuff=smoothstep(.77,.92,noise(p*vec2(41.,289.)))*smoothstep(.69,.88,grain);
+		vec3 base=tint*(.92+.108*fine+.079*grain);
+		base+=vec3(.14,.143,.153)*scuff;
+		float shine=black?.274:.504;
+		float metal=black?.59:.06;
+		float ink=0.;
+		if(surface_type==4 && N.x>.52){
+			vec2 uv=vec2((.011-q.z)/.051,(.0255-q.y)/.0105);
+			ink=mark(uv,0.);
+			base=mix(base,vec3(.72,.68,.56),ink*.85);
+		}
+		if(surface_type==1 && abs(N.x)>.6 && q.z>.03){
+			vec2 uv=vec2((q.z-.033)/.069,(.027-q.y)/.009);
+			uv.x=N.x<0.?uv.x:1.-uv.x;
+			ink=mark(uv,3.);
+			base=mix(base,vec3(.012),ink*.78);
+		}
+		if(surface_type==6){
+			float radius=length(vec2(-q.y-.049,q.z+.207));
+			float angle=atan(-q.y-.049,q.z+.207);
+			float panel=abs(radius-.202);
+			float line=1.-smoothstep(.0001,.0013,abs(panel-.0225));
+			float face=smoothstep(.44,.90,abs(N.x));
+			float side=sign(q.x);
+			float u=(angle-.086)/.612;
+			float v=(radius-.202)*side;
+			vec2 decal=vec2(u,.50+(v+.004)/.022);
+			if(side<0.) decal.x=1.-decal.x;
+			float lettering=mark(decal,1.)+mark(vec2(decal.x,(v-.011)*105.+.5),2.);
+			float shadow=mark(decal+vec2(-.003,.033),1.);
+			base*=1.-face*line*.47;
+			base+=face*vec3(.145)*(shadow-lettering);
+			base*=1.-face*.45*lettering;
+			shine-=.20*lettering;
+			float stud=length(vec2((angle-.739)*.2,radius-.202));
+			base=mix(base,vec3(.48),1.-smoothstep(.003,.004,stud));
+			base=mix(base,vec3(.048),1.-smoothstep(.0015,.002,stud));
+		}
+		ALBEDO=max(base,vec3(.006));
+		ROUGHNESS=shine+.069*grain+.05*fine-.038*edge;
+		METALLIC=metal;
+		SPECULAR=.45;
+		EMISSION=tint*.088+vec3(.055,.066,.078)*edge;
+		if(surface_type==3) EMISSION=tint*1.23;
 	}
 }

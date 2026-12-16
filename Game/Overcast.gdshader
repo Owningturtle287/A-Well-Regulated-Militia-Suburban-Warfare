@@ -1,21 +1,17 @@
 shader_type sky;
-float hash(vec2 a){
-	vec3 p=fract(a.xyx*vec3(.1031,.1030,.0973));
-	p+=dot(p,p.yxz+31.32);
-	return fract((p.x+p.y)*p.z);
-}
-float n(vec2 p){
-	vec2 a=floor(p),f=fract(p);
-	f=f*f*(3.-2.*f);
-	return mix(mix(hash(a),hash(a+vec2(1.,0.)),f.x),mix(hash(a+vec2(0.,1.)),hash(a+1.),f.x),f.y);
-}
+uniform sampler2D dusk : filter_linear_mipmap, repeat_enable;
+uniform int period;
 void sky(){
-	vec3 ray=normalize(EYEDIR);
-	vec2 p=ray.xz/(.16+max(0.,ray.y))*vec2(2.1,3.7);
-	float cloud=n(p)*.47+.27*n(p*2.2)+.15*n(p*5.1)+.08*n(p*11.4)+.045*n(p*23.7);
-	vec3 base=mix(vec3(.51,.63,.71),vec3(.09,.19,.29),smoothstep(-.01,.62,ray.y));
-	float glow=pow(max(0.,dot(ray,normalize(vec3(.8,.36,.65)))),5.);
-	base+=glow*vec3(.73,.47,.23);
-	COLOR=mix(base,vec3(.24,.31,.37)+glow*.23+.18*n(p*.9),smoothstep(.18,.79,cloud)*smoothstep(-.013,.37,ray.y));
-	if(ray.y<0.)COLOR=mix(base,vec3(.061,.083,.12),smoothstep(0.,.5,-ray.y));
+	vec3 d=normalize(EYEDIR);
+	vec2 st=vec2(fract(atan(d.z,d.x)*.15915494+.55),acos(clamp(d.y,-1.,1.))*.31830989);
+	vec3 sky=textureLod(dusk,st,0.).rgb;
+	sky=max(vec3(.0),sky*.78);
+	sky=pow(sky/(sky+vec3(.64)),vec3(.78));
+	float low=1.-smoothstep(.0,.27,max(0.,d.y));
+	sky=mix(sky,vec3(.77,.74,.69),low*.29);
+	sky=mix(sky,vec3(dot(sky,vec3(.22,.67,.11))),.19);
+	if(period==1) sky=sky*vec3(.28,.43,.65)+vec3(.017,.024,.029);
+	else if(period==2) sky*=mix(vec3(1.,.93,.89),vec3(1.2,.89,.65),low);
+	else sky=mix(sky,vec3(.46,.57,.69),.19);
+	COLOR=mix(vec3(.09,.118,.16),sky,smoothstep(-.34,.025,d.y));
 }

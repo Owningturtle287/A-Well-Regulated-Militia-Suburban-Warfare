@@ -1,13 +1,22 @@
 shader_type spatial;
 render_mode cull_disabled;
-uniform sampler2D leaves : source_color, filter_linear_mipmap;
+uniform sampler2D leaves : source_color,filter_linear_mipmap;
+uniform float breeze;
+varying vec3 pos;
+void vertex(){
+	pos=VERTEX;
+	float amp=.011+.043*smoothstep(1.5,4.,pos.y);
+	VERTEX.x+=amp*breeze*sin(pos.z*.8+TIME*1.4+pos.x*.6)*UV.x;
+	VERTEX.y+=amp*breeze*sin(pos.y*.94+TIME*.93+pos.z*.73)*UV.y;
+}
 void fragment(){
-	vec4 sample_leaf=texture(leaves,UV);
-	ALPHA=sample_leaf.a;
-	ALPHA_SCISSOR_THRESHOLD=.40;
-	vec3 light=COLOR.rgb*(.39+sample_leaf.r*.96);
+	vec4 leaf=texture(leaves,UV);
+	ALPHA=leaf.a;
+	ALPHA_SCISSOR_THRESHOLD=.39;
+	vec3 light=COLOR.rgb*(.34+leaf.r*1.28);
+	light*=.87+.12*sin(pos.y*2.1+pos.x*.6)+.14*sin(pos.x*3.5+pos.z*.64);
 	ALBEDO=light;
-	EMISSION=light*.16;
-	ROUGHNESS=.93;
-	SPECULAR=.11;
+	EMISSION=light*.18;
+	ROUGHNESS=.91;
+	SPECULAR=.12;
 }

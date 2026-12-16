@@ -44,11 +44,30 @@ func run():
 	tap(KEY_ENTER)
 	await frames(4)
 	expect(g.mode=="Lobby","keyboard lobby navigation")
+	g.activate("Lighting",1)
+	g.load_options()
+	expect(g.cfg.lighting==1,"Blue hour saves")
+	g.activate("Lighting",1)
+	g.activate("Lighting",1)
+	expect(g.cfg.lighting==0,"Lighting loop")
+	g.activate("Lighting",-1)
+	g.activate("Classes")
+	click(MOUSE_BUTTON_WHEEL_UP,true)
+	click(MOUSE_BUTTON_WHEEL_UP,false)
+	await frames(7)
+	expect(g.zoom>0.1 and g.zoom_goal==.25,"Model scroll zoom")
+	g.back()
+	g.activate("Classes")
+	expect(g.zoom==0. and g.zoom_goal==0.,"Model zoom reset")
+	g.back()
+	await frames(5)
 	tap(KEY_ENTER)
 	await frames(4)
 	tap(KEY_SPACE)
 	await frames(6)
 	expect(g.mode=="Match","Space to start")
+	expect(g.world.shade_mode==2 and g.cfg.lighting==2,"Golden hour applied")
+	expect(g.world.mats[5].get_shader_parameter("wetness")<.5,"Road finish responds to light selection")
 	var p=g.player
 	for i in range(1,8):
 		g.units[i].hp=0
@@ -175,9 +194,10 @@ func run():
 	expect(g.cfg.binds.size()==16 and g.cfg.binds[8]==KEY_V and g.cfg.binds[15]!=KEY_V,"v0.2 binding migration")
 	g.activate("Restore")
 	g.cfg.custom=[3,3,3,3]
+	g.cfg.lighting=77
 	g.cfg.difficulty=4
 	g.save()
 	g.load_options()
-	expect(g.cfg.difficulty==1 and g.cfg.custom==[0,0,0,0],"Invalid settings recovery")
+	expect(g.cfg.lighting==0 and g.cfg.difficulty==1 and g.cfg.custom==[0,0,0,0],"Invalid settings recovery")
 	print("INTEGRATION_ERRORS ",errors)
 	quit(errors)

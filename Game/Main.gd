@@ -15,6 +15,8 @@ var waiting=false
 var rotating=false
 var angle=0.
 var tilt=0.
+var zoom=0.
+var zoom_goal=0.
 var settings_return="Main"
 var automation=false
 var harness
@@ -136,6 +138,8 @@ func change(next):
 		menu_orig=before
 		angle=0.
 		tilt=0.
+		zoom=0.
+		zoom_goal=0.
 	if next in ["Intro","Lobby","Main"]: hide_roster()
 	if next=="Intro":
 		intro=3.4
@@ -159,6 +163,7 @@ func change(next):
 	if mode in ["Classes","Lobby"]: refresh_style()
 	if mode=="Main": world.porch.visible=false
 	else: world.porch.visible=true
+	world.lighting(cfg.lighting if mode in ["Intro","Match","Pause","Results"] else 0)
 	update_view(0)
 	ui.queue_redraw()
 
@@ -187,6 +192,9 @@ func activate(action,dir=1):
 			sound.stop_all()
 			await get_tree().create_timer(.09).timeout
 			get_tree().quit()
+		"Lighting":
+			cfg.lighting=posmod(cfg.lighting+dir,3)
+			save()
 		"Difficulty":
 			cfg.difficulty=posmod(cfg.difficulty+dir,3)
 			save()
@@ -269,6 +277,9 @@ func _input(e):
 			toggles[i]=!toggles.get(i,false)
 			if i==12: show_hud=!show_hud
 		return
+	if mouse and mode=="Classes" and code in [-4,-5]:
+		zoom_goal=clampf(zoom_goal+(.25 if code==-4 else -.25),0.,1.)
+		return
 	if mouse and code==-1:
 		if !ui.pointer(e.position,true) and mode=="Classes": rotating=true
 	elif code in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or joy==JOY_BUTTON_A: ui.choose()
@@ -301,7 +312,10 @@ func update_view(d):
 			avatar.animate(time,d,0.,false,-.097,0.,0.,false)
 			display.rotation.y=.215+drift
 		"Classes":
-			frame_camera(STAGE+Vector3(-2.775,1.55,15.37),STAGE+Vector3(-2.775,1.32,16.89),43.)
+			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
+			var target=STAGE+Vector3(-2.775-.202*zoom,1.32-.059*zoom,16.89)
+			frame_camera(target+Vector3(0,.23-.177*zoom,-1.52+.862*zoom),target,43.)
+			if has_pad: zoom_goal=clampf(zoom_goal+d*(Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)),0.,1.)
 			preview.rotation=Vector3(tilt,PI*.5+angle+.04+drift,.045)
 			if has_pad:
 				angle+=Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X)*d*2.2
@@ -378,5 +392,6 @@ func _process(d):
 		if deadline<=0.: keep_display(false)
 	if !automation or (harness and harness.visual):
 		update_view(d)
+		world.mirror_view(cam,cfg.quality,mode in ["Intro","Match","Results"] or review_camera)
 		sound.update(d)
 		ui.queue_redraw()

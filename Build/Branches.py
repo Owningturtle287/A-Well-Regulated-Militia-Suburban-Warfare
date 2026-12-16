@@ -1,24 +1,28 @@
-"""Rasterize a deterministic alpha-tested crown cluster from individual leaves."""
-import random, math
-from pathlib import Path
+"""Rasterize a deterministic cluster of sunlit twigs for the tree crowns."""
 from PIL import Image,ImageDraw
-rng=random.Random(7422)
-im=Image.new('RGBA',(768,768),(104,106,99,0))
-draw=ImageDraw.Draw(im)
-for i in range(1600):
-    a=rng.random()*math.tau
-    r=310*rng.random()**.66
-    x=384+math.cos(a)*r
-    y=384+math.sin(a)*r
-    a+=rng.uniform(-1.5,1.5)
-    l=rng.uniform(12,33)
-    w=l*rng.uniform(.35,.71)
-    color=rng.randint(105,215)
-    def pt(u,d):
-        return x+math.cos(a)*l*u-math.sin(a)*w*d,y+math.cos(a)*w*d+math.sin(a)*l*u
+import random,math
+rng=random.Random(7212)
+im=Image.new("RGBA",(1024,1024),(105,108,91,0))
+d=ImageDraw.Draw(im)
+def v(p,a,r):
+    return (p[0]+math.cos(a)*r,p[1]+math.sin(a)*r)
+def leaf(p,a,l):
+    c=rng.randint(85,211)
+    w=l*rng.uniform(.22,.42)
     for side in [-1,1]:
-        v=color+side*12
-        draw.polygon([pt(-1,0),pt(-.6,.76*side),pt(-.1,side),pt(.5,.62*side),pt(1.2,0)],(v,v,v,255))
-    draw.line([pt(-1.4,0),pt(.8,0)],(color+18,)*3+(255,),width=2)
-im.thumbnail((512,512),Image.Resampling.LANCZOS)
-im.save(Path('Art/Canopy.webp'),quality=84)
+        g=c+side*18
+        d.polygon([p,v(v(p,a,l*.23),a+1.57,w*side*.69),v(v(p,a,l*.54),a+1.57,w*side),v(v(p,a,l*.71),a+1.57,w*side*.68),v(p,a,l)],(g,g,min(255,g+4),255))
+    d.line([p,v(p,a,l*.85)],(c+28,c+28,c+18,255),1)
+def twig(p,a,l,n):
+    end=v(p,a,l)
+    d.line([p,end],(62,50,46,255),n+1)
+    if n:
+        for s in range(5):
+            twig(v(p,a,l*rng.uniform(.34,1.)),a+rng.uniform(-1.25,1.25),l*rng.uniform(.44,.85),n-1)
+    else:
+        for j in range(7):
+            leaf(v(p,a,rng.random()*l),a+rng.uniform(.45,1.43)*(-1)**j,rng.uniform(18,55))
+for j in range(21):
+    twig((512,512),j*2.4,rng.uniform(90,192),2)
+im.thumbnail((768,768),Image.Resampling.LANCZOS)
+im.save('Art/Canopy.webp',quality=91)

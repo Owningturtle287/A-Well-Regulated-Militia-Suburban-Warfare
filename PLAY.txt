@@ -1,9 +1,10 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.3.0  /  Work in progress
+Windows x64  /  v0.4.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
-2. Pick Play, then Start Match. Space or A skips the intro.
+2. Select Play. In Lighting, choose After Rain, Blue Hour or Golden Hour.
+   Select Start Match. Space or A skips the intro.
 3. Join Lake against Grove. First to 40 wins. After six minutes the higher
    score wins and equal scores draw. Esc pauses. Play Again starts a rematch.
 
@@ -23,6 +24,8 @@ View for scores and Menu to pause. D-pad right switches the in-game mode.
 D-pad, A and B navigate menus.
 
 Classes
+Drag the 3D model to turn it and scroll to zoom in or out.
+On a controller use the right stick to rotate and the triggers to zoom.
 Runner gets decoy footsteps, squad stamina and a quicker return from sprint.
 Anchor gets vision cover, tactical resupply and reduced visual flinch.
 Choose a preset, copy to Custom and change a slot. Choices save automatically.
@@ -34,6 +37,7 @@ The first page shows the active graphics adapter. VSync starts on, with a
 mode. Fullscreen uses the desktop. Display changes revert after 12 seconds
 unless accepted. Select Section to reach controls, audio, accessibility
 and keyboard/mouse bindings. Lower the graphics preset or 3D resolution if slow.
+High and Epic add live street reflections. Try Medium for a lighter load.
 The driver and Windows compositor may override synchronization settings.
 
 Requires Windows x64 with a compatible OpenGL 3.3 graphics driver or the

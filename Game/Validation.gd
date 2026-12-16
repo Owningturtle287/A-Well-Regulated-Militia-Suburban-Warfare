@@ -43,6 +43,10 @@ func capture():
 	g.ui.show()
 	g.activate("Classes")
 	await shot("Classes")
+	g.zoom=1.
+	g.zoom_goal=1.
+	g.angle=-.18
+	await shot("Materials")
 	g.back()
 	g.back()
 	g.activate("Settings")
@@ -68,6 +72,10 @@ func capture():
 	for u in g.units:
 		if u.idx: u.rig.animate(1.,.1,2.,false,0.,0.,0.,false)
 	await shot("Street")
+	for i in [1,2]:
+		g.world.lighting(i)
+		await shot("BlueHour" if i==1 else "GoldenHour")
+	g.world.lighting(0)
 	p.inspect=.91
 	await shot("Inspect")
 	p.inspect=0.
