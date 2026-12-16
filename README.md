@@ -1,30 +1,30 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.4.0** · Offline · One player and seven CPU competitors
+**Windows x64 preview 0.5.0** · Offline · One player and seven CPU competitors
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## What's new in 0.4.0
+## What's new in 0.5.0
 
-In **Play → Lighting**, switch between After Rain, Blue Hour and Golden Hour. Each changes the sky, shadows, artificial light and road finish. The local lobby remembers your choice.
+Mercer Bend now has a single late-afternoon sky after rain. Warm light on the siding, cool shade, illuminated windows and reflections all follow the same sun. The lobby uses an in-engine preview and goes straight to match options. Existing v0.4.0 preferences keep their supported settings and discard the old lighting choice on save.
 
-![Blue Hour on Mercer Bend](Docs/Captures/BlueHour.jpg)
+![Sun across the street after rain](Docs/Captures/Sunbreak.jpg)
 
-The neighborhood now uses a photographic HDR sky and surface maps for asphalt, plaster, brick, grass, slate, bark and wood. New foliage, parked cars, porch lights, blinds and kitchen details give each route more depth. High and Epic also render a live reflection on wet pavement.
+The new indirect lighting bake samples the actual level layout. Shaded porches, interiors, the street, characters and first-person surfaces all draw light from a shared volume. Exposure adapts as you enter and leave buildings. **Reduced Motion** holds exposure steady. **Reduce Flashes** reduces bloom and light scatter.
+
+![Workshop lighting](Docs/Captures/Workshop.jpg)
+
+High and Epic use a reflected camera for wet roads, screen-space ambient occlusion and light shafts. Low and Medium retain the same atmosphere, shadows and color balance with cheaper reflections and shading.
 
 ![Kitchen in the yellow house](Docs/Captures/Kitchen.jpg)
 
-Open **Classes**, drag to rotate the 10/22 and use the wheel to zoom. On a controller use the right stick and triggers. Both finishes have revised grain, highlights, wear and magazine detailing. This is a cosmetic update with the scope left off.
-
-![Classes close-up](Docs/Captures/Materials.jpg)
-
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.4.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.5.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.4.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.5.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -44,7 +44,7 @@ $Engine = Join-Path $env:LOCALAPPDATA 'SW-Tools/Godot-4.7.2'
 ./Build/Package.ps1 -EngineRoot $Engine -Configuration release
 ```
 
-Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.4.0 tag can publish a prerelease only if the checks succeed and the token has release permissions.
+Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.5.0 tag can publish a prerelease only if the checks succeed and the token has release permissions.
 
 For local development open project.godot or run these commands with the 4.7.2 editor available as godot.
 
@@ -73,3 +73,13 @@ The capture pass saves frames in the per-user game directory or the SW_CAPTURE_D
 The checked-in Art and Audio files are sufficient for Godot. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
 
 Build/Wagon.py generates the crossover. Build/Lettering.py uses fontTools and the bundled typeface to make the relief mask. To regenerate the surface maps, run `python3 Build/SurfaceSource.py` then `python3 Build/Materials.py Surfaces` with curl and ImageMagick available. The first command downloads the source maps into Surfaces. Only the optimized set under Art is needed in the game.
+
+## Rebuilding indirect lighting
+
+The checked-in `Art/Irradiance.png` is ready for gameplay and export. Rebuild it after changes to static geometry, light positions or architectural colors. With Godot 4.7.2, a C++17 compiler with OpenMP support, Python 3, NumPy, SciPy and Pillow on Linux, run the following from this branch.
+
+```sh
+GODOT=/absolute/path/to/godot sh Build/Bake.sh
+```
+
+Build/Survey.gd follows the deterministic map generation pass and emits simplified opaque surfaces, foliage, vehicles and light sources. Build/Bounce.cpp traces a 20 cm voxel grid, then samples 84 directions per probe at 40 cm intervals. The RGB channels represent diffuse sky and one approximate bounce. Alpha records visibility toward the sun. Build/PackLight.py denoises the result and tiles 32 height slices into one lossless atlas. Keep alpha-border repair, sRGB conversion, mipmaps and lossy compression disabled for this data texture. Changing the sun vector requires updating Game/Bend.gd, Game/SkyLight.gdshaderinc, Game/Grove.gdshader and the visibility march in Build/Bounce.cpp together.

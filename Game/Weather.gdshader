@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 varying vec3 world;
 float hash(vec2 p) {
 	vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -22,4 +23,5 @@ void fragment(){
 	ALBEDO=mix(base,vec3(dot(base,vec3(.21,.71,.08))),.09);
 	ROUGHNESS=.66+grit*.19;
 	SPECULAR=.17;
+	EMISSION=ALBEDO*indirect(world,mat3(INV_VIEW_MATRIX)*NORMAL);
 }

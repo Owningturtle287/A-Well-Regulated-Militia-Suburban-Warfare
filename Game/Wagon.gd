@@ -27,6 +27,7 @@ static func park(world,p,paint):
 		if style in ["glass","paint"]:
 			var m=ShaderMaterial.new()
 			m.shader=preload("res://Game/Coachwork.gdshader")
+			m.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 			m.set_shader_parameter("paint",Color(paint))
 			m.set_shader_parameter("glass",style=="glass")
 			m.set_shader_parameter("horizon",world.SKY_MAP)

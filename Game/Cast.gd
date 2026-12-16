@@ -77,9 +77,19 @@ static func fabric(kind,idx):
 	if kind=="Knit":
 		m.cull_mode=BaseMaterial3D.CULL_DISABLED
 		m.albedo_color=[Color(.86,1.17,1.44),Color(.69,.87,1.1),Color(1.03,1.29,1.31),Color(.82,.96,1.23),Color(1.65,.91,.77),Color(1.14,.75,.71),Color(1.44,1.05,.91),Color(1.56,.86,.79)][idx]
+	if kind in ["Knit","Cargo"]:
+		var fabric_mat=ShaderMaterial.new()
+		fabric_mat.shader=preload("res://Game/Textiles.gdshader")
+		fabric_mat.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
+		fabric_mat.set_shader_parameter("dye",m.albedo_color)
+		fabric_mat.set_shader_parameter("textile",m.albedo_texture)
+		fabric_mat.set_shader_parameter("weave",m.normal_texture)
+		materials[key]=fabric_mat
+		return fabric_mat
 	if kind=="Face":
 		var skin=ShaderMaterial.new()
 		skin.shader=preload("res://Game/Complexion.gdshader")
+		skin.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 		skin.set_shader_parameter("diffuse",m.albedo_texture)
 		skin.set_shader_parameter("beard",[.86,.31,.68,.20,.81,.42,.73,.93][idx])
 		materials[key]=skin
@@ -92,6 +102,7 @@ static func fabric(kind,idx):
 	if kind in ["Tape","Canvas","Band","Cap","Glove","Shell"]:
 		var cloth=ShaderMaterial.new()
 		cloth.shader=preload("res://Game/Fabric.gdshader")
+		cloth.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 		cloth.set_shader_parameter("color",Color({"Tape":"232a2d","Canvas":"3c4345","Cap":"303940","Glove":"343537","Shell":"2b3033","Band":"2884ad" if idx<4 else "bf442e"}[kind]))
 		cloth.set_shader_parameter("mark",kind=="Band")
 		cloth.set_shader_parameter("gloss",kind in ["Shell","Glove"])

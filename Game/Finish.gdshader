@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 render_mode cull_disabled;
 uniform int surface_type;
 uniform vec3 tint : source_color;
@@ -41,7 +42,7 @@ void fragment(){
 		float burl=.41+l*1.13+mottling*.48+(fine-.5)*.112;
 		float lip=1.-smoothstep(.002,.009,abs(.014-q.y));
 		ALBEDO=tint*burl*(.931+lip*.066)*(.90+.10*grain);
-		EMISSION=ALBEDO*.078;
+		EMISSION=ALBEDO*.219;
 		ROUGHNESS=.29+.105*bump.b+.08*fine;
 		SPECULAR=.43;
 		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*(vec3(0.,bump.g-.5,bump.r-.5))*.18);
@@ -89,7 +90,10 @@ void fragment(){
 		ROUGHNESS=shine+.069*grain+.05*fine-.038*edge;
 		METALLIC=metal;
 		SPECULAR=.45;
-		EMISSION=tint*.088+vec3(.055,.066,.078)*edge;
+		float crown=smoothstep(-.21,1.,(mat3(INV_VIEW_MATRIX)*NORMAL).y);
+		EMISSION=tint*.198+vec3(.084,.093,.12)*edge+vec3(.044,.062,.082)*crown;
 		if(surface_type==3) EMISSION=tint*1.23;
 	}
+	vec3 p_world=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
+	EMISSION+=ALBEDO*indirect(p_world,mat3(INV_VIEW_MATRIX)*NORMAL)*1.;
 }

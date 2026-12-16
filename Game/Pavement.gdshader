@@ -1,10 +1,11 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 uniform sampler2D asphalt: source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D surface: repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D shade_map: filter_linear_mipmap,repeat_disable;
 uniform sampler2D wet_view : filter_linear, repeat_disable;
 uniform bool mirror;
-uniform float wetness=1.;
+const float wetness=.94;
 varying vec3 pos;
 float hash(vec2 p){
 	vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -25,11 +26,11 @@ void fragment(){
 	float detail=n(p*1.7)+.38*n(p*5.6)+.148*n(p*17.);
 	float m=n(p*.41)+detail*.31+.06*(a.r-.5);
 	float water=smoothstep(.721,.79,m);
-	float gloss=smoothstep(.48,.77,m);
+	float gloss=smoothstep(.51,.80,m);
 	vec2 contact=p/vec2(144.,108.)+.5;
 	float ao=1.-textureLod(shade_map,contact,1.5).r*.53-textureLod(shade_map,contact,3.8).r*.27;
 	vec2 perturb=(a.rg-.5)*(.084-.079*water)+vec2(n(p*2.4)-.5,n(p*2.1+.27)-.5)*.009;
-	vec3 environment=vec3(.34,.42,.49);
+	vec3 environment=vec3(.426,.525,.651);
 	if(mirror){
 		vec2 st=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+perturb;
 		environment=texture(wet_view,st).rgb;
@@ -40,6 +41,7 @@ void fragment(){
 	ALBEDO=t*vec3(.73,.76,.81)*ao*(1.-.39*gloss)*(1.-reflectivity);
 	EMISSION=environment*reflectivity*ao;
 	NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(perturb.x,0.,perturb.y)*4.);
-	ROUGHNESS=mix(.73,.13,gloss);
+	ROUGHNESS=mix(.72,.145,gloss);
 	SPECULAR=.24;
+	EMISSION+=ALBEDO*indirect(pos,vec3(0.,1.,0.));
 }

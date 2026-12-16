@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j4x3a4h54tpd"
-path="res://.godot/imported/MercerGold.jpg-80eac16565f29f2605155412df1292bd.ctex"
+uid="uid://btjn4fdmundep"
+path="res://.godot/imported/Irradiance.png-2d20e18b01d08b75d3153fbc00a4a531.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Game/MercerGold.jpg"
-dest_files=["res://.godot/imported/MercerGold.jpg-80eac16565f29f2605155412df1292bd.ctex"]
+source_file="res://Art/Irradiance.png"
+dest_files=["res://.godot/imported/Irradiance.png-2d20e18b01d08b75d3153fbc00a4a531.ctex"]
 
 [params]
 
@@ -31,10 +31,10 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

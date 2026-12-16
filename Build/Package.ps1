@@ -14,7 +14,7 @@ $Root = (New-Item -ItemType Directory -Force $Output).FullName
 $Scratch = (New-Item -ItemType Directory -Force "$Root/test $([guid]::NewGuid())").FullName
 $Player = (New-Item -ItemType Directory -Force "$Scratch/SuburbanWarfare").FullName
 $Out = (New-Item -ItemType Directory -Force "$Root/out").FullName
-$ZipName = "SuburbanWarfare-Win64-v0.4.0"
+$ZipName = "SuburbanWarfare-Win64-v0.5.0"
 if ($Configuration -eq 'debug') { $ZipName += '-debug' }
 $Zip = "$Out/$ZipName.zip"
 function Assert-Log($File, $Token) {
@@ -66,5 +66,7 @@ if ($RenderTest) {
     # Use the packaged ANGLE driver on the GPU-less runner.
     $env:SW_CAPTURE_DIR = (New-Item -ItemType Directory -Force "$Root/review").FullName
     Test-Game $Dir '--audio-driver Dummy --rendering-driver opengl3_angle' 'captures' 'CAPTURES_DONE'
-    if (!(Test-Path "$env:SW_CAPTURE_DIR/Street.png")) { throw "Missing review frame" }
+    foreach ($Scene in "Main","Preview","Lobby","Lake","Classes","Materials","Settings","Intro","Street","Inspect","Aim","Kitchen","Lots","Grove","Sunbreak","Workshop","Porch","Pause","Results") {
+        if (!(Test-Path "$env:SW_CAPTURE_DIR/$Scene.png")) { throw "Missing review frame $Scene" }
+    }
 }

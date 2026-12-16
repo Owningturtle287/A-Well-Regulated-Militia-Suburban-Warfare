@@ -30,7 +30,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"lighting":0,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()
@@ -57,7 +57,7 @@ func load_options():
 				elif key=="binds" and (b==0 or b< -9 or b>0x1ffffff or b in used): valid=false
 				used.append(b)
 			if !valid: continue
-		if key in ["selection","difficulty","lighting"] and (val<0 or val>2): continue
+		if key in ["selection","difficulty"] and (val<0 or val>2): continue
 		cfg[key]=val
 	for rows in OPTIONS:
 		for row in rows:
@@ -86,8 +86,9 @@ func apply_video(display=false):
 	Engine.max_fps=LIMITS[cfg.cap]
 	if prev_quality!=cfg.quality:
 		prev_quality=cfg.quality
-		world.sun.shadow_enabled=cfg.quality>0
-		world.sun.directional_shadow_max_distance=[35.,52.,76.,102.][cfg.quality]
+		world.sun.shadow_enabled=true
+		world.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if cfg.quality==0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		world.sun.directional_shadow_max_distance=[36.,56.,78.,98.][cfg.quality]
 		for node in world.decor: node.visible=cfg.quality>0
 		window.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_8X][cfg.quality]
 	if prev_scale!=cfg.scale3d:

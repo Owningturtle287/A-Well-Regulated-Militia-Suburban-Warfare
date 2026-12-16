@@ -1,4 +1,4 @@
-"""Optional re-fetch of the Poly Haven CC0 surface maps used by 0.4.0. Run from the project root."""
+"""Optional re-fetch of the Poly Haven CC0 surface maps used by 0.5.0. Run from the project root."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import subprocess,shutil

@@ -22,6 +22,12 @@ func shot(label):
 	if path=="": path=OS.get_user_data_dir()
 	var img=g.get_viewport().get_texture().get_image()
 	var err=img.save_png(path.path_join(label+".png"))
+	if err!=OK or img.is_empty():
+		push_error("Capture failed for "+label)
+	if label in ["Street","Kitchen","Porch","Workshop","Sunbreak","Preview"]:
+		if !g.lens.panel.visible or g.lens.lift<1. or g.lens.lift>1.31:
+			push_error("Invalid lighting pass in "+label)
+		print("EXPOSURE ",label," ",g.lens.lift)
 	print("CAPTURE ",label," ",img.get_size()," ",err)
 
 func capture():
@@ -72,10 +78,6 @@ func capture():
 	for u in g.units:
 		if u.idx: u.rig.animate(1.,.1,2.,false,0.,0.,0.,false)
 	await shot("Street")
-	for i in [1,2]:
-		g.world.lighting(i)
-		await shot("BlueHour" if i==1 else "GoldenHour")
-	g.world.lighting(0)
 	p.inspect=.91
 	await shot("Inspect")
 	p.inspect=0.
@@ -92,6 +94,16 @@ func capture():
 	p.position=Vector3(6,.1,-3.6)
 	p.rotation.y=-2.08
 	await shot("Grove")
+	g.review_camera=true
+	g.arms.prop.visible=false
+	g.frame_camera(Vector3(-10.48,1.66,-1.85),Vector3(19,2.73,3.42),59.)
+	await shot("Sunbreak")
+	g.frame_camera(Vector3(-2.9,1.57,13.67),Vector3(.1,1.32,20.4),64.)
+	await shot("Workshop")
+	g.frame_camera(Vector3(2.42,1.47,-9.06),Vector3(-5.6,2.,-7.45),63.)
+	await shot("Porch")
+	g.review_camera=false
+	g.arms.prop.visible=true
 	g.show_hud=true
 	g.change("Pause")
 	await shot("Pause")

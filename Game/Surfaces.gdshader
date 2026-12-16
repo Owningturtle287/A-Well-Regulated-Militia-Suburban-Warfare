@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 uniform sampler2D base_tex : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D data_tex : filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D shade_map:filter_linear_mipmap,repeat_disable;
@@ -88,4 +89,5 @@ void fragment(){
 	SPECULAR=.27;
 	vec2 a=(rg.xy*2.-1.)*scale;
 	NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(N+T*a.x+B*a.y));
+	EMISSION=ALBEDO*indirect(pos,N);
 }

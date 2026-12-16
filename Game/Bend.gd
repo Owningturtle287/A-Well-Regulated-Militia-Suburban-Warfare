@@ -6,7 +6,6 @@ const TILE="3486ac"
 const WOOD="a46b47"
 const LEAF=["57703b","6a7643","425d35","35523b","7e814b"]
 var sun
-var porch
 var growth=RandomNumberGenerator.new()
 var clumps={}
 var fronds
@@ -15,32 +14,9 @@ var reflection
 var inverted
 const SKY_MAP=preload("res://Art/Surfaces/Dusk.hdr")
 
-var sky_mat
+const FIELD=preload("res://Art/Irradiance.png")
+const SUN=Vector3(1.,.38,.28)
 var env_main
-var street_lights=[]
-var windows=[]
-var clear_color
-var shade_mode=-1
-
-func lighting(mode):
-	if shade_mode==mode: return
-	shade_mode=mode
-	var blue=mode==1
-	var gold=mode==2
-	sun.position=[Vector3(36,16,-8),Vector3(-34,9,25),Vector3(35,13,21)][mode]
-	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color(["ffe3bc","a8cfff","ffc589"][mode])
-	sun.light_energy=[.51,.264,.723][mode]
-	env_main.ambient_light_color=Color(["c1d6ef","9bb8e4","c3d3ef"][mode])
-	env_main.ambient_light_energy=[.49,.417,.452][mode]
-	env_main.fog_light_color=Color(["a6b4c4","596e90","d2bdaa"][mode])
-	env_main.fog_density=[.0047,.0062,.0046][mode]
-	env_main.fog_sky_affect=.11
-	sky_mat.set_shader_parameter("period",mode)
-	for id in [14,15]: mats[id].set_shader_parameter("period",mode)
-	mats[5].set_shader_parameter("wetness",[1.,.86,.41][mode])
-	for light in street_lights: light.light_energy=6.8 if blue else (.0 if gold else 2.4)
-	for light in windows: light.light_energy=1.9 if blue else (.48 if gold else 1.04)
 
 func streetlamp(point):
 	var p=point+Vector3.UP*6.7
@@ -51,7 +27,7 @@ func streetlamp(point):
 	rod(p-Vector3.UP*.39,neck+Vector3(0,.04,.84),.029,"777f85",1)
 	primitive(4,tip,Vector3(.51,.26,.88),"565d65",Vector3.ZERO,1)
 	primitive(4,tip-Vector3.UP*.097,Vector3(.389,.128,.623),"ffe4ac",Vector3.ZERO,2)
-	street_lights.append(lamp(tip-Vector3.UP*.31,"ffb573",9.35,2.4))
+	lamp(tip-Vector3.UP*.31,"ffd298",9.35,3.82)
 
 func shadow_patch(pos,w,h,opacity,falloff):
 	var patch=MeshInstance3D.new()
@@ -127,7 +103,6 @@ func build():
 	env.background_mode=Environment.BG_SKY
 	var sky=Sky.new()
 	var sm=ShaderMaterial.new()
-	sky_mat=sm
 	env_main=env
 	sm.shader=preload("res://Game/Overcast.gdshader")
 	sm.set_shader_parameter("dusk",SKY_MAP)
@@ -142,26 +117,31 @@ func build():
 	sky.sky_material=sm
 	env.sky=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("bfd5f1")
-	env.ambient_light_energy=.47
+	env.ambient_light_color=Color("b2c8ed")
+	env.ambient_light_energy=.273
 	env.tonemap_mode=Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure=.88
 	env.tonemap_white=4.0
 	env.fog_enabled=true
-	env.fog_light_color=Color("9facb8")
-	env.fog_density=.0047
+	env.fog_light_color=Color("9cabbf")
+	env.fog_sun_scatter=.184
+	env.fog_density=.00285
 	env.fog_sky_affect=.12
 	owner_node.get_world_3d().environment=env
 	sun=DirectionalLight3D.new()
 	owner_node.add_child(sun)
-	sun.position=Vector3(35,15,21)
+	sun.position=SUN*40.
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ffd2a0")
-	sun.light_energy=.644
+	sun.light_color=Color("ffd1a0")
+	sun.light_energy=.693
+	sun.directional_shadow_blend_splits=true
+	sun.directional_shadow_split_1=.078
+	sun.directional_shadow_split_2=.232
+	sun.directional_shadow_split_3=.53
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=82.
 	sun.shadow_bias=.035
-	sun.shadow_normal_bias=1.2
+	sun.shadow_normal_bias=.67
 	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true,Vector3.ZERO,6)
 	road()
 	yellow()
@@ -183,7 +163,9 @@ func build():
 	var contacts=ImageTexture.create_from_image(footprints)
 	for i in [5,6,7,8,9,10,11,12,13,16,17]: mats[i].set_shader_parameter("shade_map",contacts)
 	footprints=null
-	lighting(0)
+	for i in [0,5,6,7,8,9,10,11,12,13,16,17]: mats[i].set_shader_parameter("field_map",FIELD)
+	for mat in [fronds,grass_mat]:
+		if mat: mat.set_shader_parameter("field_map",FIELD)
 
 func road():
 	for i in range(-16,17):
@@ -273,8 +255,7 @@ func stoop(x,z,side):
 		box(Vector3(x+1.26*a,2.08,z+side*.26),Vector3(.23,.44,.2),IRON)
 		box(Vector3(x+1.26*a,2.08,z+side*.3),Vector3(.19,.31,.24),"ffcf78",false,Vector3.ZERO,2)
 	for s in [-1,1]:
-		porch=lamp(Vector3(x+s*1.32,2.08,z+side*.69),"ffc181",3.68,1.1)
-		windows.append(porch)
+		lamp(Vector3(x+s*1.32,2.08,z+side*.69),"ffbf78",3.37,1.04)
 	letters("1476",Vector3(x,2.88,z+side*2.414),.26,0 if side==1 else PI,IRON)
 
 func yellow():
@@ -351,7 +332,7 @@ func yellow():
 		box(Vector3(x,1.77,-23.71),Vector3(1.27,1.05,.052),TRIM)
 	for p in [Vector3(.1,0,-14),Vector3(1.3,0,-14.2),Vector3(.3,.9,-14.1),Vector3(7,0,-21),Vector3(-.62,0,-22),Vector3(9,3.2,-12)]: crate(p)
 	for p in [Vector3(5,2.59,-15),Vector3(2,5.94,-14),Vector3(5,2.59,-21)]:
-		lamp(p,"ffcd85",8,1.5)
+		lamp(p,"ffcd85",7.38,1.18)
 		rod(p,p+Vector3.UP*.43,.035,IRON)
 		primitive(3,p,Vector3(.58,.34,.58),"ffdb86",Vector3.ZERO,2)
 	hoop(-3.9,-7.0)
@@ -419,9 +400,9 @@ func blue():
 		box(Vector3(-.25,.16+.174*j,19.29),Vector3(3.29,.16,.04),"963c2e")
 		box(Vector3(-.25,.2+.174*j,19.25),Vector3(3.24,.023,.032),TRIM)
 	box(Vector3(-.25,1.21,19.99),Vector3(2.45,.035,1.01),"313c41")
-	lamp(Vector3(-.5,2.38,19.04),"ffbb68",5.6,2.83)
+	lamp(Vector3(-.5,2.38,19.04),"ffbb68",5.26,2.05)
 	box(Vector3(-.25,2.66,20.3),Vector3(3.12,.065,.4),"ffe3ab",false,Vector3.ZERO,2)
-	lamp(Vector3(-3.6,2.78,16.1),"ffdfae",7.,2.6)
+	lamp(Vector3(-3.6,2.78,16.1),"ffdfae",6.68,1.95)
 	for j in 8:
 		box(Vector3(-2.,.012,11.+j*1.22),Vector3(7.4,.029,.015),"3d4a51")
 	for j in 6:
@@ -459,7 +440,7 @@ func house(x,z,c,n):
 		box(Vector3(x+level*1.02,1.48,front+side*1.61),Vector3(.15,2.96,.15),TRIM)
 		box(Vector3(x+level*1.02,.31,front+side*1.61),Vector3(.32,.62,.32),"66483a",false,Vector3.ZERO,8)
 	attic(x,height+1.15,z-side*6.079,-side)
-	windows.append(lamp(Vector3(x,2.28,front+side*.91),"ffbf7a",4.,.9))
+	lamp(Vector3(x,2.28,front+side*.91),"ffbd77",4.,1.29)
 	box(Vector3(x,2.51,front+side*.68),Vector3(.21,.32,.21),"ffde96",false,Vector3.ZERO,2)
 
 	for i in [-1,1]:

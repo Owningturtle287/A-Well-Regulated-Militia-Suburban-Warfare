@@ -1,12 +1,13 @@
 # A Well Regulated Militia: Suburban Warfare
 
-Windows x64 preview v0.4.0 · Mercer Bend after rain
+Windows x64 preview v0.5.0 · Mercer Bend
 
-Extract the whole ZIP into a new folder, then launch SuburbanWarfare.exe. Select Play, choose Lighting and start a match. Your selection carries over to the next session. See PLAY.txt for controls.
+Extract the ZIP to a new folder and launch SuburbanWarfare.exe. Choose Play → Start Match. The game runs offline with seven CPU players. See PLAY.txt for controls.
 
-- **After Rain** brings a cool sky and wet pavement. **Blue Hour** makes the windows and porch lights stand out against a darker sky. **Golden Hour** brings warmer sunlight and a drier street.
-- Asphalt, sidewalks, lawns, bark, masonry, roofing, timber and interior floors use photographic surface textures. New cars, foliage, trim, blinds and kitchen details fill out the neighborhood.
-- On High and Epic the street reflects the scene from a second camera. Medium and Low use a less expensive surface effect. If the frame rate dips, try Medium first.
-- In Classes, drag to turn the 10/22 model and scroll to zoom in on the wood grain, dark metal and curved magazine. The two finishes share the same geometry. This update leaves the scope off and keeps gameplay unchanged.
+Mercer Bend has one late-afternoon sky after rain. Low sunlight warms the houses, the shade stays cool and the wet street reflects the sky. The lobby opens directly to match options. Your old lighting selection is ignored and your other supported preferences carry over.
 
-This is an unsigned offline Godot preview. The scenery and props combine modeled geometry, procedural details and photographic materials. The characters, animations, audio and handling remain stylized.
+- A new lighting bake brings skylight and reflected color to buildings, foliage, clothing and first-person surfaces. Interior lamps, glass and the sky share the same lighting setup.
+- Exposure adjusts gradually as you move between the street and interiors. Reduced Motion keeps it steady. Reduce Flashes softens light scatter and bloom.
+- High and Epic add screen-space contact shading, atmospheric light shafts and live reflections on wet roads. Start with Medium if you need a lighter graphics load. All four quality settings retain the same art direction.
+
+This unsigned preview uses Godot 4.7.2. The light bake is included. No setup, account, downloads or shader tools are required to play. The map and animation remain stylized.

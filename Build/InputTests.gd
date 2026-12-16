@@ -44,13 +44,20 @@ func run():
 	tap(KEY_ENTER)
 	await frames(4)
 	expect(g.mode=="Lobby","keyboard lobby navigation")
-	g.activate("Lighting",1)
+	var entries=g.ui.rows.map(func(item):return item.action)
+	expect(entries==["Start Match","Difficulty","Classes","Back"],"Single lighting setup in lobby")
+	var start_sun=g.world.sun.transform
+	# Reproduce a saved 0.4 lighting choice. Retain other preferences.
+	g.cfg.lighting=2
+	g.cfg.difficulty=2
+	g.save()
 	g.load_options()
-	expect(g.cfg.lighting==1,"Blue hour saves")
-	g.activate("Lighting",1)
-	g.activate("Lighting",1)
-	expect(g.cfg.lighting==0,"Lighting loop")
-	g.activate("Lighting",-1)
+	expect(!g.cfg.has("lighting") and g.cfg.difficulty==2,"Legacy lighting preference ignored")
+	g.cfg.difficulty=1
+	g.save()
+	var prefs=ConfigFile.new()
+	prefs.load(g.save_path)
+	expect(!prefs.has_section_key("game","lighting"),"Obsolete key removed on save")
 	g.activate("Classes")
 	click(MOUSE_BUTTON_WHEEL_UP,true)
 	click(MOUSE_BUTTON_WHEEL_UP,false)
@@ -66,8 +73,10 @@ func run():
 	tap(KEY_SPACE)
 	await frames(6)
 	expect(g.mode=="Match","Space to start")
-	expect(g.world.shade_mode==2 and g.cfg.lighting==2,"Golden hour applied")
-	expect(g.world.mats[5].get_shader_parameter("wetness")<.5,"Road finish responds to light selection")
+	expect(g.world.sun.transform==start_sun and g.world.sun.light_energy>.5,"Sun stays fixed between menus and gameplay")
+	expect(g.world.FIELD.get_size()==Vector2(2560,960),"Baked map dimensions")
+	for k in [0,5,6,8,11,12,16]:
+		expect(g.world.mats[k].get_shader_parameter("field_map")==g.world.FIELD,"Shared bounce lighting on material "+str(k))
 	var p=g.player
 	for i in range(1,8):
 		g.units[i].hp=0
@@ -198,6 +207,6 @@ func run():
 	g.cfg.difficulty=4
 	g.save()
 	g.load_options()
-	expect(g.cfg.lighting==0 and g.cfg.difficulty==1 and g.cfg.custom==[0,0,0,0],"Invalid settings recovery")
+	expect(!g.cfg.has("lighting") and g.cfg.difficulty==1 and g.cfg.custom==[0,0,0,0],"Invalid settings recovery")
 	print("INTEGRATION_ERRORS ",errors)
 	quit(errors)

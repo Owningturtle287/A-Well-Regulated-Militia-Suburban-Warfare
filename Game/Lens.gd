@@ -1,0 +1,42 @@
+extends RefCounted
+# The camera reads the same probes as the map. No framebuffer readback per frame.
+var panel:MeshInstance3D
+var material:ShaderMaterial
+var probes:Image
+var lift=1.
+
+func _init(cam,world):
+	panel=MeshInstance3D.new()
+	cam.add_child(panel)
+	panel.mesh=QuadMesh.new()
+	panel.mesh.size=Vector2(2,2)
+	panel.position.z=-1.
+	panel.layers=8
+	panel.extra_cull_margin=8.
+	panel.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	panel.visible=false
+	material=ShaderMaterial.new()
+	material.shader=preload("res://Game/Photographic.gdshader")
+	material.render_priority=-110
+	material.set_shader_parameter("field_map",world.FIELD)
+	material.set_shader_parameter("to_sun",world.SUN.normalized())
+	panel.material_override=material
+	if DisplayServer.get_name()!="headless":
+		probes=world.FIELD.get_image()
+
+func exposure_at(p):
+	if !probes: return 1.
+	var plane=clampi(floori(p.y*2.5),0,31)
+	var x=clampi(floori((p.x+64.)*2.5),2,317)+320*(plane%8)
+	var z=clampi(floori((p.z+48.)*2.5),2,237)+240*(plane>>3)
+	var ambient=probes.get_pixel(x-2,z).g+probes.get_pixel(x+2,z).g+probes.get_pixel(x,z-2).g+probes.get_pixel(x,z+2).g
+	return lerpf(1.29,1.04,smoothstep(.135,.48,ambient*.25))
+
+func update(cam,show,options,delta,snap):
+	panel.visible=show
+	if !show: return
+	var target=1.08 if options.reduce else exposure_at(cam.position)
+	lift=target if snap or options.reduce else lerpf(lift,target,1.-exp(-delta*3.))
+	material.set_shader_parameter("lift",lift)
+	material.set_shader_parameter("quality",options.quality)
+	material.set_shader_parameter("optics",.26 if options.dim else 1.)

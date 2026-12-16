@@ -24,6 +24,7 @@ static func prepare():
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 			var mat=ShaderMaterial.new()
 			mat.shader=preload("res://Game/Finish.gdshader")
+			mat.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 			mat.set_shader_parameter("tint",Color(tones.get(id,["a56743","58392a"][i])))
 			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":5,"Steel":1,"Dot":3,"Plate":4,"Plastic":6}.get(id,2))
 			mat.set_shader_parameter("grain_map",preload("res://Art/Surfaces/Oak.jpg"))

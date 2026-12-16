@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 uniform sampler2D diffuse:source_color,filter_linear_mipmap_anisotropic;
 uniform float beard;
 float rand(vec2 p){
@@ -20,5 +21,7 @@ void fragment(){
 	ALBEDO=mix(tone,vec3(.043,.031,.024),stubble*(.42+.39*hair));
 	ROUGHNESS=.54+.18*hair;
 	SPECULAR=.26;
-	EMISSION=ALBEDO*.038;
+	EMISSION=ALBEDO*.161;
+	vec3 p_world=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
+	EMISSION+=ALBEDO*indirect(p_world,mat3(INV_VIEW_MATRIX)*NORMAL)*1.;
 }

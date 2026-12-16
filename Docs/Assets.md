@@ -9,9 +9,10 @@
 | Clothing | Fisherman sweater, short gloves and ankle boots by MRT from the Toigo packs, cargo pants by Cortu Johnstone | CC0 from the MakeHuman community asset packs. Includes game-size diffuse and normal textures. |
 | Headgear, headset, vest, badges and first-person view | Custom geometry and fitted derivatives in Build/Fit.py | Based on the credited clothed figure. The unprocessed source packs are excluded from the game. |
 | 10/22 visual prop | Modeled for the game from the user's reference photographs in Build/Prop.py | Custom render mesh and shader. Brand names describe the requested appearance. The reference photographs are not bundled. No endorsement, manufacturer CAD, instrument recordings or 3D scans are implied. |
+| Irradiance.png | Generated from the Mercer Bend layout by Build/Survey.gd, Build/Bounce.cpp and Build/PackLight.py | Original diffuse lighting and directional visibility field. |
 | Cars, foliage, grass and material shaders | Build/Wagon.py, Build/Branches.py and Game | Original geometry and procedural details. |
 | Surface textures and sky | Poly Haven contributors, see inventory below | CC0 asset files. Material channels have been resized and repacked for the game. |
-| Map preview and screenshots | In-engine captures | The lobby preview uses an elevated view rendered for each lighting preset. |
+| Map preview and screenshots | In-engine captures | The lobby shows the same late-afternoon setting as the match. |
 | After the Sirens, weather, footsteps and impact cues | Original synthesis in Build/Score.py and Game/Sound.gd | Original 80-second stereo loop and effects. No commercial music or third-party samples. |
 | Display.ttf | Barlow Condensed Bold by the Barlow Project Authors, Jeremy Tribby and contributors. https://github.com/jpt/barlow | SIL OFL 1.1. Unmodified font, redistributable with the included Barlow-LICENSE.txt. |
 | Godot runtime and built-in theme font | Godot Engine contributors, Juan Linietsky and Ariel Manzur. https://github.com/godotengine/godot/tree/4.7.2-stable | MIT engine. Third-party components have their own licenses. See Godot-LICENSE.txt and Godot-COPYRIGHT.txt. Official runtime in Windows archive only. |

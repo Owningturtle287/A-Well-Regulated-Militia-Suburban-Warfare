@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://Game/Radiance.gdshaderinc"
 render_mode cull_disabled;
 uniform sampler2D leaves : source_color,filter_linear_mipmap;
 uniform float breeze;
@@ -16,7 +17,9 @@ void fragment(){
 	vec3 light=COLOR.rgb*(.34+leaf.r*1.28);
 	light*=.87+.12*sin(pos.y*2.1+pos.x*.6)+.14*sin(pos.x*3.5+pos.z*.64);
 	ALBEDO=light;
-	EMISSION=light*.18;
+	vec4 sky=light_at(pos);
+	float rim=pow(max(0.,dot(-VIEW,mat3(VIEW_MATRIX)*vec3(.904,.344,.253))),2.);
+	EMISSION=light*(.051+.711*sky.rgb+sky.a*rim*vec3(.572,.40,.146));
 	ROUGHNESS=.91;
 	SPECULAR=.12;
 }

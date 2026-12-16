@@ -2,6 +2,7 @@ extends "res://Game/Options.gd"
 const UI=preload("res://Game/Interface.gd")
 const Sound=preload("res://Game/Sound.gd")
 var cam
+var lens
 var display
 var avatar
 var demo
@@ -53,6 +54,7 @@ func _ready():
 	cam.far=215
 	cam.current=true
 	setup_match()
+	lens=preload("res://Game/Lens.gd").new(cam,world)
 	sound=Sound.new()
 	add_child(sound)
 	sound.setup(self)
@@ -161,9 +163,6 @@ func change(next):
 	preview.visible=mode=="Classes"
 	arms.prop.visible=mode=="Match"
 	if mode in ["Classes","Lobby"]: refresh_style()
-	if mode=="Main": world.porch.visible=false
-	else: world.porch.visible=true
-	world.lighting(cfg.lighting if mode in ["Intro","Match","Pause","Results"] else 0)
 	update_view(0)
 	ui.queue_redraw()
 
@@ -192,9 +191,6 @@ func activate(action,dir=1):
 			sound.stop_all()
 			await get_tree().create_timer(.09).timeout
 			get_tree().quit()
-		"Lighting":
-			cfg.lighting=posmod(cfg.lighting+dir,3)
-			save()
 		"Difficulty":
 			cfg.difficulty=posmod(cfg.difficulty+dir,3)
 			save()
@@ -393,5 +389,6 @@ func _process(d):
 	if !automation or (harness and harness.visual):
 		update_view(d)
 		world.mirror_view(cam,cfg.quality,mode in ["Intro","Match","Results"] or review_camera)
+		lens.update(cam,cam.position.x<160. and (mode in ["Intro","Match","Pause","Results"] or review_camera),cfg,d,automation)
 		sound.update(d)
 		ui.queue_redraw()
