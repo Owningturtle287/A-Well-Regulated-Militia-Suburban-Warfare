@@ -1,0 +1,259 @@
+extends RefCounted
+# Simulate secondary motion at the world tick, then sample the two poses on
+# each display frame. The look direction bypasses interpolation.
+const Rig=preload("res://Game/Rig.gd")
+const Cast=preload("res://Game/Cast.gd")
+const R=preload("res://Game/Rules.gd")
+const VIEW_SCALE=.235
+# Shift the hips behind the head when looking down. The camera always
+# remains in the collision capsule, even next to walls.
+func rear(u):
+	return .112+.295*smoothstep(.55,1.41,-u.pitch)
+
+class Spring:
+	var x=Vector3.ZERO
+	var v=Vector3.ZERO
+	# Exact critically damped response over d for a constant target.
+	func follow(target,frequency,d):
+		var gap=x-target
+		var slope=v+frequency*gap
+		var decay=exp(-frequency*d)
+		x=target+(gap+slope*d)*decay
+		v=(v-frequency*slope*d)*decay
+		return x
+
+class Pose:
+	var base=Vector3.ZERO
+	var eye=Vector3.ZERO
+	var angles=Vector3.ZERO
+	var offset=Vector3.ZERO
+	var swing=Vector3.ZERO
+	var cuff=Vector3.ZERO
+	var hand=Vector3.ZERO
+	var wrist=Vector3.ZERO
+	var insert=0.
+	var fov=0.
+	var focus=0.
+
+var anchor=Node3D.new()
+var body
+var legs
+var previous
+var current
+var tilt
+var inertia
+var landing
+var flex
+var posture
+var action
+var turn=Vector2.ZERO
+var breath=0.
+var floor_lag=0.
+var weight=0.
+var obstruction=0.
+var fatigue=0.
+var down=0.
+var last_velocity=Vector3.ZERO
+var last_impact=0.
+var last_steps=0
+var step_side=0.
+var turn_delta=0.
+
+func setup(game):
+	anchor.name="PlayerSilhouette"
+	game.add_child(anchor)
+	anchor.visible=false
+	body=Rig.new(anchor)
+	body.person(0,0)
+	for mesh in anchor.find_children("*","MeshInstance3D",true,false):
+		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	legs=Cast.legs(body.skeleton)
+
+func reset(g):
+	var u=g.player
+	tilt=Spring.new()
+	inertia=Spring.new()
+	landing=Spring.new()
+	posture=Spring.new()
+	flex=Spring.new()
+	action=Spring.new()
+	last_velocity=Vector3.ZERO
+	turn=Vector2.ZERO
+	breath=0.
+	floor_lag=0.
+	weight=0.
+	obstruction=0.
+	fatigue=0.
+	down=0.
+	last_impact=0.
+	last_steps=0
+	step_side=0.
+	turn_delta=0.
+	anchor.transform=Transform3D(u.basis,u.position+u.basis.z*rear(u))
+	body.reset_pose()
+	body.animate(0.,0.,0.,false,0.,0.,0.,false)
+	current=compose(g,0.,true)
+	previous=current
+
+func look(delta):
+	turn=(turn+delta).limit_length(.19)
+
+func tick(g,d):
+	var u=g.player
+	if !current or current.base.distance_squared_to(u.position)>2.25:
+		reset(g)
+		return
+	previous=current
+	anchor.transform=Transform3D(u.basis,u.position+u.basis.z*rear(u))
+	if u.hp>0.: body.drive(u,d)
+	current=compose(g,d,false)
+
+# A still capture can place the player without taking any physics steps.
+func still(g):
+	var u=g.player
+	anchor.transform=Transform3D(u.basis,u.position+u.basis.z*rear(u))
+	if u.life==0.: body.animate(0.,0.,0.,u.crouching,u.pitch,0.,0.,false)
+	current=compose(g,0.,true)
+	previous=current
+
+func compose(g,d,snap):
+	var u=g.player
+	var m=u.motor
+	var cfg=g.cfg
+	var pose=Pose.new()
+	var live=u.hp>0.
+	var amount=0. if cfg.reduce else 1.
+	var camera=amount*cfg.headmotion*.01
+	var gait=camera if cfg.bob else 0.
+	var hand_weight=amount*cfg.handmotion*.01
+	var bank=amount*cfg.bank*.01
+	var absorption=amount*cfg.landing*.01
+	var focus=smoothstep(0.,1.,u.aim)
+	var step_mix=1.-exp(-d*15.)
+	var free=1.-focus
+	var speed=m.speed if live else 0.
+	var side=m.travel.dot(u.basis.x)
+	var target_run=smoothstep(1.1,5.95,speed) if u.sprinting else 0.
+	var target_slide=smoothstep(.0,.14,u.sliding)
+	var target_air=1. if !m.last_ground and m.flight>0. else 0.
+	var state=Vector3(target_run,target_slide,target_air)
+	var blend=state if snap else posture.follow(state,27.,d)
+	var run=blend.x*free
+	var slide=blend.y
+	var air=blend.z
+	var grounded=live and m.last_ground and u.sliding<=0.
+	weight=lerpf(weight,smoothstep(.05,2.15,speed) if grounded else 0.,step_mix)
+	fatigue=lerpf(fatigue,1.-u.energy/R.ENDURANCE,1.-exp(-d*2.7))
+	breath+=d*(1.72+fatigue*2.35+.45*run)
+	var inhale=sin(breath)+.175*sin(breath*2.+.63)
+	var phase=u.stride
+	var sway=sin(phase-.33)*weight
+	var vertical=(-cos(phase*2.-.52)*.79-.21*cos(4.*phase-.8))*weight
+	var turn_speed=turn/maxf(d,.001)
+	turn=Vector2.ZERO
+	turn_delta=lerpf(turn_delta,clampf(turn_speed.x,-6.,6.),step_mix)
+	var accel=(m.travel-last_velocity)/maxf(.001,d)
+	last_velocity=m.travel
+	var brake=clampf(accel.dot(u.basis.z)/39.,-1.,1.)
+	var shift=clampf(accel.dot(u.basis.x)/40.,-1.,1.)
+	var local_side=clampf(side/5.5,-1.,1.)
+	var v_speed=clampf(u.velocity.y/6.,-1.,1.)
+	if !snap and live:
+		if m.launched:
+			landing.v.y-=1.44
+			landing.v.x+=.46
+		if m.impact>0.:
+			last_impact=m.impact
+			landing.v+=Vector3(-1.34,-3.75,.41*signf(side))*m.impact
+		if m.steps!=last_steps:
+			last_steps=m.steps
+			step_side=1. if m.steps%2 else -1.
+		floor_lag=clampf(floor_lag-m.ground_delta,-.16,.16)*exp(-d*14.)
+	var impact=landing.follow(Vector3.ZERO,17.,d)*absorption
+	var dip=tilt.follow(Vector3(brake,shift,local_side),19.,d)
+	var bank_roll=clampf(-dip.z*.020-dip.y*.013-turn_delta*.0018,-.033,.033)*bank
+	var lean=bank_roll*(1.-.72*focus)+.043*slide*bank
+	var vault=sin(PI*u.vault)
+	var crouch=clampf((1.59-u.eyes)/.64,0.,1.)
+	var breath_y=inhale*.0025*(1.+fatigue*.9)*camera*(1.-weight*.68)*(1.-focus*.82)
+	var gait_factor=gait*(1.-.82*focus)*(1.-.32*crouch)
+	var bob=vertical*(.018+run*.012)*gait_factor
+	var drift=(sway*.019+.003*step_side*weight)*gait_factor
+	var shock=u.punch if cfg.shake and !cfg.reduce else Vector2.ZERO
+	var hit=u.flinch*.029 if cfg.shake and !cfg.reduce else 0.
+	down=lerpf(down,0. if live else 1.,1.-exp(-d*6.9))
+	pose.base=u.position
+	pose.eye=Vector3(drift-.032*dip.z*bank,u.eyes+floor_lag*amount+breath_y+bob+impact.y-.098*slide*camera-.67*down,-.016*dip.x*camera)
+	pose.eye.y=clampf(pose.eye.y,.32,1.78)
+	pose.angles=Vector3(shock.x+hit+impact.x-.008*dip.x*camera-.014*air*v_speed*camera+.003*vertical*gait_factor,shock.y,-hit*.43+lean+impact.z+.004*sway*gait_factor+.039*vault*bank-.09*down*bank)
+	pose.fov=cfg.fov+amount*cfg.fovboost*(run+slide*.43)
+	pose.focus=focus
+	# Slow waypoints for the wrist. The look input and visual travel are
+	# measured separately, so a flick never rotates the physics capsule late.
+	var front=u.eye()
+	var end=front+u.facing()*.84
+	var block=g.ray(front,end,1)
+	var crowded=0. if block.is_empty() else 1.-smoothstep(.24,.83,front.distance_to(block.position))
+	obstruction=lerpf(obstruction,crowded,1.-exp(-d*17.))
+	var tuck=obstruction*free
+	var intent=Vector3(clampf(turn_speed.x,-5.,5.),clampf(turn_speed.y,-4.,4.),brake)
+	var lag=inertia.follow(intent,22.,d)
+	var stride_wave=sin(phase-.91)*weight
+	var stride_lift=-cos(2.*phase-1.26)*weight
+	var stride_scale=hand_weight*(1.-.91*focus)*(1.-.26*crouch)
+	var hand_swing=stride_wave*stride_scale
+	var hand_bob=stride_lift*stride_scale
+	var carry=Vector3(-.013*lag.x-.014*dip.z,-.009*lag.y-.015*dip.x-.026*v_speed*air,.016*dip.x)*hand_weight*(1.-focus*.85)
+	carry+=Vector3((.014+.030*run)*hand_swing,(.013+.021*run)*hand_bob+breath_y*.86,.012*hand_swing*run)
+	carry+=Vector3(0.,impact.y*.46,-.23*impact.y)
+	var inspect=sin(PI*u.inspect/1.82)
+	var reload_arc=sin(PI*u.loading/u.duration)
+	var gestures=Vector3(inspect,reload_arc,vault)
+	var act=gestures if snap else action.follow(gestures,48.,d)
+	var check=act.x
+	var reach=act.y
+	var over=act.z
+	var low=smoothstep(.76,1.39,-u.pitch)*free*(1.-check)
+	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.14*low+.076*over,-.034*reach-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.033*u.kick-.192*check+.084*tuck+.044*over)
+	pose.swing=Vector3(.082*free+u.kick*.031+shock.x*.65+reach*.34-.257*run-.19*over-.18*tuck,.15*free+run*.61+check*1.33+.29*tuck+.28*low,-.055*free+reach*.83+check*.30-.46*slide-.4*over-.105*run)
+	pose.swing+=Vector3(.031*hand_bob,.037*hand_swing,.047*hand_swing)+Vector3(-.012*lag.y-.033*v_speed*air,-.013*lag.x,.021*lag.x-.069*dip.z)*hand_weight*(1.-.87*focus)
+	pose.hand=Vector3(.072,-.24,.16)*reach+Vector3(-.077,-.096,-.057)*over
+	pose.wrist=Vector3(.22,.04,-.1)*reach+Vector3(-.18,.14,-.25)*over
+	var follow=Vector3(.061*hand_swing-.11*run+impact.y,.053*hand_swing-bank_roll*1.8,-.259*run+.18*slide+.07*dip.x)
+	follow+=Vector3(-.17,.13,.22)*check+Vector3(.24,-.11,-.28)*reach+Vector3(.32,-.16,.35)*over
+	pose.cuff=flex.follow(follow*hand_weight,21.,d)
+	pose.insert=-maxf(0.,reach-.42)*.37
+	return pose
+
+func draw_view(g,fraction):
+	var u=g.player
+	if !current: reset(g)
+	var a=previous
+	var b=current
+	var f=clampf(fraction,0.,1.)
+	var pos=a.base.lerp(b.base,f)
+	var eye=a.eye.lerp(b.eye,f)
+	var extra=a.angles.lerp(b.angles,f)
+	var focus=lerpf(a.focus,b.focus,f)
+	var aspect=g.get_viewport().get_visible_rect().size.aspect()
+	var field=lerpf(a.fov,b.fov,f)
+	var h=tan(deg_to_rad(field*.5))
+	g.cam.position=pos+u.basis*eye
+	g.cam.rotation=Vector3(u.pitch,u.rotation.y,0.)+extra
+	g.cam.fov=rad_to_deg(2.*atan(h/aspect))*(1.-focus*.22)
+	anchor.transform=Transform3D(u.basis,pos+u.basis.z*rear(u))
+	anchor.visible=u.hp>0.
+	legs.visible=g.cfg.body
+	var arms=g.arms
+	var prop=arms.prop
+	prop.visible=u.hp>0.
+	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
+	var target=normal.lerp(Vector3(0,-.0505,-.515),focus)
+	prop.scale=Vector3.ONE*VIEW_SCALE
+	prop.position=(target+a.offset.lerp(b.offset,f))*VIEW_SCALE
+	prop.rotation=a.swing.lerp(b.swing,f)
+	arms.wrist.position=a.hand.lerp(b.hand,f)
+	arms.wrist.rotation=a.wrist.lerp(b.wrist,f)
+	arms.forearm.rotation=a.cuff.lerp(b.cuff,f)
+	arms.insert.position.y=lerpf(a.insert,b.insert,f)
+	arms.flash.visible=!g.cfg.dim and u.kick>.73

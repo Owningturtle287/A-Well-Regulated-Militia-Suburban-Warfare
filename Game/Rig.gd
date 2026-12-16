@@ -181,6 +181,10 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var reach=lerpf(1.39,2.76,smoothstep(1.,6.8,speed))*(1.-.208*lean)
 	var stance=lerpf(.57,.30,smoothstep(1.8,6.45,speed))
 	phase=fposmod(phase+d*(speed/reach+shuffle*1.51)*(1.-slide_amount)*(1.-airborne*.72),1.)
+	if u and !u.idx and !u.ai and speed>.1:
+		phase=u.stride/TAU
+		reach=lerpf(1.52,2.88,smoothstep(.75,6.8,speed))*(1.-lean*.16)
+		stance=lerpf(.54,.28,smoothstep(1.,6.8,speed))
 	var stride=stride_weight*(1.-slide_amount)*(1.-sink)
 	var dir=travel.normalized()
 	var cycle=(phase-stance*.5)*TAU
@@ -190,6 +194,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var brace=clampf(hit*2.8,0.,1.)*(1.-sink)
 	var bounce=(.5+.5*cos(2.*cycle))*stride
 	var drop=.044+lean*.394+(.031+.055*dash)*bounce+.012*stride+.133*impact+.065*slide_amount
+	if u and !u.idx: drop-=.031*(1.-stride)*(1.-lean)
 	drop=lerpf(drop,.48,sink)
 	root.rotation=Vector3(0.,0.,side*roll*1.51)
 	root.position=Vector3(-shift*.039+side*roll*.06,lerpf(-drop+.003*pulse,.175,roll),.052*lean+.068*impact)

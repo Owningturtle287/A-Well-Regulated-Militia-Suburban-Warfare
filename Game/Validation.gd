@@ -38,6 +38,60 @@ func shot(label):
 		print("EXPOSURE ",label," ",g.lens.lift)
 	print("CAPTURE ",label," ",img.get_size()," ",err)
 
+func travel(dir,n,run=false,low=false,jump=false):
+	# Call only inside physics_frame so the capsule uses the fixed world step.
+	var p=g.player
+	for i in n:
+		var command={"move":p.basis*dir,"sprint":run,"low":low,"jump":jump and i==0,"fire":false,"aim":false,"reload":false,"inspect":false,"tactical":false,"field":false}
+		p.age+=1./60.
+		p.life+=1./60.
+		p.act(1./60.,command)
+		g.view.tick(g,1./60.)
+	g.view.draw_view(g,1.)
+	g.ui.queue_redraw()
+
+func movement_photos():
+	g.activate("Free Roam")
+	g.review_camera=true
+	var p=g.player
+	await g.get_tree().physics_frame
+	travel(Vector3.ZERO,10)
+	await shot("FreeRoam")
+	g.back()
+	g.activate("Camera")
+	await shot("Camera")
+	g.back()
+	g.back()
+	await g.get_tree().physics_frame
+	p.life=12.
+	p.pitch=-1.42
+	travel(Vector3.ZERO,7)
+	if !g.view.legs.is_visible_in_tree(): push_error("Missing local lower body")
+	await shot("Footwork")
+	await g.get_tree().physics_frame
+	p.pitch=-.1
+	travel(Vector3.FORWARD,34)
+	travel(Vector3.FORWARD,24,true)
+	if !p.sprinting or p.motor.speed<6.: push_error("Sprint capture failed")
+	await shot("Running")
+	await g.get_tree().physics_frame
+	travel(Vector3.FORWARD,10,false,true)
+	if p.sliding<=0.: push_error("Slide capture failed")
+	await shot("Slide")
+	await g.get_tree().physics_frame
+	p.spawn(Vector3(13.,.05,4.45),false)
+	p.rotation.y=0.
+	p.pitch=-.41
+	p.life=12.
+	g.view.reset(g)
+	travel(Vector3.ZERO,8)
+	travel(Vector3.FORWARD,13)
+	travel(Vector3.FORWARD,14,false,false,true)
+	if p.vault<=0. or p.position.y<.9: push_error("Vault capture failed")
+	await shot("Vault")
+	g.review_camera=false
+	g.activate("Return to Lobby")
+
 func capture():
 	await shot("Main")
 	g.ui.hide()
@@ -49,6 +103,7 @@ func capture():
 	g.ui.show()
 	g.activate("Play")
 	await shot("Lobby")
+	await movement_photos()
 	g.ui.hide()
 	g.review_camera=true
 	g.frame_camera(g.STAGE+Vector3(-3.16,1.65,15.52),g.STAGE+Vector3(-2.86,1.447,16.9),37.)
@@ -120,6 +175,7 @@ func capture():
 	await shot("Grove")
 	g.review_camera=true
 	g.arms.prop.visible=false
+	g.view.anchor.visible=false
 	g.frame_camera(Vector3(-10.48,1.66,-1.85),Vector3(19,2.73,3.42),59.)
 	await shot("Sunbreak")
 	g.frame_camera(Vector3(-2.9,1.57,13.67),Vector3(.1,1.32,20.4),64.)

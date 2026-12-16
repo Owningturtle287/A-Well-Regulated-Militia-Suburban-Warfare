@@ -1,22 +1,28 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.5.5** · Offline · One player and seven CPU competitors
+**Windows x64 preview 0.6.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## What's new in 0.5.5
+## New in 0.6.0
 
-Open **Play → Roster** to look at the player and seven CPU characters. Pick a member and movement with the left and right arrows. Drag to turn or tilt the view, scroll to zoom, or use Framing for a close-up. Controller support includes the D-pad, right stick and triggers.
+**Play → Free Roam** opens Mercer Bend without bots or a clock. Try the controls at your own pace. A small display tracks your current movement and speed. Press H to hide it. Esc opens camera settings and a position reset.
 
-![Hale in the roster viewer](Docs/Captures/Portrait.jpg)
+![Solo movement on Mercer Bend](Docs/Captures/FreeRoam.jpg)
 
-All eight characters share a weighted human base with individual face proportions, six 2K skin maps, different iris colors and new facial shading. Their clothing combines caps or knit hats, eyewear, headsets, neck wraps, load-bearing straps, name tapes, pockets and knee protection. The team stripe follows the fabric through each pose. The player sees a fitted glove and an independently moving sleeve.
+Hold Shift to sprint, press Ctrl while running to slide, and pull back to brake. Steer during a slide or jump to leave it. Press Space while approaching a low planter to vault. On a gamepad use the left stick button, B and A. Footsteps and body movement follow actual travel, including when a wall stops you. Ground contact, acceleration and the direction of a turn affect how the body settles.
 
-![A moving character in the viewer](Docs/Captures/Sprint.jpg)
+![Sliding through the neighborhood](Docs/Captures/Slide.jpg)
 
-A 20-joint rig takes its stride from actual movement. It blends sideways and backward movement, turning, weight shifts, crouching, airborne poses, impacts and landing. The feet sample the map and hold their position during ground contact. Neck turns, breathing and blinks vary across the roster. These animations are procedural. The roster previews play in place and leave team assignments, classes and match rules intact.
+**Settings → Camera** controls head movement, sideways tilt, landing response, arm swing and the sprint field of view. Switch off head bob or hide the legs independently. Reduced Motion suppresses secondary camera movement and the sprint field change while keeping your individual choices. Camera orientation follows the latest look input even between physics steps.
+
+![Camera preferences](Docs/Captures/Camera.jpg)
+
+## Roster
+
+Play → Roster lets you view the eight fitted characters and movement cycles. Drag to turn or tilt the model, then scroll to zoom. Use the right stick and triggers on a controller. The local first-person body shares the player character's rig and materials.
 
 ## Mercer Bend
 
@@ -26,9 +32,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.5.5.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.6.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.5.5.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.6.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -48,19 +54,20 @@ $Engine = Join-Path $env:LOCALAPPDATA 'SW-Tools/Godot-4.7.2'
 ./Build/Package.ps1 -EngineRoot $Engine -Configuration release
 ```
 
-Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.5.5 tag can publish a prerelease only if the checks succeed and the token has release permissions.
+Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.6.0 tag can publish a prerelease only if the checks succeed and the token has release permissions.
 
 For local development open project.godot or run these commands with the 4.7.2 editor available as godot.
 
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script Build/InputTests.gd
+godot --headless --fixed-fps 60 --script Build/MotionTests.gd
 godot --headless --fixed-fps 60 -- --smoke
 godot --headless --fixed-fps 60 -- --trials
 godot -- --captures
 ```
 
-The capture pass saves frames in the per-user game directory or the SW_CAPTURE_DIR directory. It uses a staged encounter and forces High. Test runs use dedicated preference files.
+The movement suite exercises the local motor, camera, visibility, clearance and menu transitions. The capture pass saves frames in the per-user game directory or the SW_CAPTURE_DIR directory. It uses a staged encounter and forces High. Test runs use dedicated preference files.
 
 ## Project guide
 
@@ -68,7 +75,8 @@ The capture pass saves frames in the per-user game directory or the SW_CAPTURE_D
 - [Map plan](Docs/Mercer-Bend.svg) labels the three routes and major locations.
 - [Asset register](Docs/Assets.md) includes third-party credits and redistribution details.
 - [Representative captures](Docs/Captures) show the actual game on the Linux software renderer.
-- Match.gd owns scoring and spawns. Competitor.gd shares actions between human input and AI. Rules.gd holds tuning. Options.gd manages local preferences. Main.gd controls the camera, menus and local loop.
+- Match.gd owns scoring and spawns. Competitor.gd shares actions between human input and AI. Rules.gd holds tuning. Options.gd manages local preferences. Main.gd coordinates the camera, menus and local loop.
+- Locomotion.gd handles player movement and contacts at 60 Hz. FirstPerson.gd computes the camera, arm and local body poses and interpolates them for display.
 - Bend.gd and Kit.gd build the environment and navigation. Cast.gd applies the individual outfits and face shapes. Rig.gd animates the skeleton and handles foot contact. Interface.gd and Sound.gd present the match.
 
 

@@ -188,11 +188,12 @@ func lobby():
 	txt(92,412,"Team Deathmatch",25)
 	txt(92,444,"40 eliminations    /    6 minutes",21,SOFT)
 	
-	row(90,473,442,74,"Start Match","Start Match","",false,true)
-	row(90,560,442,56,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
-	row(90,619,442,56,"Classes","Classes",R.CLASSES[g.cfg.selection])
-	row(90,678,442,56,"Roster","Roster","8 members")
-	row(90,737,442,56,"Back","Back")
+	row(90,458,442,70,"Start Match","Start Match","",false,true)
+	row(90,537,442,53,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
+	row(90,593,442,53,"Classes","Classes",R.CLASSES[g.cfg.selection])
+	row(90,649,442,53,"Roster","Roster","8 members")
+	row(90,705,442,53,"Free Roam","Free Roam","Solo")
+	row(90,761,442,53,"Back","Back")
 	for team in 2:
 		var y=187+team*291
 		var col=BLUE if !team else RED
@@ -252,7 +253,7 @@ func settings():
 	dim(.83)
 	header("Settings","Player preferences")
 	row(90,230,710,60,"Section","Page",g.GROUPS[g.page],true)
-	if g.page<4:
+	if g.page<4 or g.page==g.CAMERA_PAGE:
 		for i in g.OPTIONS[g.page].size():
 			var option=g.OPTIONS[g.page][i]
 			row(90,310+i*54,710,51,option[0],"Opt"+str(i),g.value(option[1]),true)
@@ -264,29 +265,45 @@ func settings():
 	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
 	bar(x,233,51,5,GOLD)
-	txt(x,294,"ACTIVE GRAPHICS ADAPTER",37,CHALK,true)
-	var gpu=g.gpu
-	var driver="OpenGL   /   "+g.api.left(35)
-	if gpu.begins_with("ANGLE (") and gpu.contains(", "):
-		var fields=gpu.split(", ")
-		gpu=fields[1].split(" (0x")[0].split(" Direct3D")[0].strip_edges()
-		driver="ANGLE   /   Direct3D 11   /   "+g.api.split(" (")[0]
-	var px=24
-	while px>16 and font.get_string_size(gpu,0,-1,px).x>606: px-=1
-	draw_string(font,Vector2(x,342),gpu,HORIZONTAL_ALIGNMENT_LEFT,610,px,GOLD)
-	draw_string(font,Vector2(x,380),driver,HORIZONTAL_ALIGNMENT_LEFT,610,19,SOFT)
-	var viewport=get_viewport().get_visible_rect().size
-	var window=get_window()
-	txt(x,423,"%d × %d    /    %s    /    %d FPS"%[window.size.x,window.size.y,g.QUALITY[g.cfg.quality],Engine.get_frames_per_second()],21)
-	bar(x,469,570,1,FAINT)
-	txt(x,532,"CONTROLLER",28,CHALK,true)
-	txt(x,571,"Left stick   Move         Right stick   Look",20,SOFT)
-	txt(x,609,"LT   Aim      RT   Fire      X   Reload      Y   Inspect",20,SOFT)
-	txt(x,647,"LB   Tactical      RB   Field      L3   Sprint",20,SOFT)
-	txt(x,685,"A   Jump      B   Crouch      View   Scores",20,SOFT)
-	txt(x,723,"D-pad right   Fire mode",20,SOFT)
-	txt(x,767,"Use ‹  › or the arrow keys to adjust.",21,GOLD)
-	bottom()
+	if g.page==g.CAMERA_PAGE:
+		txt(x,294,"FIRST-PERSON VIEW",37,CHALK,true)
+		txt(x,355,"Head movement controls breathing and stride.",21,SOFT)
+		txt(x,393,"Tilt follows turns, sidesteps and slides.",21,SOFT)
+		txt(x,431,"Landing motion sets the dip on impact.",21,SOFT)
+		txt(x,469,"Hand movement controls arm swing and sway.",21,SOFT)
+		bar(x,510,580,1,FAINT)
+		txt(x,571,"REDUCED MOTION" if g.cfg.reduce else "MOTION ENABLED",29,GOLD,true)
+		if g.cfg.reduce:
+			txt(x,616,"Extra camera motion and sprint zoom are off.",21,CHALK)
+			txt(x,652,"Your individual settings are saved.",21,SOFT)
+		else:
+			txt(x,616,"Set any movement amount to zero to turn it off.",21,CHALK)
+			txt(x,652,"Sprint FOV boost widens the view as you run.",21,SOFT)
+		txt(x,745,"Try changes in Play  /  Free Roam.",22,GOLD)
+	else:
+		txt(x,294,"ACTIVE GRAPHICS ADAPTER",37,CHALK,true)
+		var gpu=g.gpu
+		var driver="OpenGL   /   "+g.api.left(35)
+		if gpu.begins_with("ANGLE (") and gpu.contains(", "):
+			var fields=gpu.split(", ")
+			gpu=fields[1].split(" (0x")[0].split(" Direct3D")[0].strip_edges()
+			driver="ANGLE   /   Direct3D 11   /   "+g.api.split(" (")[0]
+		var px=24
+		while px>16 and font.get_string_size(gpu,0,-1,px).x>606: px-=1
+		draw_string(font,Vector2(x,342),gpu,HORIZONTAL_ALIGNMENT_LEFT,610,px,GOLD)
+		draw_string(font,Vector2(x,380),driver,HORIZONTAL_ALIGNMENT_LEFT,610,19,SOFT)
+		var viewport=get_viewport().get_visible_rect().size
+		var window=get_window()
+		txt(x,423,"%d × %d    /    %s    /    %d FPS"%[window.size.x,window.size.y,g.QUALITY[g.cfg.quality],Engine.get_frames_per_second()],21)
+		bar(x,469,570,1,FAINT)
+		txt(x,532,"CONTROLLER",28,CHALK,true)
+		txt(x,571,"Left stick   Move         Right stick   Look",20,SOFT)
+		txt(x,609,"LT   Aim      RT   Fire      X   Reload      Y   Inspect",20,SOFT)
+		txt(x,647,"LB   Tactical      RB   Field      L3   Sprint",20,SOFT)
+		txt(x,685,"A   Jump      B   Crouch      View   Scores",20,SOFT)
+		txt(x,723,"D-pad right   Fire mode",20,SOFT)
+		txt(x,767,"Use ‹  › or the arrow keys to adjust.",21,GOLD)
+		bottom()
 	if g.deadline>0:
 		dim(.89)
 		rows.clear()
@@ -301,8 +318,9 @@ func overlay_menu():
 	shade()
 	var actions=[]
 	if g.mode=="Pause":
-		header("Paused","Mercer Bend     /     Team Deathmatch")
+		header("Paused","Mercer Bend     /     Free Roam" if g.free_roam else "Mercer Bend     /     Team Deathmatch")
 		actions=["Resume","Classes","Settings","Return to Lobby","Quit to Desktop"]
+		if g.free_roam: actions=["Resume","Camera","Settings","Reset Position","Return to Lobby","Quit to Desktop"]
 		txt(889,259,"FIELD CONTROLS",39,GOLD,true)
 		for i in 9:
 			var j=[13,14,15,4,5,6,7,8,9][i]
@@ -367,6 +385,26 @@ func hud():
 		txt(mid.x,mid.y+30,g.caption,24,GOLD,false,.5)
 	else:
 		var contrast=1. if g.cfg.contrast else .70
+		if g.free_roam:
+			var motor=p.motor
+			var col=GOLD if p.sliding>0. or p.vault>0. else BLUE
+			var y=height-120
+			bar(40,y,356,81,Color(INK,contrast))
+			bar(40,y,4,81,col)
+			txt(62,y+37,motor.label(p).to_upper(),27,CHALK,true)
+			txt(374,y+37,"%.1f m/s"%motor.speed,22,col,false,1)
+			bar(62,y+55,312,5,FAINT)
+			bar(62,y+55,312*minf(1.,motor.speed/8.),5,col)
+			txt(42,57,"MERCER BEND    /    FREE ROAM",24,CHALK,true,0,true)
+			txt(width-42,57,"MENU   Camera" if g.has_pad else "ESC   Camera     /     "+g.label(12)+"   HUD",21,CHALK,true,1,true)
+			if p.life<6.:
+				var keys="L3   Sprint       B   Slide       A   Jump / Vault" if g.has_pad else "%s   Sprint       %s   Slide       %s   Jump / Vault"%[g.label(4),g.label(5),g.label(6)]
+				var hint=clampf((6.-p.life)*2.,0.,1.)
+				bar(mid.x-253,height-181,506,42,Color(INK,.67*hint))
+				txt(mid.x,height-153,keys,20,Color(CHALK,hint),false,.5)
+			draw_circle(mid,2.6,INK)
+			draw_circle(mid,1.5,CHALK)
+			return
 		var gap=7.+p.kick*7.+(1.-p.aim)*4.
 		var c=mid
 		for i in 4:

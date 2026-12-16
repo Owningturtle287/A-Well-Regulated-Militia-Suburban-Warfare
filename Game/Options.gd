@@ -2,12 +2,23 @@ extends "res://Game/Match.gd"
 const SIZES=[Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(3840,2160)]
 const LIMITS=[0,30,60,75,90,120,144,165,240]
 const QUALITY=["Low","Medium","High","Epic"]
-const GROUPS=["Display","Controls","Audio","Accessibility","Bindings 1","Bindings 2"]
+const GROUPS=["Display","Controls","Audio","Accessibility","Bindings 1","Bindings 2","Camera"]
+const CAMERA_PAGE=6
+const ORDER=[0,6,1,2,3,4,5]
+const CAMERA_ROWS=[
+	["Head movement","headmotion",0,150,10],
+	["Camera tilt","bank",0,150,10],
+	["Landing motion","landing",0,150,10],
+	["Hand movement","handmotion",0,150,10],
+	["Sprint FOV boost","fovboost",0,10,1],
+	["Visible legs","body"],
+	["Head bob","bob"],
+	["Reduced motion","reduce"]]
 const OPTIONS=[
 	[["Display mode","full"],["Window resolution","res",0,5,1],["VSync","vsync"],["Frame limit","cap",0,8,1],["Graphics preset","quality",0,3,1],["3D resolution","scale3d",50,100,5],["Field of view","fov",70,115,5],["Show FPS","fps"]],
 	[["Mouse sensitivity","sense",1,30,1],["Invert vertical","invert"],["Toggle aim","toggleaim"],["Toggle crouch","togglelow"],["Toggle sprint","togglerun"],["Controller speed","padspeed",1,20,1],["Stick dead zone","deadzone",5,40,5]],
 	[["Master","master",0,100,5],["Music","music",0,100,5],["Effects","effects",0,100,5],["Footsteps","footsteps",0,100,5],["Interface","interface",0,100,5],["Ambience","ambience",0,100,5],["Headphone stereo","headphones"],["Reduced dynamics","quiet"]],
-	[["Captions","subs"],["High contrast","contrast"],["Reduced motion","reduce"],["Camera shake","shake"],["Head bob","bob"],["Reduce flashes","dim"],["HUD size","hud",75,125,5],["Menu size","ui",85,115,5]]]
+	[["Captions","subs"],["High contrast","contrast"],["Reduced motion","reduce"],["Camera shake","shake"],["Head bob","bob"],["Reduce flashes","dim"],["HUD size","hud",75,125,5],["Menu size","ui",85,115,5]],[],[],CAMERA_ROWS]
 var gpu=""
 var api=""
 var old_display=[]
@@ -30,7 +41,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()
@@ -126,6 +137,7 @@ func value(key):
 		"res": return "Desktop" if cfg.full else "%d × %d"%[SIZES[val].x,SIZES[val].y]
 		"cap": return str(LIMITS[val])+" FPS" if val else "Unlimited"
 		"quality": return QUALITY[val]
+		"fovboost": return ("+"+str(val)+"°") if val else "Off"
 		"fov": return str(val)+"° horizontal"
 		"sense","padspeed": return str(val)
 	if val is bool: return "On" if val else "Off"
@@ -180,7 +192,7 @@ func commands(d):
 	var axis=Vector2(float(held(3))-float(held(2)),float(held(1))-float(held(0)))
 	if has_pad: axis+=stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	axis=axis.limit_length()
-	board=held(10)
+	board=held(10) and !free_roam
 	if pressed.has(15):
 		player.single=!player.single
 		if !silent: sound.play("latch",-5)

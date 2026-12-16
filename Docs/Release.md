@@ -1,14 +1,20 @@
 # A Well Regulated Militia: Suburban Warfare
 
-Windows x64 preview v0.5.5 · Mercer Bend
+Windows x64 preview v0.6.0 · Mercer Bend
 
-Extract the entire ZIP to a new folder, then launch SuburbanWarfare.exe. Choose Play → Start Match for an offline match with seven CPU players. See PLAY.txt for controls.
+Extract the entire ZIP and start SuburbanWarfare.exe. Choose Play → Free Roam to try the new movement on your own. Play → Start Match starts the usual four-on-four match.
 
-## Characters and animation
+## First-person movement
 
-- Play → Roster opens an interactive 3D viewer with eight characters. Select Idle, Walk, Sprint, Sidestep, Retreat, Crouch, Jump or Turn. Drag to rotate, scroll to zoom and choose Framing to switch between full body and portrait.
-- Each member has a facial sculpt and a fitted outfit. New details include knitted fabric, glove leather, team markings, stitched name tapes, layered headwear, eyewear and headset hardware.
-- The body tracks direction, speed and ground height. Boots hold ground contact as the hips shift. Shoulder and head movement, breathing, blinks, landings and reactions run on the same rig. The first-person forearm moves independently around the glove.
-- The same late-afternoon lighting applies to the entire map. Existing classes, graphics settings, VSync, controls and team rules carry forward.
+- Walk, sprint, sidestep and stop. Your steps follow the distance you cover. Walking into a wall stops the footfalls and head bob.
+- Press Ctrl during a sprint to slide. Steer with movement input and pull back to slow down. On a controller, use B while sprinting.
+- Jump as you approach a low planter to vault it. The game checks for headroom and moves the player through the collision scene. A short input buffer helps just before landing, and a small grace window helps near ledges.
+- Look down to see your legs. The local body and its shadow use the same skeleton. Changing direction shifts your weight and the forearm follows through.
 
-This unsigned Godot 4.7.2 preview runs offline. The eight characters share a base mesh and use procedural animation. Small clothing intersections and occasional sliding can occur, particularly on steps and abrupt changes of direction. See Verification.md for the test setup and limits.
+## Camera and comfort
+
+The camera blends movement between physics updates and reads your current look direction every frame. Acceleration, steps, breathing and landing contribute separately. Under Settings → Camera you can adjust head movement, tilt, landing motion, hand movement and the extra field of view during sprints. Head bob, visible legs and Reduced Motion are also available here. Preferences carry over from v0.5.5.
+
+Free Roam has a speed and movement display, no bots and no time limit. Press Esc to adjust the camera or reset your position. Press H to hide the display.
+
+The unsigned Godot 4.7.2 preview works offline. See PLAY.txt for controls and Docs/Verification.md for test conditions and limitations.

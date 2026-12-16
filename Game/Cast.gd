@@ -207,3 +207,41 @@ static func actor(root,idx):
 	sk.reset_bone_poses()
 	attach(sk,idx)
 	return sk
+
+# Only waist-down surfaces enter the local camera. Full clothing still casts
+# a shadow. Reusing this skeleton keeps leg motion and the silhouette in sync.
+static func legs(sk):
+	var lower=MeshInstance3D.new()
+	sk.add_child(lower)
+	var m=ArrayMesh.new()
+	for group in groups:
+		if group[0] not in ["Cargo","Boots","Pocket","Knee","KneeTape"]: continue
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,group[1],[],group[2])
+		m.surface_set_material(m.get_surface_count()-1,fabric(group[0],0))
+	# The sweater normally covers the opening of the trousers. Complete its
+	# rolled hem here because the local camera hides the upper torso.
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var profile=[Vector3(.162,1.009,.115),Vector3(.179,1.028,.124),Vector3(.176,1.077,.125),Vector3(.17,1.083,.122),Vector3(.15,1.088,.11),Vector3(.001,1.108,.001)]
+	for j in profile.size():
+		var r=profile[j]
+		for i in 41:
+			var a=i*TAU/40.
+			st.set_uv(Vector2(i*.15,j*.2))
+			st.set_uv2(Vector2(cos(a)*r.x,r.y))
+			st.set_bones(PackedInt32Array([0,0,0,0]))
+			st.set_weights(PackedFloat32Array([1.,0.,0.,0.]))
+			st.add_vertex(Vector3(cos(a)*r.x,r.y,-.032+sin(a)*r.z))
+			if i>0 and j>0:
+				var k=j*41+i
+				for index in [k-42,k-41,k,k-42,k,k-1]: st.add_index(index)
+	st.generate_normals()
+	st.commit(m)
+	m.surface_set_material(m.get_surface_count()-1,fabric("Tape",0))
+	lower.mesh=m
+	lower.skeleton=NodePath("..")
+	lower.skin=bind_skin
+	lower.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lower.custom_aabb=AABB(Vector3(-1.,-.7,-1.5),Vector3(2.,2.6,3.))
+	lower.layers=2
+	return lower

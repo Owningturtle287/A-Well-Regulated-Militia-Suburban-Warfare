@@ -45,7 +45,7 @@ func run():
 	await frames(4)
 	expect(g.mode=="Lobby","keyboard lobby navigation")
 	var entries=g.ui.rows.map(func(item):return item.action)
-	expect(entries==["Start Match","Difficulty","Classes","Roster","Back"],"Single lighting setup in lobby")
+	expect(entries==["Start Match","Difficulty","Classes","Roster","Free Roam","Back"],"Single lighting setup in lobby")
 	var start_sun=g.world.sun.transform
 	g.ui.focus=3
 	tap(KEY_ENTER)

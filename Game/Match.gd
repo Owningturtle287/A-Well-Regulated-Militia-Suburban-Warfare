@@ -8,6 +8,7 @@ var sound
 var units=[]
 var player
 var mode="Main"
+var free_roam=false
 var cfg={}
 var match_seed=119
 var scores=[0,0]
@@ -92,7 +93,7 @@ func finish():
 
 func tick_match(d):
 	if mode!="Match": return
-	clock=maxf(0.,clock-d)
+	if !free_roam: clock=maxf(0.,clock-d)
 	if clock<=0.:
 		finish()
 		return
@@ -114,6 +115,9 @@ func tick_match(d):
 				if e.next<=0:
 					foot(e.p,e.team,-1,true)
 					e.next=.33
+	if free_roam:
+		player.tick(d)
+		return
 	for j in 8:
 		if mode!="Match": return
 		var u=units[(j+int(clock*60))%8]

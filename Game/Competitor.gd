@@ -1,6 +1,8 @@
 extends CharacterBody3D
 const R=preload("res://Game/Rules.gd")
 const Rig=preload("res://Game/Rig.gd")
+const Motor=preload("res://Game/Locomotion.gd")
+var motor
 var game
 var idx
 var team
@@ -107,6 +109,10 @@ func reset_match():
 
 func spawn(p,safety):
 	position=p
+	if !idx:
+		motor=Motor.new()
+		stride=0.
+		step=0.
 	rotation.y=-PI*.5 if team==0 else PI*.5
 	pitch=0.
 	kit=R.PRESETS[idx%2] if idx else game.chosen()
@@ -165,7 +171,9 @@ func facing():
 
 func stance(low):
 	if crouching==low: return
-	if !low and !game.ray(position+Vector3.UP,position+Vector3.UP*1.87,1).is_empty(): return
+	if !low:
+		if !idx and !ai and test_move(global_transform,Vector3.UP*.68): return
+		if !game.ray(position+Vector3.UP,position+Vector3.UP*1.87,1).is_empty(): return
 	crouching=low
 	shape.shape.height=1.14 if low else 1.81
 	shape.position.y=shape.shape.height*.5
@@ -201,10 +209,13 @@ func act(d,c):
 	if c.inspect: inspect=1.82
 	if c.fire or c.aim or c.reload: inspect=0.
 	var wish:Vector3=c.move
-	if c.low and !crouching and sprinting and is_on_floor():
-		sliding=.54
-		slide_vec=velocity.normalized()
-	stance(c.low or sliding>0.)
+	if !ai:
+		motor.prepare(self,d,c)
+	else:
+		if c.low and !crouching and sprinting and is_on_floor():
+			sliding=.54
+			slide_vec=velocity.normalized()
+		stance(c.low or sliding>0.)
 	var run=c.sprint and wish.length()>.32 and !crouching and !exhausted and !c.aim and !c.fire
 	if sprinting and !run: ready_in=R.QUICK if kit[2]==0 else R.READY
 	sprinting=run
@@ -230,6 +241,33 @@ func act(d,c):
 		if !idx and !game.silent: game.sound.play("slide")
 	aim=move_toward(aim,1. if c.aim and !run and loading<=0 else 0.,d/R.ADS)
 	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,2.75,aim))
+	if !ai: motor.move(self,d,c,speed)
+	else: move_bot(d,c,wish,run,speed)
+	if c.tactical and charges:
+		charges-=1
+		game.tactical(self)
+	if c.field and field<=0:
+		if kit[1]==0:
+			for friend in game.units:
+				if friend.team==team and friend.position.distance_to(position)<R.RALLY:
+					friend.energy=R.ENDURANCE
+					friend.exhausted=false
+			field=R.COOLDOWN
+		elif charges==0:
+			charges=1
+			field=R.COOLDOWN
+		if !idx:
+			if field>0. and !game.silent: game.sound.play("signal")
+			game.callout(R.ITEMS[1][kit[1]]+" active" if field>0 else "Tactical already charged")
+	if c.fire and !run and ready_in<=0 and loading<=0 and clip>0 and cool<=0:
+		invulnerable=0.
+		clip-=1
+		cool=R.INTERVAL+maxf(-d,cool)
+		kick=1.
+		if !idx: spring+=Vector2(.51,.14*sin(clip*3.72))*(1.-.34*aim)
+		game.shoot(self)
+
+func move_bot(d,c,wish,run,speed):
 	var flat=Vector3(velocity.x,0.,velocity.z)
 	var rate=32. if wish.dot(flat)>=0. else 39.
 	if wish.is_zero_approx(): rate=42.
@@ -254,29 +292,6 @@ func act(d,c):
 	if step<=0 and dist>.003 and is_on_floor():
 		step=1.86 if run else 1.48
 		game.foot(position,team,idx,run)
-	if c.tactical and charges:
-		charges-=1
-		game.tactical(self)
-	if c.field and field<=0:
-		if kit[1]==0:
-			for friend in game.units:
-				if friend.team==team and friend.position.distance_to(position)<R.RALLY:
-					friend.energy=R.ENDURANCE
-					friend.exhausted=false
-			field=R.COOLDOWN
-		elif charges==0:
-			charges=1
-			field=R.COOLDOWN
-		if !idx:
-			if field>0. and !game.silent: game.sound.play("signal")
-			game.callout(R.ITEMS[1][kit[1]]+" active" if field>0 else "Tactical already charged")
-	if c.fire and !run and ready_in<=0 and loading<=0 and clip>0 and cool<=0:
-		invulnerable=0.
-		clip-=1
-		cool=R.INTERVAL+maxf(-d,cool)
-		kick=1.
-		if !idx: spring+=Vector2(.51,.14*sin(clip*3.72))*(1.-.34*aim)
-		game.shoot(self)
 
 func hear(p,enemy,loud):
 	if enemy==team or hp<=0 or !ai or target!=-1: return
