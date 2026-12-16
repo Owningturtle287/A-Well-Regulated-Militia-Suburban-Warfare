@@ -1,0 +1,19 @@
+name: Character source preparation
+on:
+  push:
+    branches: [art/character-source]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage documented CC0 art dependencies
+        run: python3 Build/CharacterSource.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Character-source
+          path: Artwork/
