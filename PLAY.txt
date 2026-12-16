@@ -2,7 +2,7 @@ A Well Regulated Militia: Suburban Warfare
 Windows x64  /  v0.2.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
-   Keep the .pck file beside the .exe. No login, editor or network required.
+   Keep the .pck and DLLs beside the .exe. No login, editor or network required.
 2. Pick Play, then Start Match. Space or A skips the intro.
 3. Join Lake against Grove. First to 40 wins. After six minutes the higher
    score wins and equal scores draw. Esc pauses. Play Again starts a rematch.
@@ -34,7 +34,8 @@ unless accepted. Select Section to reach controls, audio, accessibility
 and keyboard/mouse bindings. Lower the graphics preset or 3D resolution if slow.
 The driver and Windows compositor may override synchronization settings.
 
-Requires Windows x64 with a working OpenGL 3.3 or better desktop graphics
-driver. Update your GPU driver if initialization fails. This preview is unsigned.
+Requires Windows x64 with a compatible OpenGL 3.3 graphics driver or the
+included ANGLE fallback. Try SuburbanWarfare.exe --rendering-driver
+opengl3_angle to force the Direct3D path. Update your GPU driver if initialization fails. This preview is unsigned.
 Preferences are in %APPDATA%\SuburbanWarfare\choices-v2.cfg. To reset them,
 exit the game and move that file elsewhere. See Docs for credits and limitations.

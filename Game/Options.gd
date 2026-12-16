@@ -29,7 +29,7 @@ var prev_scale=-1
 var last_move=Vector2.ZERO
 
 func defaults():
-	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render")
+	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
 	return {"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():

@@ -168,7 +168,7 @@ func yellow():
 	box(Vector3(3,6.24,-17),Vector3(16,.22,14),TRIM,true)
 	for j in 18:
 		box(Vector3(-3.52,.088+j*.177,-20.+j*.34),Vector3(2.58,.176,.35),WOOD)
-	wall(Vector3(-3.52,1.44,-16.96),Vector3(2.64,.24,7.04),Vector3(-.48,0,0))
+	wall(Vector3(-3.52,1.51,-16.96),Vector3(2.64,.24,6.8),Vector3(-.492,0,0))
 	for j in range(10):
 		rod(Vector3(-2.12,3.17,-20+j*.67),Vector3(-2.12,4.15,-20+j*.67),.043,WOOD)
 	box(Vector3(-2.12,4.14,-17),Vector3(.13,.12,6.26),WOOD,true)

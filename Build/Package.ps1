@@ -26,18 +26,37 @@ function Test-Game($Dir, $Flags, $Test, $Token) {
     $Log = "$Scratch/$Test.log"
     $Params = "$Flags --log-file `"$Log`" -- --$Test"
     $Process = Start-Process -FilePath "$Dir/SuburbanWarfare.exe" -WorkingDirectory $Dir -ArgumentList $Params -PassThru
-    if (!$Process.WaitForExit(240000)) { $Process.Kill(); throw "Test timed out" }
+    $Elapsed = [Diagnostics.Stopwatch]::StartNew()
+    while (!$Process.WaitForExit(3000)) {
+        if (Test-Path $Log) {
+            $Last = Get-Content $Log -Tail 2
+            Write-Host $Last
+            if (Select-String -Path $Log -Pattern 'ERROR: Failed to create|ERROR: Unable to initialize|^SCRIPT ERROR' -Quiet) {
+                $Process.Kill()
+                Get-Content $Log | Write-Host
+                throw "Runtime error in $Test"
+            }
+        }
+        if ($Elapsed.Elapsed.TotalSeconds -gt 150) { $Process.Kill(); throw "Test timed out" }
+    }
     Assert-Log $Log $Token
     if ($Process.ExitCode -ne 0) { throw "Game exit $($Process.ExitCode)" }
 }
 & $Tool --headless --path $ProjectRoot --import 2>&1 | Tee-Object "$Scratch/import.log"
 if ($LASTEXITCODE) { throw 'Project import failed' }
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/InputTests.gd 2>&1 | Tee-Object "$Scratch/input.log"
+if ($LASTEXITCODE) { throw 'Input tests failed' }
+Assert-Log "$Scratch/input.log" 'INTEGRATION_ERRORS 0'
 & $Tool --headless --path $ProjectRoot "--export-$Configuration" "Windows Desktop" "$Player/SuburbanWarfare.exe" 2>&1 | Tee-Object "$Scratch/export.log"
 if ($LASTEXITCODE -or !(Test-Path "$Player/SuburbanWarfare.pck")) { throw "Package failed" }
 foreach ($Log in "import","export") {
     if (Select-String -Path "$Scratch/$Log.log" -Pattern 'SCRIPT ERROR|^ERROR:' -Quiet) { throw "$Log errors" }
 }
+foreach ($Dll in 'libEGL.dll','libGLESv2.dll') {
+    if (!(Test-Path "$Player/$Dll")) { throw "Missing $Dll" }
+}
 Copy-Item "$ProjectRoot/Docs" -Destination "$Player/Docs" -Recurse
+Get-ChildItem "$Player/Docs" -Recurse -Force -Filter .gdignore | Remove-Item
 Copy-Item "$ProjectRoot/PLAY.txt" $Player
 Compress-Archive -Path $Player -DestinationPath $Zip -CompressionLevel Optimal -Force
 $Hash = (Get-FileHash $Zip -Algorithm SHA256).Hash.ToLower()
@@ -47,14 +66,8 @@ Expand-Archive $Zip -DestinationPath "$Scratch/Fresh install"
 $Dir = "$Scratch/Fresh install/SuburbanWarfare"
 Test-Game $Dir '--headless --fixed-fps 60' 'trials' 'CHECKS_DONE errors=0'
 if ($RenderTest) {
-    # CI workers lack a desktop graphics card. Use software GL in a separate test copy only.
-    $Mesa = "$Scratch/mesa.7z"
-    curl.exe -fsSL --retry 3 "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z" -o $Mesa
-    if ($LASTEXITCODE -or (Get-FileHash $Mesa).Hash -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw "Mesa verification failed" }
-    7z x $Mesa "-o$Scratch/Mesa" -y 'x64/*' | Out-Null
-    if ($LASTEXITCODE -or !(Test-Path "$Scratch/Mesa/x64/opengl32.dll")) { throw "Mesa setup failed" }
-    Copy-Item "$Scratch/Mesa/x64/*.dll" $Dir
+    # Use the packaged ANGLE driver on the GPU-less runner.
     $env:SW_CAPTURE_DIR = (New-Item -ItemType Directory -Force "$Root/review").FullName
-    Test-Game $Dir '--audio-driver Dummy --rendering-driver opengl3' 'captures' 'CAPTURES_DONE'
+    Test-Game $Dir '--audio-driver Dummy --rendering-driver opengl3_angle' 'captures' 'CAPTURES_DONE'
     if (!(Test-Path "$env:SW_CAPTURE_DIR/Street.png")) { throw "Missing review frame" }
 }

@@ -12,5 +12,5 @@ Expand-Archive $Editor -DestinationPath $EngineRoot -Force
 $Templates = Get-VerifiedFile 'Godot_v4.7.2-stable_export_templates.tpz' 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011'
 $Dest = "$env:APPDATA/Godot/export_templates/4.7.2.stable"
 New-Item -ItemType Directory -Force $Dest | Out-Null
-tar.exe -xf $Templates -C $Dest --strip-components 1 templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe templates/version.txt
+tar.exe -xf $Templates -C $Dest --strip-components 1 templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe templates/version.txt templates/libEGL.x86_64.dll templates/libGLESv2.x86_64.dll
 if ($LASTEXITCODE) { throw "Template extraction failed" }

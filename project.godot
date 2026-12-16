@@ -23,6 +23,7 @@ window/stretch/aspect="expand"
 common/physics_ticks_per_second=60
 
 [rendering]
+gl_compatibility/fallback_to_angle=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/directional_shadow/size=4096
