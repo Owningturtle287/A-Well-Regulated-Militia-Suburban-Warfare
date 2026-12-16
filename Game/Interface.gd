@@ -1,0 +1,388 @@
+extends Control
+const R=preload("res://Game/Rules.gd")
+const PREVIEW=preload("res://Game/Mercer.jpg")
+const FACE=preload("res://Game/Display.ttf")
+const INK=Color("101b23")
+const CHALK=Color("fff7e6")
+const GOLD=Color("ffb338")
+const SOFT=Color("c2ced0")
+const FAINT=Color("667884")
+const BLUE=Color("69def7")
+const RED=Color("ff795b")
+var g
+var focus=0
+var rows=[]
+var target_y=-1.
+var scale_ui=1.
+var origin=Vector2.ZERO
+var font
+var gradient
+var width=1600.
+var height=900.
+var mid=Vector2(800,450)
+var last_pointer=Vector2.ZERO
+var moving_mark=0.
+var pad_text=false
+
+func setup(game):
+	g=game
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	font=ThemeDB.fallback_font
+	gradient=GradientTexture1D.new()
+	gradient.gradient=Gradient.new()
+	gradient.gradient.offsets=PackedFloat32Array([0.,.24,.51,.75,1.])
+	gradient.gradient.colors=PackedColorArray([Color("09121bf7"),Color("0d1823d5"),Color("0b142147"),Color("0b142109"),Color("0b14210a")])
+
+func txt(x,y,s,px=23,col=CHALK,display=false,anchor=0,shadow=false):
+	var f=FACE if display else font
+	var a=Vector2(x,y)
+	if anchor!=0: a.x-=f.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,px).x*anchor
+	if shadow: draw_string_outline(f,a,str(s),0,-1,px,5,Color("07141dba"))
+	draw_string(f,a,str(s),0,-1,px,col)
+
+func bar(x,y,w,h,c):
+	draw_rect(Rect2(x,y,w,h),c)
+
+func dim(a):
+	draw_rect(Rect2(-origin/scale_ui,size/scale_ui),Color(.026,.068,.098,a))
+
+func shade(factor=1.):
+	draw_texture_rect(gradient,Rect2(-origin/scale_ui,Vector2(size.x/scale_ui*factor,size.y/scale_ui)),false)
+
+func stripe(x,y,wide=40):
+	for j in 3: draw_line(Vector2(x+j*wide*.37,y),Vector2(x+wide*.32+j*wide*.37,y-11),GOLD,4,true)
+
+func header(s,subtitle):
+	txt(89,82,subtitle.to_upper(),23,GOLD,true)
+	bar(89,102,50,4,GOLD)
+	txt(87,182,s.to_upper(),78,CHALK,true)
+
+func row(x,y,w,h,title,action,val="",adjust=false,large=false):
+	var selected=focus==rows.size() and g.binding<0
+	rows.append({"rect":Rect2(x,y,w,h),"action":action,"cycle":adjust})
+	if selected:
+		target_y=y
+		bar(x,y,w,h,GOLD)
+		bar(x-10,y,4,h,GOLD)
+	else:
+		bar(x,y,w,h,Color("0c1821a8"))
+		bar(x,y+h-1,w,1,Color("94a7ad4d"))
+	var col=INK if selected else CHALK
+	var px=35 if large else 23
+	txt(x+22,y+h*.5+px*.34,title.to_upper() if large else title,px,col,large)
+	if val!="":
+		txt(x+w-24,y+h*.5+8,("‹   "+str(val)+"   ›") if adjust else str(val),23,INK if selected else GOLD,false,1)
+	elif large:
+		txt(x+w-26,y+h*.5+10,"›",36,col,false,1)
+
+func pointer(p,click):
+	var pos=(p-origin)/scale_ui
+	for i in rows.size():
+		var it=rows[i]
+		if it.rect.has_point(pos):
+			if focus!=i and !click: g.sound.play("click",-12)
+			focus=i
+			if click: choose(-1 if it.cycle and pos.x<it.rect.get_center().x else 1)
+			return true
+	return false
+
+func choose(dir=1,adjust=false):
+	if focus<0 or focus>=rows.size(): return
+	var it=rows[focus]
+	if !adjust or it.cycle: g.activate(it.action,dir)
+
+func move_focus(d):
+	if !rows.size(): return
+	focus=posmod(focus+d,rows.size())
+	g.sound.play("click",-8)
+
+func bottom(back=true):
+	if g.error_note:
+		txt(90,858,g.error_note,20,GOLD)
+	elif g.has_pad:
+		txt(90,858,"D-PAD   Navigate       A   Select       B   Back" if back else "D-PAD   Navigate       A   Select",19,SOFT)
+	else:
+		txt(90,858,"↑ ↓   Navigate       Enter   Select       Esc   Back" if back else "↑ ↓   Navigate       Enter   Select",19,SOFT)
+
+func title():
+	shade()
+	bar(88,140,51,6,GOLD)
+	txt(87,196,"A  WELL  REGULATED  MILITIA",36,CHALK,true)
+	txt(80,326,"SUBURBAN",155,CHALK,true)
+	txt(80,453,"WARFARE",155,CHALK,true)
+	var y=523
+	for i in 5:
+		var t=["Play","Classes","Settings","Credits","Quit to Desktop"][i]
+		rows.append({"rect":Rect2(81,y-32,423,52),"action":t,"cycle":false})
+		if focus==i:
+			target_y=y
+			txt(131,y+6,t.to_upper(),40,GOLD,true)
+		else: txt(128,y+5,t.to_upper(),34,CHALK,true)
+		y+=56
+	if moving_mark==0 or g.cfg.reduce: moving_mark=target_y
+	moving_mark=lerpf(moving_mark,float(target_y),.34)
+	bar(89,moving_mark-11,24,5,GOLD)
+	bar(88,822,316,1,FAINT)
+	txt(89,858,"OFFLINE    /    4 V 4     +     CPU",21,SOFT,true)
+	bar(1220,795,303,62,Color("0c1821cb"))
+	stripe(1240,833,27)
+	txt(1290,835,"MERCER  BEND",26,CHALK,true)
+	txt(1502,835,"01",26,GOLD,true,1)
+
+func lobby():
+	shade(1.04)
+	header("Local lobby","Offline    /    4 v 4")
+	draw_texture_rect_region(PREVIEW,Rect2(90,210,442,162),Rect2(0,56,656,240))
+	bar(90,308,442,64,Color("0a1822c9"))
+	txt(106,354,"MERCER BEND",44,CHALK,true)
+	txt(92,412,"Team Deathmatch",25)
+	txt(92,444,"40 eliminations    /    6 minutes",21,SOFT)
+	
+	row(90,473,442,74,"Start Match","Start Match","",false,true)
+	row(90,560,442,56,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
+	row(90,619,442,56,"Classes","Classes",R.CLASSES[g.cfg.selection])
+	row(90,678,442,56,"Back","Back")
+	for team in 2:
+		var y=187+team*291
+		var col=BLUE if !team else RED
+		bar(1100,y,412,258,Color("0c1821ef"))
+		bar(1100,y,5,58,col)
+		txt(1126,y+39,R.TEAM[team],31,col,true)
+		txt(1488,y+39,"4 / 4",21,SOFT,false,1)
+		for i in 4:
+			var id=team*4+i
+			var by=y+91+i*47
+			bar(1125,by-29,361,1,Color("41515a"))
+			txt(1126,by+3,R.NAMES[id],23,CHALK if id else GOLD)
+			txt(1487,by+3,"CPU" if id else "PLAYER",23,SOFT if id else GOLD,true,1)
+	bottom()
+
+func classes():
+	shade(1.17)
+	header("Classes","Rook     /     Primary")
+	row(90,226,490,67,"Class","Class",R.CLASSES[g.cfg.selection],true)
+	var data=g.chosen()
+	for i in 4: row(90,310+62*i,490,58,R.SLOTS[i],"Slot"+str(i),R.ITEMS[i][data[i]],true)
+	row(90,586,490,58,"Copy to Custom" if g.cfg.selection<2 else "Reset Custom to Runner","Copy" if g.cfg.selection<2 else "Reset")
+	row(90,653,490,65,"Save & Back","Save","",false,true)
+	txt(90,758,"Edits create or update Custom.",20,SOFT)
+	if g.menu_orig=="Pause": txt(90,791,"Changes apply on your next spawn.",21,GOLD)
+	bar(685,645,810,151,Color("0e1b24ee"))
+	var index=clampi(focus-1,0,3)
+	txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
+	txt(714,726,R.notes(index,data[index]),22)
+	txt(714,768,R.ITEMS[index][1-data[index]]+"    /    "+R.notes(index,1-data[index]),18,SOFT)
+	txt(1490,602,"RIGHT STICK   Rotate" if g.has_pad else "DRAG   Rotate",23,CHALK,true,1,true)
+	bottom()
+
+func settings():
+	dim(.83)
+	header("Settings","Player preferences")
+	row(90,230,710,60,"Section","Page",g.GROUPS[g.page],true)
+	if g.page<4:
+		for i in g.OPTIONS[g.page].size():
+			var option=g.OPTIONS[g.page][i]
+			row(90,310+i*54,710,51,option[0],"Opt"+str(i),g.value(option[1]),true)
+	else:
+		for j in 8:
+			var i=j+8*(g.page-4)
+			if i<R.KEYS.size(): row(90,310+j*54,710,51,R.KEYS[i],"Key"+str(i),g.label(i) if g.binding!=i else "Press a key or mouse button")
+			else: row(90,310+j*54,710,51,"Reset all bindings","Restore")
+	row(90,756,710,54,"Back","Back")
+	var x=882
+	bar(x,233,51,5,GOLD)
+	txt(x,294,"ACTIVE GRAPHICS ADAPTER",37,CHALK,true)
+	var gpu=g.gpu
+	var px=clampi(int(611./maxf(1.,font.get_string_size(gpu,0,-1,24).x)*24.),14,24)
+	txt(x,342,gpu,px,GOLD)
+	txt(x,380,"OpenGL   /   "+g.api.left(48),19,SOFT)
+	var viewport=get_viewport().get_visible_rect().size
+	var window=get_window()
+	txt(x,423,"%d × %d    /    %s    /    %d FPS"%[window.size.x,window.size.y,g.QUALITY[g.cfg.quality],Engine.get_frames_per_second()],21)
+	bar(x,469,570,1,FAINT)
+	txt(x,532,"CONTROLLER",28,CHALK,true)
+	txt(x,571,"Left stick   Move         Right stick   Look",20,SOFT)
+	txt(x,609,"LT   Aim      RT   Fire      X   Reload      Y   Inspect",20,SOFT)
+	txt(x,647,"LB   Tactical      RB   Field      L3   Sprint",20,SOFT)
+	txt(x,685,"A   Jump      B   Crouch      View   Scores",20,SOFT)
+	txt(x,767,"Use ‹  › or the arrow keys to adjust.",21,GOLD)
+	bottom()
+	if g.deadline>0:
+		dim(.89)
+		rows.clear()
+		if focus>1: focus=0
+		txt(800,351,"KEEP DISPLAY SETTINGS?",60,CHALK,true,.5)
+		txt(800,409,"Reverting in %d seconds"%ceili(g.deadline),24,SOFT,false,.5)
+		row(492,475,290,69,"Keep","Keep","",false,true)
+		row(817,475,290,69,"Revert","Revert","",false,true)
+
+func overlay_menu():
+	dim(.51)
+	shade()
+	var actions=[]
+	if g.mode=="Pause":
+		header("Paused","Mercer Bend     /     Team Deathmatch")
+		actions=["Resume","Classes","Settings","Return to Lobby","Quit to Desktop"]
+		txt(889,259,"FIELD CONTROLS",39,GOLD,true)
+		for i in 8:
+			var j=[13,14,4,5,6,7,8,9][i]
+			txt(890,319+48*i,R.KEYS[j],24)
+			txt(1330,319+48*i,g.label(j),24,GOLD,false,1)
+	elif g.mode=="Exit":
+		header("Quit to desktop?","Suburban Warfare")
+		actions=["Cancel","Quit"]
+	else:
+		header("Credits","A Well Regulated Militia")
+		txt(90,277,"SUBURBAN WARFARE",56,CHALK,true)
+		txt(90,333,"An original offline exercise set on a fictional, evacuated block.",23)
+		txt(90,391,"Game design, original 3D art, code and audio    /    Codex",22,SOFT)
+		txt(90,432,"Godot Engine 4.7.2    /    Godot contributors",22,SOFT)
+		txt(90,473,"Barlow Condensed    /    Jeremy Tribby and contributors",22,SOFT)
+		txt(90,514,"See the included credits and license notices for details.",22,SOFT)
+		row(90,647,436,66,"Back","Back","",false,true)
+	for i in actions.size(): row(90,249+83*i,457,72,actions[i],actions[i],"",false,true)
+	bottom()
+
+func scoreboard(results):
+	dim(.78)
+	var outcome="DRAW" if g.scores[0]==g.scores[1] else ("VICTORY" if g.scores[0]>g.scores[1] else "DEFEAT")
+	txt(800,115,outcome if results else "TEAM DEATHMATCH",82,CHALK,true,.5)
+	txt(800,163,"MERCER  BEND    /    "+clock_text(),25,GOLD,true,.5)
+	for t in 2:
+		var x=95+725*t
+		var col=BLUE if !t else RED
+		bar(x,222,685,372,Color("10202aef"))
+		bar(x,222,685,4,col)
+		txt(x+28,295,R.TEAM[t],54,col,true)
+		txt(x+647,295,g.scores[t],61,col,true,1)
+		for j in 3: txt(x+428+j*102,351,["ELIMS","ASSISTS","DEATHS"][j],19,SOFT,true,.5)
+		for i in 4:
+			var u=g.units[4*t+i]
+			var y=400+53*i
+			bar(x+28,y-31,631,1,FAINT)
+			txt(x+28,y,u.idx+1,21,SOFT,true)
+			txt(x+70,y,R.NAMES[u.idx],24,GOLD if !u.idx else CHALK)
+			if u.idx: txt(x+312,y,"CPU",19,SOFT,true)
+			for j in 3: txt(x+428+j*102,y,[u.kills,u.assists,u.deaths][j],26,CHALK,true,.5)
+	txt(800,663,"YOUR LONGEST STREAK     /     %d"%g.player.best,32,GOLD,true,.5)
+	if results:
+		row(426,736,350,74,"Play Again","Play Again","",false,true)
+		row(807,736,367,74,"Return to Lobby","Return to Lobby","",false,true)
+
+func clock_text():
+	var seconds=ceili(g.clock)
+	return "%d:%02d"%[seconds/60,seconds%60]
+
+func hud():
+	var p=g.player
+	if g.board:
+		scoreboard(false)
+		return
+	for cloud in g.clouds:
+		if cloud.p.distance_squared_to(g.cam.position)<6.25: dim(.98)
+	if !g.show_hud: return
+	if p.hp<=0:
+		dim(.61)
+		txt(mid.x,mid.y-12,"RESPAWNING   %.1f"%maxf(0,p.restart),55,CHALK,true,.5)
+		txt(mid.x,mid.y+30,g.caption,24,GOLD,false,.5)
+	else:
+		var contrast=1. if g.cfg.contrast else .70
+		var gap=7.+p.kick*7.+(1.-p.aim)*4.
+		var c=mid
+		for i in 4:
+			var v=Vector2.RIGHT.rotated(i*PI/2.)
+			if p.aim<.8:
+				draw_line(c+v*gap,c+v*(gap+10),INK,4.7,true)
+				draw_line(c+v*gap,c+v*(gap+10),CHALK,2.3,true)
+			if g.marker>0:
+				v=v.rotated(PI/4.)
+				draw_line(c+v*9,c+v*21,GOLD if g.award_time>1.4 else CHALK,3.5,true)
+		draw_circle(c,3.,INK)
+		draw_circle(c,2.,GOLD if p.aim>.6 else CHALK)
+		if p.last_hurt<1.45:
+			var a=p.hit_from+p.rotation.y-PI/2.
+			draw_arc(mid,104,a-.44,a+.44,23,RED,6,true)
+		if g.award_time>0: txt(c.x,c.y+90,g.award,29,GOLD,true,.5,true)
+		if p.loading>0:
+			txt(c.x,c.y+141,"RELOADING",21,CHALK,true,.5,true)
+			bar(c.x-62,c.y+154,124,4,INK)
+			bar(c.x-62,c.y+154,124*(1.-p.loading/p.duration),4,GOLD)
+		elif p.clip<=7: txt(c.x,c.y+141,("["+g.label(7)+"]   Reload") if p.stock else "Reserve empty",20,GOLD,false,.5,true)
+		var h=height-124
+		var x=width-354
+		bar(38,h,289,85,Color(INK,contrast))
+		txt(55,h+42,"+",34,BLUE,true)
+		txt(85,h+43,ceili(p.hp),38,CHALK,true)
+		txt(303,h+41,"LAKE",24,BLUE,true,1)
+		bar(56,h+56,248,7,FAINT)
+		bar(56,h+56,248*p.hp/100.,7,RED if p.hp<35 else CHALK)
+		bar(56,h+70,248*p.energy/R.ENDURANCE,4,GOLD)
+		bar(x,h-30,316,115,Color(INK,contrast))
+		txt(x+16,h+5,"ROOK",26,SOFT,true)
+		txt(x+221,h+16,"%02d"%p.clip,50,GOLD if p.clip<=7 else CHALK,true,1)
+		txt(x+294,h+14,"/  "+str(p.stock),26,SOFT,true,1)
+		bar(x+17,h+25,281,1,FAINT)
+		var keys=["LB","RB"] if g.has_pad else [g.label(8),g.label(9)]
+		txt(x+15,h+61,keys[0]+"   "+R.ITEMS[0][p.kit[0]]+"  "+str(p.charges),22,GOLD if p.charges else SOFT,true)
+		txt(x+297,h+61,keys[1]+"   "+R.ITEMS[1][p.kit[1]]+"  "+(str(ceili(p.field))+"s" if p.field>0 else "✓"),22,GOLD if p.field<=0 else SOFT,true,1)
+		for u in g.units:
+			if u==p or u.hp<=0: continue
+			var pos=u.position+Vector3.UP*2.15
+			if g.cam.is_position_behind(pos) or !g.sight(p.eye(),u.eye()-Vector3.UP*.27): continue
+			var q=(g.cam.unproject_position(pos)-origin)/scale_ui
+			if u.team==0:
+				txt(q.x,q.y-7,R.NAMES[u.idx],18,BLUE,false,.5,true)
+				draw_circle(q,4,BLUE)
+			elif p.position.distance_to(u.position)<32:
+				var col=GOLD if g.cfg.contrast else RED
+				draw_colored_polygon(PackedVector2Array([q+Vector2(-7,-6),q+Vector2(7,-6),q+Vector2(0,4)]),col)
+	var x=mid.x
+	bar(x-152,27,304,57,Color("101b23df"))
+	txt(x,65,clock_text(),31,CHALK,true,.5)
+	for t in 2:
+		var cx=x-101+202*t
+		var col=BLUE if !t else RED
+		txt(cx,67,"%02d"%g.scores[t],38,col,true,.5)
+		bar(cx-51,84,102,4,FAINT)
+		bar(cx-51,84,102*g.scores[t]/float(R.LIMIT),4,col)
+	for i in g.feed.size():
+		var item=g.feed[i]
+		var y=106+i*33
+		bar(39,y-22,230,31,Color("101b23bb"))
+		txt(55,y,R.NAMES[item.a],19,BLUE if item.a<4 else RED)
+		txt(151,y,"›",23,SOFT)
+		txt(183,y,R.NAMES[item.b],19,BLUE if item.b<4 else RED)
+	if g.cfg.subs and g.caption_time>0 and p.hp>0: txt(x,height-117,g.caption,22,CHALK,false,.5,true)
+
+func _draw():
+	if !g: return
+	rows.clear()
+	var playing=g.mode=="Match" and !g.board
+	scale_ui=minf(size.x/1600.,size.y/900.)*(g.cfg.hud if playing else g.cfg.ui)*.01
+	if playing:
+		# Keep the reticle centered and the HUD inside the screen at all scales.
+		origin=Vector2.ZERO
+	else:
+		scale_ui=minf(scale_ui,minf(size.x/1455.,size.y/840.))
+		origin=(size-Vector2(1600,900)*scale_ui)*.5
+	width=size.x/scale_ui
+	height=size.y/scale_ui
+	mid=Vector2(width,height)*.5
+	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
+	match g.mode:
+		"Main": title()
+		"Lobby": lobby()
+		"Classes": classes()
+		"Settings": settings()
+		"Pause","Exit","Credits": overlay_menu()
+		"Match": hud()
+		"Results": scoreboard(true)
+		"Intro":
+			dim(.22)
+			bar(0,0,1600,78,INK)
+			bar(0,812,1600,88,INK)
+			txt(94,633,"MERCER BEND",110,CHALK,true,0,true)
+			txt(98,704,"LAKE    /    TEAM DEATHMATCH    /    FIRST TO 40",36,GOLD,true,0,true)
+			txt(1496,867,"A    Skip" if g.has_pad else "Space    Skip",22,CHALK,false,1)
+	if g.cfg.fps and (g.show_hud or g.mode!="Match"): txt(width-32,37,"%d FPS"%Engine.get_frames_per_second(),21,CHALK,true,1,true)

@@ -17,10 +17,42 @@ jobs:
         run: ./Build/Install.ps1
       - name: Build and smoke test
         shell: pwsh
-        run: ./Build/Package.ps1 -EngineRoot "$env:RUNNER_TEMP/godot"
+        run: ./Build/Package.ps1 -EngineRoot "$env:RUNNER_TEMP/godot" -RenderTest
       - uses: actions/upload-artifact@v4
         with:
           name: SuburbanWarfare-Windows
           path: Artifacts/out/*
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Review-frames
+          path: Artifacts/review/*.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Desktop-diagnostics
+          path: Artifacts/**/*.log
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.2.0'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SuburbanWarfare-Windows
+          path: release
+      - name: Publish tested prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum --check *.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title 'A Well Regulated Militia: Suburban Warfare v0.2.0' \
+            --notes-file ../Docs/Release.md *.zip *.sha256

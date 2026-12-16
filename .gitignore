@@ -13,3 +13,11 @@ __pycache__/
 # Reproducible editor output. See Build/Scripts/author.py.
 /Content/Generated/
 /Content/Block/
+
+# Local engine caches and exports
+.godot/
+*.exe
+*.pck
+*.zip
+*.log
+*.tmp

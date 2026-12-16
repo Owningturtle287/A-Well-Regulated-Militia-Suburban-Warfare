@@ -1,0 +1,176 @@
+extends RefCounted
+const R=preload("res://Game/Rules.gd")
+var g
+var visual=false
+var batch=false
+var stage=0
+var trials=0
+var done=false
+var failures=0
+var start_ms=0
+func start(game,args):
+	g=game
+	start_ms=Time.get_ticks_msec()
+	visual=args.has("--captures")
+	batch=args.has("--trials")
+	if visual: capture.call_deferred()
+
+func shot(label):
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var path=OS.get_environment("SW_CAPTURE_DIR")
+	if path=="": path=OS.get_user_data_dir()
+	var img=g.get_viewport().get_texture().get_image()
+	var err=img.save_png(path.path_join(label+".png"))
+	print("CAPTURE ",label," ",img.get_size()," ",err)
+
+func capture():
+	await shot("Main")
+	g.ui.hide()
+	g.review_camera=true
+	g.frame_camera(Vector3(-24,5,1),Vector3(2,1,-5),52.)
+	await shot("Preview")
+	g.review_camera=false
+	g.ui.show()
+	g.activate("Play")
+	await shot("Lobby")
+	g.activate("Classes")
+	await shot("Classes")
+	g.back()
+	g.back()
+	g.activate("Settings")
+	await shot("Settings")
+	g.back()
+	g.activate("Play")
+	g.activate("Start Match")
+	await shot("Intro")
+	g.begin()
+	var p=g.player
+	p.position=Vector3(-2,0.1,10.4)
+	p.rotation.y=-.27
+	g.units[1].position=Vector3(-2.5,.1,4.2)
+	g.units[1].rotation.y=-.4
+	g.units[6].position=Vector3(3.6,.1,-6.1)
+	g.units[6].rotation.y=2.82
+	g.units[5].position=Vector3(7.5,.1,-2.9)
+	g.units[5].rotation.y=1.85
+	await shot("Street")
+	p.aim=1.
+	await shot("Aim")
+	p.aim=0.
+	g.show_hud=false
+	p.position=Vector3(3,.1,-18)
+	p.rotation.y=3.48
+	await shot("Kitchen")
+	p.position=Vector3(-6,.1,-28)
+	p.rotation.y=1.32
+	await shot("Lots")
+	p.position=Vector3(6,.1,-3.6)
+	p.rotation.y=-2.08
+	await shot("Grove")
+	g.show_hud=true
+	g.change("Pause")
+	await shot("Pause")
+	g.back()
+	g.clock=0.
+	g.tick_match(.017)
+	await shot("Results")
+	print("CAPTURES_DONE")
+	g.get_tree().quit()
+
+func check(ok,msg):
+	if ok: print("PASS ",msg)
+	else:
+		failures+=1
+		push_error(msg)
+
+func complete():
+	print("CHECKS_DONE errors=",failures," elapsed_ms=",Time.get_ticks_msec()-start_ms)
+	g.get_tree().quit(1 if failures else 0)
+
+func test_tick(d):
+	if visual or done: return true
+	if stage==0:
+		stage=1
+		g.ui.queue_redraw()
+		return true
+	if stage==1:
+		stage=2
+		check(g.mode=="Main" and g.units.size()==8,"startup, map and roster")
+		g.activate("Play")
+		g.activate("Classes")
+		g.activate("Class")
+		check(g.chosen()==R.PRESETS[1],"Anchor selection")
+		g.activate("Copy")
+		g.activate("Slot3")
+		g.activate("Save")
+		g.cfg=g.defaults()
+		g.load_options()
+		check(g.cfg.selection==2 and g.chosen()==[1,1,1,0] and g.mode=="Lobby","custom persistence and lobby return")
+		g.cfg.selection=0
+		g.activate("Start Match")
+		check(g.mode=="Intro" and g.player.age==0.,"dormant intro")
+		g.back()
+		g.begin()
+		check(g.mode=="Match" and g.player.kit==R.PRESETS[0] and g.scores==[0,0],"skip intro once, Runner")
+		g.back()
+		g.activate("Classes")
+		g.activate("Class")
+		g.back()
+		g.tick_match(1.)
+		check(g.mode=="Pause" and g.clock==R.TIME and g.player.kit==R.PRESETS[0],"pause and queued changes")
+		g.back()
+		return true
+	if stage==2:
+		stage=3
+		var p=g.player
+		var v=g.units[4]
+		g.damage(p,g.units[2])
+		check(g.units[2].hp==100,"friendly fire disabled")
+		g.damage(g.units[1],v)
+		for i in 7: g.damage(p,v)
+		check(g.scores==[1,0] and p.kills==1 and g.units[1].assists==1 and v.deaths==1,"single award, assist and elimination")
+		p.field=14.
+		p.spawn(Vector3(-2,.12,9),false)
+		check(p.field==14 and p.kit==R.PRESETS[1],"field cooldown persists, new class applies")
+		p.rotation.y=0.
+		g.tactical(p)
+		check(g.clouds.size()==1 and !g.sight(p.eye(),p.eye()+Vector3.FORWARD*10.),"Veil blocks perception")
+		p.kit=R.PRESETS[0]
+		g.tactical(p)
+		check(g.echoes.size()==1,"Echo queued")
+		g.scores[0]=39
+		for i in 6: g.damage(p,g.units[5])
+		g.finish()
+		check(g.mode=="Results" and g.end_count==1 and g.scores==[40,0],"score cap and end guard")
+		g.activate("Play Again")
+		g.begin()
+		check(g.clock==360 and g.scores==[0,0] and p.field==45 and p.kills==0 and g.clouds.is_empty() and g.echoes.is_empty(),"clean rematch")
+		g.clock=.001
+		g.tick_match(d)
+		check(g.mode=="Results" and g.scores==[0,0],"timeout draw")
+		g.match_seed=119
+		g.player.ai=true
+		g.cfg.selection=0
+		g.activate("Play Again")
+		g.begin()
+		return true
+	if stage==3:
+		if g.mode=="Match":
+			g.tick_match(d)
+			if !batch and g.clock<=353.:
+				check(g.contact>=0 and g.units[1].position.distance_to(g.start_point(1))>5.,"movement and first contact")
+				done=true
+				complete()
+		else:
+			print("FULL ",trials," ",g.scores," time ",360-g.clock," contact ",g.contact," early ",g.spawn_deaths," visits ",g.visits.size()," kills ",g.units.map(func(u):return u.kills))
+			check(g.end_count==1 and g.scores.max()==40,"completed seeded match")
+			trials+=1
+			if trials==3:
+				done=true
+				complete()
+			else:
+				g.cfg.selection=trials
+				g.activate("Play Again")
+				g.begin()
+	return true
