@@ -1,30 +1,34 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.5.0** · Offline · One player and seven CPU competitors
+**Windows x64 preview 0.5.5** · Offline · One player and seven CPU competitors
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## What's new in 0.5.0
+## What's new in 0.5.5
 
-Mercer Bend now has a single late-afternoon sky after rain. Warm light on the siding, cool shade, illuminated windows and reflections all follow the same sun. The lobby uses an in-engine preview and goes straight to match options. Existing v0.4.0 preferences keep their supported settings and discard the old lighting choice on save.
+Open **Play → Roster** to look at the player and seven CPU characters. Pick a member and movement with the left and right arrows. Drag to turn or tilt the view, scroll to zoom, or use Framing for a close-up. Controller support includes the D-pad, right stick and triggers.
+
+![Hale in the roster viewer](Docs/Captures/Portrait.jpg)
+
+All eight characters share a weighted human base with individual face proportions, six 2K skin maps, different iris colors and new facial shading. Their clothing combines caps or knit hats, eyewear, headsets, neck wraps, load-bearing straps, name tapes, pockets and knee protection. The team stripe follows the fabric through each pose. The player sees a fitted glove and an independently moving sleeve.
+
+![A moving character in the viewer](Docs/Captures/Sprint.jpg)
+
+A 20-joint rig takes its stride from actual movement. It blends sideways and backward movement, turning, weight shifts, crouching, airborne poses, impacts and landing. The feet sample the map and hold their position during ground contact. Neck turns, breathing and blinks vary across the roster. These animations are procedural. The roster previews play in place and leave team assignments, classes and match rules intact.
+
+## Mercer Bend
+
+Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, interiors, the street, characters and first-person surfaces draw light from the same baked volume. Reduced Motion holds exposure steady and Reduce Flashes reduces bloom and light scatter. High and Epic add live reflections on wet roads, contact shading and light shafts.
 
 ![Sun across the street after rain](Docs/Captures/Sunbreak.jpg)
 
-The new indirect lighting bake samples the actual level layout. Shaded porches, interiors, the street, characters and first-person surfaces all draw light from a shared volume. Exposure adapts as you enter and leave buildings. **Reduced Motion** holds exposure steady. **Reduce Flashes** reduces bloom and light scatter.
-
-![Workshop lighting](Docs/Captures/Workshop.jpg)
-
-High and Epic use a reflected camera for wet roads, screen-space ambient occlusion and light shafts. Low and Medium retain the same atmosphere, shadows and color balance with cheaper reflections and shading.
-
-![Kitchen in the yellow house](Docs/Captures/Kitchen.jpg)
-
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.5.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.5.5.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.5.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.5.5.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -44,7 +48,7 @@ $Engine = Join-Path $env:LOCALAPPDATA 'SW-Tools/Godot-4.7.2'
 ./Build/Package.ps1 -EngineRoot $Engine -Configuration release
 ```
 
-Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.5.0 tag can publish a prerelease only if the checks succeed and the token has release permissions.
+Build output goes in Artifacts/out. Use -Output for another location, -ProjectRoot for another checkout and -Configuration debug for a development export. Logs and temporary test installations stay outside the player archive. The Windows job adds -RenderTest to run the packaged ANGLE renderer in the extracted folder. Source changes are built on hosted Windows runners. A trusted v0.5.5 tag can publish a prerelease only if the checks succeed and the token has release permissions.
 
 For local development open project.godot or run these commands with the 4.7.2 editor available as godot.
 
@@ -65,12 +69,12 @@ The capture pass saves frames in the per-user game directory or the SW_CAPTURE_D
 - [Asset register](Docs/Assets.md) includes third-party credits and redistribution details.
 - [Representative captures](Docs/Captures) show the actual game on the Linux software renderer.
 - Match.gd owns scoring and spawns. Competitor.gd shares actions between human input and AI. Rules.gd holds tuning. Options.gd manages local preferences. Main.gd controls the camera, menus and local loop.
-- Bend.gd and Kit.gd build the environment and navigation. Rig.gd poses the characters. Interface.gd and Sound.gd present the match.
+- Bend.gd and Kit.gd build the environment and navigation. Cast.gd applies the individual outfits and face shapes. Rig.gd animates the skeleton and handles foot contact. Interface.gd and Sound.gd present the match.
 
 
 ## Optional art tools
 
-The checked-in Art and Audio files are sufficient for Godot. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
+The checked-in Art and Audio files are sufficient for Godot. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. Fit.py imports Build/Tailor.py. Run python3 Build/Badges.py from the project root to rebuild the name tapes. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
 
 Build/Wagon.py generates the crossover. Build/Lettering.py uses fontTools and the bundled typeface to make the relief mask. To regenerate the surface maps, run `python3 Build/SurfaceSource.py` then `python3 Build/Materials.py Surfaces` with curl and ImageMagick available. The first command downloads the source maps into Surfaces. Only the optimized set under Art is needed in the game.
 

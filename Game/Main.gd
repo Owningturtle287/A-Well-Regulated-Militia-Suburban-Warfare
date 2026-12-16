@@ -27,6 +27,10 @@ var sway=Vector2.ZERO
 const STAGE=Vector3(290,0,0)
 var studio
 var lobby_light
+var studio_floor
+var member=0
+var motion=0
+var action_time=0.
 var camera_roll=0.
 var height_lag=0.
 var settle=0.
@@ -76,9 +80,9 @@ func _ready():
 	floor_mesh.mesh=PlaneMesh.new()
 	floor_mesh.mesh.size=Vector2(12,9)
 	floor_mesh.position=STAGE+Vector3(-2.8,.01,16.9)
-	floor_mesh.material_override=StandardMaterial3D.new()
-	floor_mesh.material_override.albedo_color=Color("1e2528")
-	floor_mesh.material_override.roughness=.69
+	studio_floor=ShaderMaterial.new()
+	studio_floor.shader=preload("res://Game/StudioFloor.gdshader")
+	floor_mesh.material_override=studio_floor
 	display=Node3D.new()
 	add_child(display)
 	display.position=STAGE+Vector3(-2.85,.017,16.9)
@@ -112,6 +116,7 @@ func player_spawned():
 	settle=0.
 	step_intensity=0.
 	body_speed=0.
+	arms.forearm.rotation=Vector3.ZERO
 	previous_ground=player.position.y
 	sway=Vector2.ZERO
 	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
@@ -136,7 +141,13 @@ func change(next):
 	if next=="Settings":
 		settings_return=before
 		page=0
-	if next=="Classes":
+	if next=="Lobby" and before=="Roster": avatar.change_actor(0)
+	if next=="Roster":
+		member=0
+		motion=0
+		action_time=0.
+		avatar.change_actor(0)
+	if next in ["Classes","Roster"]:
 		menu_orig=before
 		angle=0.
 		tilt=0.
@@ -156,10 +167,10 @@ func change(next):
 	ui.rows.clear()
 	ui.target_y=-1
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if mode=="Match" and !automation else Input.MOUSE_MODE_VISIBLE
-	display.visible=mode=="Lobby"
-	studio.visible=mode in ["Lobby","Classes"]
+	display.visible=mode in ["Lobby","Roster"]
+	studio.visible=mode in ["Lobby","Classes","Roster"]
 	lobby_light.visible=studio.visible
-	lobby_light.light_energy=1.20 if mode=="Lobby" else 1.52
+	lobby_light.light_energy=1.26 if display.visible else 1.52
 	preview.visible=mode=="Classes"
 	arms.prop.visible=mode=="Match"
 	if mode in ["Classes","Lobby"]: refresh_style()
@@ -174,7 +185,7 @@ func back():
 	elif mode=="Intro": begin()
 	elif mode=="Classes": change(menu_orig)
 	elif mode=="Settings": change(settings_return)
-	elif mode=="Results": change("Lobby")
+	elif mode in ["Results","Roster"]: change("Lobby")
 	elif mode=="Main": change("Exit")
 	else: change("Main")
 
@@ -184,7 +195,15 @@ func activate(action,dir=1):
 	match action:
 		"Play","Return to Lobby": change("Lobby")
 		"Start Match","Play Again": change("Intro")
-		"Classes","Settings","Credits": change(action)
+		"Classes","Settings","Credits","Roster": change(action)
+		"Member":
+			member=posmod(member+dir,R.NAMES.size())
+			avatar.change_actor(member)
+		"Motion":
+			motion=posmod(motion+dir,Rig.MOTIONS.size())
+			action_time=0.
+		"Framing": zoom_goal=0. if zoom_goal>=.5 else 1.
+		"Rotate": angle+=dir*PI*.25
 		"Back","Cancel","Resume": back()
 		"Quit to Desktop": change("Exit")
 		"Quit":
@@ -241,7 +260,7 @@ func _input(e):
 			var v=e.screen_relative*cfg.sense*.000245*(1.-player.aim*.34)
 			look(v)
 			sway=(sway+v).limit_length(.072)
-		elif mode=="Classes" and rotating:
+		elif mode in ["Classes","Roster"] and rotating:
 			angle+=e.relative.x*.012
 			tilt=clampf(tilt-e.relative.y*.008,-.88,.88)
 		elif binding<0: ui.pointer(e.position,false)
@@ -273,11 +292,11 @@ func _input(e):
 			toggles[i]=!toggles.get(i,false)
 			if i==12: show_hud=!show_hud
 		return
-	if mouse and mode=="Classes" and code in [-4,-5]:
+	if mouse and mode in ["Classes","Roster"] and code in [-4,-5]:
 		zoom_goal=clampf(zoom_goal+(.25 if code==-4 else -.25),0.,1.)
 		return
 	if mouse and code==-1:
-		if !ui.pointer(e.position,true) and mode=="Classes": rotating=true
+		if !ui.pointer(e.position,true) and mode in ["Classes","Roster"]: rotating=true
 	elif code in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or joy==JOY_BUTTON_A: ui.choose()
 	elif code in [KEY_DOWN,KEY_S,KEY_TAB] or joy==JOY_BUTTON_DPAD_DOWN: ui.move_focus(1)
 	elif code in [KEY_UP,KEY_W] or joy==JOY_BUTTON_DPAD_UP: ui.move_focus(-1)
@@ -296,6 +315,12 @@ func frame_camera(p,target,fov):
 	cam.look_at(target)
 	cam.fov=fov
 
+func studio_contact():
+	studio_floor.set_shader_parameter("heading",display.rotation.y)
+	var correction=Vector3(0.,avatar.root.position.y+.055+avatar.lean*.394,-.07)
+	studio_floor.set_shader_parameter("left_foot",avatar.soles[0]+correction)
+	studio_floor.set_shader_parameter("right_foot",avatar.soles[1]+correction)
+
 func update_view(d):
 	if review_camera: return
 	var drift=0. if cfg.reduce else sin(time*.34)*.056
@@ -307,6 +332,21 @@ func update_view(d):
 			frame_camera(STAGE+Vector3(-2.5,1.38,14.32),STAGE+Vector3(-2.82,.976,16.9),46.)
 			avatar.animate(time,d,0.,false,-.097,0.,0.,false)
 			display.rotation.y=.215+drift
+			studio_contact()
+		"Roster":
+			action_time+=d
+			if has_pad:
+				zoom_goal=clampf(zoom_goal+d*(Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)),0.,1.)
+				angle+=Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X)*d*2.2
+			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
+			avatar.present(action_time,d,motion)
+			display.rotation.y=.23+angle+(action_time*1.86 if motion==7 else 0.)
+			studio_contact()
+			var dist=lerpf(3.14,1.015,zoom)
+			var rise=clampf(avatar.root.position.y+.05,-.46,.43)
+			var height=lerpf(.92-.21*avatar.lean,1.565+rise-.06*avatar.dash,zoom)
+			var target=STAGE+Vector3(-2.85+.315*dist,height,16.9)
+			frame_camera(target+Vector3(.085,.101+tilt*.19,-1.)*dist,target,38.)
 		"Classes":
 			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
 			var target=STAGE+Vector3(-2.775-.202*zoom,1.32-.059*zoom,16.89)
@@ -361,6 +401,10 @@ func update_view(d):
 			var inertia=sway*motion*(1.-ads*.76)
 			gun.rotation=Vector3(.082*(1.-ads)+u.kick*.031+recoil.x*.65+reload_arc*.34-.31*running-inertia.y*.51, (.15+wave*.017)*(1.-ads)+running*.57+check*1.33-inertia.x*.58,-.055*(1.-ads)+reload_arc*.83+check*.30+camera_roll)
 			arms.wrist.position=Vector3(.072,-.24,.16)*reload_arc
+			# A planted palm with elbow follow-through, independent of camera rotation.
+			var flex=Vector3(.037*wave+.29*settle-.118*running,.039*wave-camera_roll*2.,-.31*running+.092*bob+.64*breath)
+			flex+=Vector3(-.17,.13,.22)*check+Vector3(.24,-.11,-.28)*reload_arc
+			arms.forearm.rotation=arms.forearm.rotation.lerp(flex*motion,1.-exp(-d*17.))
 			arms.insert.position.y=-maxf(0.,reload_arc-.42)*.37
 			arms.flash.visible=!cfg.dim and u.kick>.73
 		"Results": frame_camera(Vector3(-9,4.2,6),Vector3(5,1,-14),55.)

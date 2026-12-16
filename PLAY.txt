@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.5.0  /  Work in progress
+Windows x64  /  v0.5.5  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -21,6 +21,13 @@ Left and right sticks move and look. A jumps, B crouches, X reloads, Y inspects.
 Use LT to aim, RT to fire, LB for tactical, RB for field, L3 for sprint,
 View for scores and Menu to pause. D-pad right switches the in-game mode.
 D-pad, A and B navigate menus.
+
+Roster
+Choose Play, then Roster to preview the eight characters. Select Member or
+Movement and press Left or Right. Drag across the model to rotate and tilt.
+Scroll to zoom or select Framing to switch between full body and portrait.
+Use the right stick and triggers on a gamepad. Esc or B returns to the lobby.
+This preview leaves your team, class and preferences unchanged.
 
 Classes
 Drag the 3D model to turn it and scroll to zoom in or out.

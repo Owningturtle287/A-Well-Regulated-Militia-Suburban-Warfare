@@ -1,13 +1,14 @@
 # A Well Regulated Militia: Suburban Warfare
 
-Windows x64 preview v0.5.0 · Mercer Bend
+Windows x64 preview v0.5.5 · Mercer Bend
 
-Extract the ZIP to a new folder and launch SuburbanWarfare.exe. Choose Play → Start Match. The game runs offline with seven CPU players. See PLAY.txt for controls.
+Extract the entire ZIP to a new folder, then launch SuburbanWarfare.exe. Choose Play → Start Match for an offline match with seven CPU players. See PLAY.txt for controls.
 
-Mercer Bend has one late-afternoon sky after rain. Low sunlight warms the houses, the shade stays cool and the wet street reflects the sky. The lobby opens directly to match options. Your old lighting selection is ignored and your other supported preferences carry over.
+## Characters and animation
 
-- A new lighting bake brings skylight and reflected color to buildings, foliage, clothing and first-person surfaces. Interior lamps, glass and the sky share the same lighting setup.
-- Exposure adjusts gradually as you move between the street and interiors. Reduced Motion keeps it steady. Reduce Flashes softens light scatter and bloom.
-- High and Epic add screen-space contact shading, atmospheric light shafts and live reflections on wet roads. Start with Medium if you need a lighter graphics load. All four quality settings retain the same art direction.
+- Play → Roster opens an interactive 3D viewer with eight characters. Select Idle, Walk, Sprint, Sidestep, Retreat, Crouch, Jump or Turn. Drag to rotate, scroll to zoom and choose Framing to switch between full body and portrait.
+- Each member has a facial sculpt and a fitted outfit. New details include knitted fabric, glove leather, team markings, stitched name tapes, layered headwear, eyewear and headset hardware.
+- The body tracks direction, speed and ground height. Boots hold ground contact as the hips shift. Shoulder and head movement, breathing, blinks, landings and reactions run on the same rig. The first-person forearm moves independently around the glove.
+- The same late-afternoon lighting applies to the entire map. Existing classes, graphics settings, VSync, controls and team rules carry forward.
 
-This unsigned preview uses Godot 4.7.2. The light bake is included. No setup, account, downloads or shader tools are required to play. The map and animation remain stylized.
+This unsigned Godot 4.7.2 preview runs offline. The eight characters share a base mesh and use procedural animation. Small clothing intersections and occasional sliding can occur, particularly on steps and abrupt changes of direction. See Verification.md for the test setup and limits.

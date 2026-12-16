@@ -155,7 +155,7 @@ func spawn(p,safety):
 	if idx==0:
 		game.player_spawned()
 	else:
-		rig.root.rotation.z=0.
+		rig.reset_pose()
 
 func eye():
 	return position+Vector3.UP*eyes
@@ -186,7 +186,7 @@ func tick(d):
 		contributors.clear()
 	var cmd=decide(d) if ai else game.commands(d)
 	act(d,cmd)
-	if idx: rig.animate(age,d,Vector2(velocity.x,velocity.z).length(),crouching,pitch,kick,sin(PI*loading/duration),false)
+	if idx: rig.drive(self,d)
 
 func act(d,c):
 	flinch=move_toward(flinch,0.,d*4.7)

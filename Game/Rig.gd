@@ -7,6 +7,7 @@ var skeleton
 var prop
 var flash
 var wrist
+var forearm
 var insert
 var phase=0.
 var lean=0.
@@ -21,7 +22,7 @@ func equip(node,style,arms=false):
 	Classic.model(insert,style,true,arms)
 	if arms:
 		wrist=piece(prop)
-		Cast.attach(wrist,0,true)
+		forearm=Cast.attach(wrist,0,true)
 	flash=piece(prop,Vector3(0,.018,-.625))
 	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
 	flash.visible=false
@@ -32,7 +33,8 @@ func equip(node,style,arms=false):
 
 func person(idx,style):
 	root=piece(owner_node)
-	phase=idx*1.32
+	identity=idx
+	reset_pose()
 	skeleton=Cast.actor(root,idx)
 	chest=piece(root)
 	equip(chest,style)
@@ -60,29 +62,183 @@ func pose_limb(b,goal,pole,tip):
 	skeleton.set_bone_pose_rotation(b+1,upper.inverse()*lower)
 	skeleton.set_bone_pose_rotation(b+2,lower.inverse()*tip)
 
+const MOTIONS=["Idle","Walk","Sprint","Sidestep","Retreat","Crouch","Jump","Turn"]
+var identity=-1
+var travel=Vector3.ZERO
+var stride_weight=0.
+var dash=0.
+var airborne=0.
+var impact=0.
+var fall_time=0.
+var turn=0.
+var last_yaw=0.
+var floor_last=true
+var last_vy=0.
+var footholds=[null,null]
+var ground_offset=[0.,0.]
+var soles=[Vector3.ZERO,Vector3.ZERO]
+var blink=0.
+
+func change_actor(idx):
+	if idx!=identity:
+		root.remove_child(skeleton)
+		skeleton.queue_free()
+		skeleton=Cast.actor(root,idx)
+		identity=idx
+	reset_pose()
+
+func reset_pose():
+	root.transform=Transform3D.IDENTITY
+	phase=fposmod(identity*.197,1.)
+	lean=0.
+	travel=Vector3.ZERO
+	stride_weight=0.
+	dash=0.
+	airborne=0.
+	impact=0.
+	fall_time=0.
+	turn=0.
+	last_yaw=owner_node.rotation.y
+	floor_last=true
+	last_vy=0.
+	footholds=[null,null]
+	ground_offset=[0.,0.]
+
+# Keep the pose graph independent of movement, collision and simulation timing.
+func drive(u,d):
+	var v=u.global_basis.inverse()*u.get_real_velocity()
+	var yaw=wrapf(u.rotation.y-last_yaw,-PI,PI)/maxf(d,.0001)
+	last_yaw=u.rotation.y
+	var ground=u.is_on_floor()
+	if ground and !floor_last: impact=clampf(-last_vy*.137,.12,1.)
+	floor_last=ground
+	last_vy=v.y
+	v.y=0.
+	pose(u.age,d,v,u.crouching,u.pitch,u.kick,sin(PI*u.loading/u.duration),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
+
 func animate(t,d,speed,crouch,pitch,kick,reloading,dead):
-	phase+=speed*d*2.25
-	var walk=minf(1.,speed*.30)
-	lean=move_toward(lean,1. if crouch else 0.,d*5.6)
-	root.rotation.z=lerpf(root.rotation.z,1.48 if dead else 0.,1.-exp(-d*9.))
-	var drop=.045+lean*.45+absf(sin(phase))*.044*walk
-	root.position.y=-drop+absf(root.rotation.z)*.116
-	var bend=Quaternion.from_euler(Vector3(pitch*.45-.062-.109*walk-.26*lean+kick*.014,sin(t*.78)*.044,.025*sin(phase)*walk))
-	skeleton.set_bone_pose_rotation(1,bend)
-	skeleton.set_bone_pose_rotation(2,Quaternion.from_euler(Vector3(.05+.28*pitch+lean*.16,sin(t*.81)*.117,0)))
-	skeleton.set_bone_pose_rotation(3,Quaternion.from_euler(Vector3(.024+.21*pitch,sin(t*1.26)*.086,0)))
-	chest.transform=Transform3D(Basis(bend),Cast.points[1]-bend*Cast.points[1])
-	prop.position.y=1.377+.006*sin(t*2.1)+kick*.018
-	prop.rotation.x=-.13+pitch*.48+kick*.086-reloading*.67
-	prop.rotation.y=.34+walk*.04+.02*sin(t*.96)
-	flash.visible=kick>.73
+	pose(t,d,Vector3.FORWARD*speed,crouch,pitch,kick,reloading,dead)
+
+func present(t,d,action):
+	var v=Vector3.ZERO
+	var ground=true
+	var yaw=0.
+	match action:
+		1: v=Vector3.FORWARD*1.66
+		2: v=Vector3.FORWARD*6.8
+		3: v=Vector3.RIGHT*2.7
+		4: v=Vector3.BACK*2.15
+		5: v=Vector3.FORWARD*1.24
+		6:
+			var air_time=fposmod(t,2.2)-.66
+			ground=air_time<0. or air_time>.59
+			if ground and !floor_last: impact=.78
+			floor_last=ground
+			if !ground: v=Vector3.FORWARD*1.35
+		7: yaw=1.86
+	pose(t,d,v,action==5,-.042,0.,0.,false,ground,action==2,yaw)
+	if action==6: root.position.y+=maxf(0.,.42*(1.-pow((fposmod(t,2.2)-.955)/.295,2.)))
+
+func pivot(j,q):
+	return Transform3D(Basis(q),Cast.points[j]-q*Cast.points[j])
+
+# Store the planted sole in world space through the support interval. Release
+# early at a sudden reversal or step edge so no foot can pull the knee straight.
+func plant(u,i,foot,stance,d):
+	var p=owner_node.to_global(foot)
+	if stance and footholds[i]!=null and p.distance_squared_to(footholds[i])<.050:
+		p.x=footholds[i].x
+		p.z=footholds[i].z
+	else:
+		footholds[i]=p if stance else null
+	var hit=u.game.ray(p+Vector3.UP*.31,p-Vector3.UP*.55,1)
+	var offset=0.
+	if !hit.is_empty() and hit.normal.y>.53:
+		offset=clampf(hit.position.y-owner_node.global_position.y,-.16,.235)
+	ground_offset[i]=lerpf(ground_offset[i],offset,1.-exp(-d*32.))
+	foot=owner_node.to_local(p)
+	foot.y+=ground_offset[i]
+	return foot
+
+func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,yaw=0.,hit=0.,slide=0.,vault=0.,u=null):
+	var soft=1.-exp(-d*12.)
+	var fast=1.-exp(-d*22.)
+	travel=travel.lerp(velocity,fast)
+	turn=lerpf(turn,clampf(yaw*.4,-1.,1.),soft)
+	var speed=travel.length()
+	var shuffle=absf(turn)*(1.-smoothstep(.1,1.,speed))
+	var motion=maxf(smoothstep(.02,.99,speed),shuffle)
+	stride_weight=lerpf(stride_weight,motion,soft)
+	dash=lerpf(dash,smoothstep(2.7,6.6,speed) if running else 0.,soft)
+	lean=lerpf(lean,1. if low else 0.,soft)
+	airborne=lerpf(airborne,0. if ground else 1.,fast)
+	impact*=exp(-d*8.3)
+	fall_time=fall_time+d if dead else 0.
+	var sink=smoothstep(.01,.31,fall_time)
+	var roll=smoothstep(.20,.72,fall_time)
+	var side=1. if identity%2 else -1.
+	var slide_amount=smoothstep(0.,.15,slide)
+	var reach=lerpf(1.39,2.76,smoothstep(1.,6.8,speed))*(1.-.208*lean)
+	var stance=lerpf(.57,.30,smoothstep(1.8,6.45,speed))
+	phase=fposmod(phase+d*(speed/reach+shuffle*1.51)*(1.-slide_amount)*(1.-airborne*.72),1.)
+	var stride=stride_weight*(1.-slide_amount)*(1.-sink)
+	var dir=travel.normalized()
+	var cycle=(phase-stance*.5)*TAU
+	var shift=cos(cycle)*stride
+	var push=sin(cycle)*stride
+	var pulse=sin((t+identity*1.83)*(1.91+.048*identity))
+	var brace=clampf(hit*2.8,0.,1.)*(1.-sink)
+	var bounce=(.5+.5*cos(2.*cycle))*stride
+	var drop=.044+lean*.394+(.031+.055*dash)*bounce+.012*stride+.133*impact+.065*slide_amount
+	drop=lerpf(drop,.48,sink)
+	root.rotation=Vector3(0.,0.,side*roll*1.51)
+	root.position=Vector3(-shift*.039+side*roll*.06,lerpf(-drop+.003*pulse,.175,roll),.052*lean+.068*impact)
+	var pelvis=Quaternion.from_euler(Vector3(-.045*lean,-.134*push-.19*turn+.14*dir.x*stride,.047*shift))
+	skeleton.set_bone_pose_rotation(0,pelvis)
+	var hip=pivot(0,pelvis)
+	var pitch_body=clampf(pitch,-1.,1.)*.45-.065-.095*stride-.151*dash-.25*lean+kick*.014+.108*brace-.17*impact-.12*vault
+	var torso=Quaternion.from_euler(Vector3(pitch_body+.008*pulse,.063*push+.095*turn-.038*reloading,-.036*shift-.12*dir.x*stride-.08*turn+.082*brace*side))
+	var waist=pelvis.inverse()*torso
+	skeleton.set_bone_pose_rotation(1,waist)
+	chest.transform=hip*pivot(1,waist)
+	var glance=(.122*sin(.78*t+identity)+.067*sin(1.41*t))*(1.-stride*.8)
+	var lift=.048+.16*lean+.05*stride+.085*dash
+	skeleton.set_bone_pose_rotation(2,Quaternion.from_euler(Vector3(lift+pitch*.29-.18*sink,glance*.58+.088*turn,.029*shift)))
+	skeleton.set_bone_pose_rotation(3,Quaternion.from_euler(Vector3(.022+pitch*.21+.014*pulse-.19*reloading-.148*brace,glance*.61+.075*turn-.123*sink*side,.025*sin(t*.89+identity))))
+	var beat=fposmod(t+1.12*identity,3.63+.154*identity)
+	blink=maxf(maxf(1.-smoothstep(.012,.116,absf(beat-.41)),sink),brace*.5)
+	for j in 2:
+		skeleton.set_bone_pose_rotation(16+2*j,Quaternion(Vector3.RIGHT,-.519*blink))
+		skeleton.set_bone_pose_rotation(17+2*j,Quaternion(Vector3.RIGHT,.158*blink))
+	prop.position=Vector3(.058+.015*shift,1.377+.006*pulse+kick*.018-.103*dash+.026*push-.195*sink,-.389+.032*reloading)
+	prop.rotation=Vector3(-.13+pitch*.48+kick*.086-reloading*.67-.22*dash-.25*sink,.34+.107*dash+.042*stride+.02*sin(t*.96),-.056+.077*push-.17*reloading)
+	flash.visible=kick>.73 and !dead
 	for i in 2:
 		var sign_x=i*2.-1.
 		var b=4+6*i
-		var step=phase+i*PI
-		var foot=Vector3(sign_x*.168,.09+drop+.117*maxf(0.,cos(step))*walk,sign_x*.121-sin(step)*.296*walk)
-		pose_limb(b+3,foot,Vector3(.14*sign_x,0,-1),Quaternion.from_euler(Vector3(-maxf(0.,cos(step))*.35*walk,-.11*sign_x,0)))
+		var q=fposmod(phase+i*.5,1.)
+		var swing=clampf((q-stance)/(1.-stance),0.,1.)
+		var swing_arc=sin(PI*swing)
+		var along=1.-2.*q/stance if q<stance else -1.+2.*smoothstep(0.,1.,swing)
+		var path=dir*reach*stance*.5
+		path.z+=sign_x*.122*shuffle*turn
+		var foot=Vector3(sign_x*lerpf(.17,.128,stride),.089,sign_x*(.106-.063*stride))
+		foot+=along*stride*path
+		foot.x=sign_x*maxf(.065,sign_x*foot.x)
+		foot.y+=swing_arc*(.112+.158*dash+.038*lean)*stride
+		foot=foot.lerp(Vector3(.175*sign_x,.186+.06*sign_x+.105*vault,-.247*sign_x),airborne)
+		foot=foot.lerp(Vector3(.148*sign_x,.103,-.457+sign_x*.235),slide_amount)
+		if u and ground and !dead and slide_amount<.05:
+			foot=plant(u,i,foot,q<stance or stride<.08,d)
+		else: footholds[i]=null
+		foot=foot.lerp(Vector3(sign_x*.158,.103,.27+.1*sign_x),sink)
+		soles[i]=foot
+		var toe=(.235*(swing-.56)-.324*dash)*swing_arc*stride-.32*airborne-.4*sink
+		var shoe=Quaternion.from_euler(Vector3(toe,-.119*sign_x-.22*dir.x*stride,0))
+		pose_limb(b+3,hip.affine_inverse()*(foot-root.position),pelvis.inverse()*Vector3((.157+.16*lean)*sign_x,0,-1),pelvis.inverse()*shoe)
 		var goal=prop.transform*(Vector3(-.072,-.076,-.126) if i==0 else Vector3(.065,-.113,.224))
+		if i==0: goal+=Vector3(-.085,-.12,.209)*reloading
+		goal=goal.lerp(Vector3(.281*sign_x,1.042,-.301),sink)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())
 		pose_limb(b,goal,Vector3(sign_x*.43,-1.,.34),hand)

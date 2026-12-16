@@ -47,6 +47,22 @@ func capture():
 	await shot("Lake")
 	g.review_camera=false
 	g.ui.show()
+	g.activate("Roster")
+	g.activate("Member")
+	g.angle=-.57
+	await shot("Roster")
+	g.activate("Member",5)
+	g.zoom=1.
+	g.zoom_goal=1.
+	g.angle=.26
+	await shot("Portrait")
+	g.motion=2
+	g.angle=1.01
+	g.zoom=0.
+	g.zoom_goal=0.
+	for frame in 23: g.avatar.present(frame/60.,1./60.,2)
+	await shot("Sprint")
+	g.back()
 	g.activate("Classes")
 	await shot("Classes")
 	g.zoom=1.

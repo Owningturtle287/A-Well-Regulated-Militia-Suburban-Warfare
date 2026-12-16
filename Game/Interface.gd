@@ -191,7 +191,8 @@ func lobby():
 	row(90,473,442,74,"Start Match","Start Match","",false,true)
 	row(90,560,442,56,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
 	row(90,619,442,56,"Classes","Classes",R.CLASSES[g.cfg.selection])
-	row(90,678,442,56,"Back","Back")
+	row(90,678,442,56,"Roster","Roster","8 members")
+	row(90,737,442,56,"Back","Back")
 	for team in 2:
 		var y=187+team*291
 		var col=BLUE if !team else RED
@@ -205,6 +206,25 @@ func lobby():
 			bar(1125,by-29,361,1,Color("41515a"))
 			txt(1126,by+3,R.NAMES[id],23,CHALK if id else GOLD)
 			txt(1487,by+3,"CPU" if id else "PLAYER",23,SOFT if id else GOLD,true,1)
+	bottom()
+
+func roster():
+	shade(1.11)
+	header("Roster","Mercer Bend    /    Character preview")
+	var team=0 if g.member<4 else 1
+	var accent=BLUE if !team else RED
+	var name_tag="Lake" if !g.member else R.NAMES[g.member]
+	bar(90,244,5,76,accent)
+	txt(110,264,R.TEAM[team]+"    /    "+("PLAYER" if !g.member else "CPU"),21,accent,true)
+	txt(109,319,name_tag.to_upper(),52,CHALK,true)
+	for i in 8:
+		bar(90+55*i,349,48,4,(BLUE if i<4 else RED) if i==g.member else Color("43525c"))
+	row(90,394,435,59,"Member","Member","%02d / 08"%(g.member+1),true)
+	row(90,456,435,59,"Movement","Motion",g.Rig.MOTIONS[g.motion],true)
+	row(90,518,435,59,"Framing","Framing","Portrait" if g.zoom_goal>=.5 else "Full body",true)
+	row(90,580,435,59,"Rotate","Rotate","%d°"%posmod(roundi(rad_to_deg(g.angle)),360),true)
+	row(90,663,435,59,"Back","Back")
+	txt(90,772,"Right stick   Rotate       LT / RT   Zoom" if g.has_pad else "Drag   Rotate       Scroll   Zoom",21,SOFT)
 	bottom()
 
 func classes():
@@ -435,6 +455,7 @@ func _draw():
 	match g.mode:
 		"Main": title()
 		"Lobby": lobby()
+		"Roster": roster()
 		"Classes": classes()
 		"Settings": settings()
 		"Pause","Exit","Credits": overlay_menu()

@@ -1,12 +1,27 @@
 extends RefCounted
-# Indexed, weighted surfaces use a shared rest skeleton. Only the poses vary at runtime.
+# A shared bind pose, cached surfaces and character-specific fits.
+const FIELD=preload("res://Art/Irradiance.png")
+const SKIN=[0,2,1,4,2,3,0,5]
+const BEARD=[.95,.19,.66,.73,.035,.28,1.,.78]
+const WOOL=[1,3,5,7]
+const GLASSES=[2,4,7]
+const WRAP=[0,1,3,4,6]
+const PACK=[0,2,3,5,6]
+const PADS=[0,1,2,4,6,7]
+const CAPS=["343f42","465457","344654","6d6753","473631","433c39","625743","363a36"]
+const VEST=["485451","363f42","64614f","3c484d","515043","3c4140","393f40","585044"]
+const SLEEVE=["748995","536d81","587574","8b9183","9a6c52","84544a","757456","a09780"]
+const PANTS=["898774","6e766f","6c747b","8b846d","76746b","878568","7a695d","575e54"]
+const CLOTH={"Tape":"252b2a","Canvas":"49524c","Cap":"303940","Glove":"393735","Shell":"353b3c","Cuff":"373e3e","Merino":"383c39","Rib":"343732","Cowl":"636050","Trim":"656456","Thread":"9c9681","Hardware":"373a39","Seam":"35382e","SeamCap":"252625","Pack":"545b4c","PackTrim":"393d34","Pocket":"63634f","KneeTape":"343933","Knee":"484941","Frames":"212324","Smoke":"262d32","Patch":"2a3437","RearID":"303633","CapBadge":"252a2b","WoolBadge":"272821","Band":"c34d31"}
 static var points=[]
 static var parents=[]
 static var bind_skin
 static var meshes={}
 static var materials={}
-static var parts=[]
+static var groups=[]
 static var view_parts=[]
+const WRIST=Vector3(-.095,-.081,-.218)
+static var labels={}
 
 static func load_cast():
 	if bind_skin: return
@@ -24,8 +39,8 @@ static func load_cast():
 		bind_skin.add_bind(points.size(),Transform3D(Basis.IDENTITY,-v))
 		points.append(v)
 	parents=info.parents
-	var body=ArrayMesh.new()
 	var view=ArrayMesh.new()
+	meshes["hand"]=ArrayMesh.new()
 	for entry in info.parts:
 		var part=entry[0]
 		var n=int(entry[1])
@@ -37,77 +52,121 @@ static func load_cast():
 		var bones=data.get_data(n*16)[1].to_int32_array()
 		var weights=data.get_data(n*16)[1].to_float32_array()
 		a[Mesh.ARRAY_INDEX]=data.get_data(int(entry[2])*4)[1].to_int32_array()
-		if part in ["Face","Tape","Canvas","Cap","Band","Glove","ViewGlove","Shell"]:
-			var uv2=PackedVector2Array()
-			var locations=a[Mesh.ARRAY_VERTEX]
-			for v in locations:
-				uv2.append(Vector2(v.x+v.z*.76,v.y+v.z*.28) if part!="Face" else Vector2(absf(v.x),v.y))
-			a[Mesh.ARRAY_TEX_UV2]=uv2
-		if part.begins_with("View"):
+		var lods={}
+		if int(entry[3]): lods[.022]=data.get_data(int(entry[3])*4)[1].to_int32_array()
+		var uv2=PackedVector2Array()
+		for v in a[Mesh.ARRAY_VERTEX]:
+			uv2.append(Vector2(absf(v.x),v.y) if part in ["Face","Knit"] else Vector2(v.x+v.z*.76,v.y+v.z*.28))
+		a[Mesh.ARRAY_TEX_UV2]=uv2
+		if part=="Face":
+			var mask=PackedColorArray()
+			for v in a[Mesh.ARRAY_VERTEX]:
+				mask.append(Color(smoothstep(.055,.125,-v.z),1.,1.))
+			a[Mesh.ARRAY_COLOR]=mask
+		if part=="ViewGlove":
+			meshes.hand.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		elif part.begins_with("View"):
 			view.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 			view_parts.append(part.trim_prefix("View"))
 		else:
 			a[Mesh.ARRAY_BONES]=bones
 			a[Mesh.ARRAY_WEIGHTS]=weights
-			body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-			parts.append(part)
+			groups.append([part,a,lods])
 	assert(data.get_available_bytes()==0)
-	meshes={"body":body,"view":view}
+	meshes["view"]=view
+
+static func outfit(kind,idx):
+	if kind in ["Merino","Rib","WoolBadge"]: return idx in WOOL
+	if kind in ["Cap","SeamCap","CapBadge"]: return idx not in WOOL
+	if kind in ["Smoke","Frames"]: return idx in GLASSES
+	if kind=="Cowl": return idx in WRAP
+	if kind in ["Pack","PackTrim"]: return idx in PACK
+	if kind in ["Knee","KneeTape"]: return idx in PADS
+	return true
+
+static func sculpt(verts,idx):
+	# Vary cheekbones, jaw, chin and nose while retaining registration at eyelids and collar.
+	var shape=[Vector4(1.057,1.15,.005,.001),Vector4(.947,.86,-.003,.000),Vector4(1.08,1.24,.002,-.006),Vector4(.98,1.03,.007,.006),Vector4(.93,.94,-.003,.002),Vector4(.985,1.215,.004,-.005),Vector4(1.08,1.09,.008,.005),Vector4(.997,1.22,-.002,-.003)][idx]
+	var v=verts.duplicate()
+	for j in v.size():
+		var p=v[j]
+		var ax=absf(p.x)
+		var jaw=smoothstep(1.56,1.615,p.y)*(1.-smoothstep(1.625,1.709,p.y))*smoothstep(.046,.121,-p.z)
+		var bridge=(1.-smoothstep(.006,.023,ax))*(1.-smoothstep(.0,.031,absf(p.y-1.676)))*smoothstep(.145,.160,-p.z)
+		p.x*=1.+(shape.x-1.)*jaw+(shape.y-1.)*bridge
+		p.y-=shape.z*jaw
+		p.z-=shape.w*bridge+.31*jaw*shape.z
+		v[j]=p
+	return v
+
+static func model(idx):
+	if idx in meshes: return meshes[idx]
+	var m=ArrayMesh.new()
+	var names=[]
+	for group in groups:
+		var kind=group[0]
+		if !outfit(kind,idx): continue
+		var a=group[1]
+		if kind=="Face":
+			a=a.duplicate()
+			a[Mesh.ARRAY_VERTEX]=sculpt(a[Mesh.ARRAY_VERTEX],idx)
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],group[2])
+		names.append(kind)
+	meshes[idx]=m
+	labels[idx]=names
+	return m
 
 static func fabric(kind,idx):
 	var key=kind+str(idx)
 	if key in materials: return materials[key]
-	var m=StandardMaterial3D.new()
-	m.roughness=.78
-	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if kind in ["Face","Boots","Knit","Glove","Cargo","Hair","Brow"]:
-		var f=kind
-		if kind=="Face": f+=("1" if idx in [2,5,7] else "0")
-		m.albedo_texture=load("res://Art/"+f+(".webp" if kind in ["Hair","Brow"] else ".jpg"))
-	if kind in ["Hair","Brow"]:
+	var m
+	if kind in ["Knit","Cargo","Boots"]:
+		m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Textiles.gdshader")
+		var tint=Color(SLEEVE[idx])*2.36 if kind=="Knit" else Color(PANTS[idx])*3.
+		if kind=="Boots": tint=Color(.88,.87,.83)
+		m.set_shader_parameter("dye",tint)
+		m.set_shader_parameter("textile",load("res://Art/"+kind+".jpg"))
+		m.set_shader_parameter("weave",load("res://Art/"+("Knit" if kind=="Knit" else "Cargo")+"N.jpg"))
+		m.set_shader_parameter("leather",kind=="Boots")
+		m.set_shader_parameter("sleeves",kind=="Knit")
+		m.set_shader_parameter("accent",Color("5aabc9" if idx<4 else "dc5b39"))
+	elif kind in ["Hair","Brow"]:
+		m=StandardMaterial3D.new()
+		m.albedo_texture=load("res://Art/"+kind+".webp")
 		m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.alpha_scissor_threshold=.32
+		m.alpha_scissor_threshold=.235
 		m.cull_mode=BaseMaterial3D.CULL_DISABLED
-		m.albedo_color=Color("49332b")
-	if kind in ["Knit","Cargo"]:
-		m.normal_enabled=true
-		m.normal_texture=load("res://Art/"+kind+"N.jpg")
-		m.normal_scale=.53
-		m.albedo_color=Color(1.68,1.65,1.53)
-	if kind=="Knit":
-		m.cull_mode=BaseMaterial3D.CULL_DISABLED
-		m.albedo_color=[Color(.86,1.17,1.44),Color(.69,.87,1.1),Color(1.03,1.29,1.31),Color(.82,.96,1.23),Color(1.65,.91,.77),Color(1.14,.75,.71),Color(1.44,1.05,.91),Color(1.56,.86,.79)][idx]
-	if kind in ["Knit","Cargo"]:
-		var fabric_mat=ShaderMaterial.new()
-		fabric_mat.shader=preload("res://Game/Textiles.gdshader")
-		fabric_mat.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
-		fabric_mat.set_shader_parameter("dye",m.albedo_color)
-		fabric_mat.set_shader_parameter("textile",m.albedo_texture)
-		fabric_mat.set_shader_parameter("weave",m.normal_texture)
-		materials[key]=fabric_mat
-		return fabric_mat
-	if kind=="Face":
-		var skin=ShaderMaterial.new()
-		skin.shader=preload("res://Game/Complexion.gdshader")
-		skin.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
-		skin.set_shader_parameter("diffuse",m.albedo_texture)
-		skin.set_shader_parameter("beard",[.86,.31,.68,.20,.81,.42,.73,.93][idx])
-		materials[key]=skin
-		return skin
-	if kind=="Iris":
-		var iris=ShaderMaterial.new()
-		iris.shader=preload("res://Game/Iris.gdshader")
-		materials[key]=iris
-		return iris
-	if kind in ["Tape","Canvas","Band","Cap","Glove","Shell"]:
-		var cloth=ShaderMaterial.new()
-		cloth.shader=preload("res://Game/Fabric.gdshader")
-		cloth.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
-		cloth.set_shader_parameter("color",Color({"Tape":"232a2d","Canvas":"3c4345","Cap":"303940","Glove":"343537","Shell":"2b3033","Band":"2884ad" if idx<4 else "bf442e"}[kind]))
-		cloth.set_shader_parameter("mark",kind=="Band")
-		cloth.set_shader_parameter("gloss",kind in ["Shell","Glove"])
-		materials[key]=cloth
-		return cloth
+		m.albedo_color=Color("9d9282" if idx in [3,7] else "534232")
+	elif kind=="Face":
+		m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Complexion.gdshader")
+		m.set_shader_parameter("diffuse",load("res://Art/Face%d.jpg"%SKIN[idx]))
+		m.set_shader_parameter("beard",BEARD[idx])
+		m.set_shader_parameter("silver",idx in [3,7])
+	elif kind=="Iris":
+		m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Iris.gdshader")
+		m.set_shader_parameter("iris",Color(["64614b","536a73","543b27","6b6957","69664d","493224","475348","4e392b"][idx]))
+	else:
+		m=ShaderMaterial.new()
+		m.shader=preload("res://Game/Fabric.gdshader")
+		var team=Color("5ba2c1" if idx<4 else "cd5136")
+		var color=Color(CLOTH[kind])
+		if kind in ["Merino","Cap","Rib"]: color=Color(CAPS[idx])
+		if kind=="Canvas": color=Color(VEST[idx])
+		if kind=="Pocket": color=Color(PANTS[idx])*.75
+		if kind=="Band": color=team
+		if kind=="Knee" or kind=="Pack": color=Color(VEST[idx])*.88
+		if kind=="Cowl": color=Color(CAPS[idx]).lightened(.17)
+		m.set_shader_parameter("color",color)
+		m.set_shader_parameter("accent",team)
+		m.set_shader_parameter("material_id",{"Band":1,"Smoke":2,"Patch":3,"RearID":4,"CapBadge":5,"WoolBadge":5,"Merino":6,"Rib":6,"Cowl":7,"Glove":8,"Cuff":9}.get(kind,0))
+		m.set_shader_parameter("gloss",kind in ["Frames","Shell","Hardware","Knee"])
+		m.set_shader_parameter("profile",idx)
+		m.set_shader_parameter("badges",preload("res://Art/Tapes.svg"))
+		m.set_shader_parameter("hide_map",preload("res://Art/Glove.jpg"))
+	if m is ShaderMaterial and kind!="Iris": m.set_shader_parameter("field_map",FIELD)
 	materials[key]=m
 	return m
 
@@ -115,15 +174,26 @@ static func attach(parent,idx,view=false):
 	load_cast()
 	var node=MeshInstance3D.new()
 	parent.add_child(node)
-	node.mesh=meshes.view if view else meshes.body
-	var labels=view_parts if view else parts
-	for i in labels.size(): node.set_surface_override_material(i,fabric(labels[i],idx))
+	node.mesh=meshes.view if view else model(idx)
+	var surfaces=view_parts if view else labels[idx]
+	for i in surfaces.size(): node.set_surface_override_material(i,fabric(surfaces[i],idx))
 	if view:
+		var hand=MeshInstance3D.new()
+		parent.add_child(hand)
+		hand.mesh=meshes.hand
+		hand.set_surface_override_material(0,fabric("Glove",idx))
+		hand.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		return
+		var forearm=Node3D.new()
+		parent.add_child(forearm)
+		forearm.position=WRIST
+		node.reparent(forearm,false)
+		node.position=-WRIST
+		return forearm
 	node.skeleton=NodePath("..")
 	node.skin=bind_skin
-	node.custom_aabb=AABB(Vector3(-.95,-.8,-1.1),Vector3(1.9,3.,2.))
+	node.custom_aabb=AABB(Vector3(-1.2,-1.,-1.3),Vector3(2.4,3.2,2.6))
+	return node
 
 static func actor(root,idx):
 	load_cast()

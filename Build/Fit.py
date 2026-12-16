@@ -1,6 +1,7 @@
 """Bake clothed CC0 actor, fitted skeleton and weighted surfaces. Run with python Build/Fit.py /path/to/Artwork."""
 import sys, json, struct, zlib
 import numpy as np
+from Tailor import tailor, refine
 from pathlib import Path
 from PIL import Image
 src=Path(sys.argv[1] if len(sys.argv)>1 else '../source')
@@ -114,14 +115,7 @@ for k in range(2):
     for t in np.linspace(0,1,7):
         grid.append([[x*(.077+.012*t),1.77-.029*x*x-.025*t-.004*k,-.143+.043*x*x-(1-.52*x**4)*t*.097] for x in np.linspace(-1,1,33)])
     surface('Cap',3,grid,flip=bool(k))
-cloth('Tape',3,[(0,h,-.049,.093,r) for h,r in [(1.743,.117),(1.746,.122),(1.751,.122),(1.754,.117)]],.91,40)
-# Fabric team identifiers follow the upper sleeve, perpendicular to each arm.
-for b in [4,10]:
-    e=unit(positions[b+1]-positions[b]); a=unit(np.cross(e,[0,0,1]));c=np.cross(a,e)
-    grid=[]
-    for t,r in [(.088,.066),(.093,.074),(.104,.074),(.145,.069),(.149,.062)]:
-        grid.append([positions[b]+e*t+r*(a*cos(s)+c*sin(s)) for s in np.linspace(0,2*pi,33)])
-    surface('Band',b,grid)
+cloth('SeamCap',3,[(0,h,-.049,.093,r) for h,r in [(1.743,.117),(1.746,.122),(1.751,.122),(1.754,.117)]],.91,40)
 # Contoured earcups and a flexible microphone on the player's right.
 for i in [-1,1]:
     for start,a,b,k in [(.074,.068,.046,'Tape'),(.093,.058,.04,'Shell'),(.108,.045,.033,'Tape')]:
@@ -136,6 +130,7 @@ for mat,zs,r in [('Shell',np.linspace(-.05,-.191,16),.0026),('Tape',np.linspace(
         h=(abs(z)-.05)/.145
         grid.append([[.106-h*h*.065+r*cos(t),1.676-.057*sin(h*1.71)+r*sin(t),z] for t in np.linspace(0,pi*2,13)])
     surface(mat,3,grid)
+tailor(cloth,surface,unit,positions)
 for k,data in extras.items():pieces[k]=tuple(map(np.array,data))
 # Bake a grip pose in palm space. The first-person sleeves and hands below use
 # the exact fitted garment vertices and artist UVs rather than a proxy.
@@ -179,6 +174,60 @@ for b,side,sign in [(4,'.L',-1),(10,'.R',1)]:
             sideway=unit(np.cross(axis,[0,1,0]))
             p=origin+along[:,None]*axis*1.84+r[:,None]*sideway+u[:,None]*np.cross(axis,sideway)
         pieces['View'+k]=(p,uv,tr[keep],w)
+    # A continuous leather gusset bridges the opening underneath the glove.
+    # The arm rotates around origin independently of the palm in first person.
+    up=unit(np.cross(axis,sideway))
+    def welt(name,rows,span=(-pi,pi),segs=48):
+        grid=[]
+        for depth,r in rows:
+            center=origin+axis*depth+np.array([.006,.001,0])*np.clip(1+depth/.051,0,1)
+            grid.append([center+r*(sideway*cos(t)+up*sin(t)*.92) for t in np.linspace(*span,segs+1)])
+        surface(name,5,grid,flip=True)
+    welt('ViewCuff',[(-.148,.039),(-.142,.046),(-.136,.047),(-.127,.043),(-.099,.044),(-.082,.046),(-.068,.043),(-.048,.044),(-.039,.041),(-.022,.038),(-.012,.037),(.002,.034),(.016,.028),(.029,.015)])
+    for h,r in [(-.136,.047),(-.075,.046),(-.042,.044),(-.025,.038),(-.019,.038)]:
+        welt('ViewTrim',[(h-.002,r-.002),(h-.0008,r+.001),(h+.0008,r+.001),(h+.002,r-.002)])
+    welt('ViewTape',[(-.128,.041),(-.124,.047),(-.121,.048),(-.092,.048),(-.088,.047),(-.084,.043)])
+    for h in [-.12,-.094]:
+        for t in np.linspace(-pi,pi,45,endpoint=False):
+            welt('ViewThread',[(h-.0008,.0478),(h,.0487),(h+.0008,.0478)],(t,t+.079),3)
+    welt('ViewSeam',[(-.126,.046),(-.124,.05),(-.092,.05),(-.09,.046)],(-2.46,-1.37),15)
+    for h in [-.116,-.11,-.104,-.098]:
+        welt('ViewTrim',[(h-.001,.049),(h,.051),(h+.001,.049)],(-2.33,-1.51),12)
+    for name,values in extras.items():
+        if name.startswith('View'):pieces[name]=tuple(map(np.array,values))
+# Refine the garment folds and face independently from the distant index buffers.
+distant={}
+for name,passes,amount in [('Cargo',2,.52),('Knit',1,.59),('ViewKnit',1,.59),('Face',1,.236),('Glove',1,.32),('ViewGlove',1,.32)]:
+    pieces[name],distant[name]=refine(pieces[name],passes,amount)
+    v,uv,t,w=pieces[name]
+    if name=='Cargo':
+        x,y,z=v.T
+        q=(.0054*np.cos(y*71.+x*17.+z*9)+.002*np.sin(y*154.-z*17.))
+        q*=np.exp(-((y-.24)/.146)**2)+.68*np.exp(-((y-.535)/.12)**2)
+        v[:,0]+=q*np.clip((x-.16*np.sign(x))*15.,-1.,1.)
+        v[:,2]+=q*np.clip((z+.022)*17.,-1.,1.)
+    if name=='Knit':
+        x,y,z=v.T
+        roll=np.exp(-((abs(x)-.378)/.087)**2)*.0029*np.sin(y*128.+x*52.+z*18.)
+        v[:,2]+=roll
+# Paired upper and lower eyelid joints. The four weights operate in the head space.
+for side in [-1,1]:
+    for lid in ['upper','lower']:
+        parents.append(3)
+        positions=np.vstack([positions,[side*.0308,1.714,-.136]])
+v,uv,t,w=pieces['Face']
+w=np.pad(w,((0,0),(0,4)))
+x,y,z=v.T
+for i,side in enumerate([-1,1]):
+    h=side*x-.0309
+    zone=np.clip((.016-abs(h))/.008,0,1)*np.clip((-.136-z)/.01,0,1)
+    zone*=np.clip((.012-abs(y-1.713))/.007,0,1)
+    top=y>1.713
+    for j,active in enumerate([top,~top]):
+        strength=zone*active
+        w[:,:16]*=1-strength[:,None]
+        w[:,16+i*2+j]=strength
+pieces['Face']=(v,uv,t,w)
 # Per-material data, indexed across UV seams. Store explicit skin weights,
 # smooth normals and tangents. Clockwise winding in Godot.
 meta={'parents':parents,'joints':positions.tolist(),'parts':[]}
@@ -201,7 +250,12 @@ for name,(v,uv,tr,w) in pieces.items():
     attr=[v[verts],normals[verts],texture_coords,ids,W,ix[:,::-1]]
     for array,dt in zip(attr,['<f4','<f4','<f4','<i4','<f4','<i4']):
         raw.extend(array.astype(dt).tobytes())
-    meta['parts'].append([name,len(verts),ix.size])
+    coarse=np.zeros((0,3),np.int32)
+    if name in distant and not name.startswith('View'):
+        packed_verts={tuple(x):i for i,x in enumerate(points)}
+        coarse=np.asarray([packed_verts[tuple(x)] for x in distant[name].reshape(-1,2)],'<i4').reshape(-1,3)
+        raw.extend(coarse[:,::-1].tobytes())
+    meta['parts'].append([name,len(verts),ix.size,coarse.size])
     print(name,len(verts),len(faces))
 header=json.dumps(meta).encode()
 data=struct.pack('<I',len(header))+header+raw
@@ -213,8 +267,8 @@ def texture(name,file,size,alpha=False,grey=False):
     image=Image.open(file).convert('RGBA' if alpha else ('L' if grey else 'RGB'))
     image.thumbnail((size,size),Image.Resampling.LANCZOS)
     image.save(out/(name+('.webp' if alpha else '.jpg')),quality=91)
-for k in ['Brow','Hair','Glove']:texture(k,next(folders[k].glob('*.png')),512,k!='Glove')
+for k in ['Brow','Hair','Glove']:texture(k,next(folders[k].glob('*.png')),1024 if k=='Glove' else 512,k!='Glove')
 for k,n in [('Knit','shirt-knit.png'),('KnitN','shirt-knit-NORM.png'),('Cargo','cargo_pants_diff.png'),('CargoN','cargo_pants_norm.png'),('Boots','BootsAnkleM.png')]:
-    texture(k,folders[k.rstrip('N')]/n,1024 if k!='Boots' else 512,grey=k=='Knit')
-for i,t in enumerate(['caucasian','african']):
-    texture('Face'+str(i),next((system/'skins'/('middleage_'+t+'_male')).glob('*.png')),1536)
+    texture(k,folders[k.rstrip('N')]/n,2048 if k!='Boots' else 1024,grey=k=='Knit')
+for i,t in enumerate(['middleage_caucasian','middleage_african','young_caucasian','young_african','old_caucasian','old_african']):
+    texture('Face'+str(i),next((system/'skins'/(t+'_male')).glob('*.png')),2048)

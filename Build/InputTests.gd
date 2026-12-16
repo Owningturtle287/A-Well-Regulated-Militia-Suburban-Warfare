@@ -45,8 +45,54 @@ func run():
 	await frames(4)
 	expect(g.mode=="Lobby","keyboard lobby navigation")
 	var entries=g.ui.rows.map(func(item):return item.action)
-	expect(entries==["Start Match","Difficulty","Classes","Back"],"Single lighting setup in lobby")
+	expect(entries==["Start Match","Difficulty","Classes","Roster","Back"],"Single lighting setup in lobby")
 	var start_sun=g.world.sun.transform
+	g.ui.focus=3
+	tap(KEY_ENTER)
+	await frames(4)
+	expect(g.mode=="Roster" and g.member==0 and g.display.visible,"Open roster from lobby")
+	var models={}
+	var complete=true
+	for i in 8:
+		var sk=g.avatar.skeleton
+		complete=complete and sk.get_bone_count()==20 and g.avatar.identity==i
+		models[sk.get_child(0).mesh]=true
+		g.activate("Member")
+	expect(complete and models.size()==8 and g.member==0,"Eight distinct fitted meshes and twenty joints")
+	tap(KEY_LEFT)
+	expect(g.member==7,"Roster wraps backwards")
+	tap(KEY_DOWN)
+	tap(KEY_RIGHT)
+	expect(g.motion==1,"Keyboard motion selection")
+	g.activate("Rotate")
+	g.activate("Framing")
+	await frames(8)
+	expect(g.angle>.7 and g.zoom>.4,"Roster orbit and portrait")
+	var actor=g.avatar
+	var valid=true
+	for move in actor.MOTIONS.size():
+		actor.reset_pose()
+		for step in 132:
+			actor.present(step/60.,1./60.,move)
+			for i in 20:
+				var q=actor.skeleton.get_bone_pose_rotation(i)
+				valid=valid and q.is_finite() and q.is_normalized()
+		if move==2: valid=valid and actor.dash>.95
+		if move==3: valid=valid and actor.travel.x>2.5
+		if move==4: valid=valid and actor.travel.z>2.
+		if move==5: valid=valid and actor.lean>.95
+		if move==7: valid=valid and actor.turn>.6
+	expect(valid,"Normalized directional, airborne and turning poses")
+	actor.change_actor(0)
+	actor.present(.41,.016,0)
+	expect(actor.blink>.95 and actor.skeleton.get_bone_pose_rotation(16).get_angle()>.4,"Blink uses independent upper eyelids")
+	for step in 60: actor.animate(step/60.,1./60.,0.,false,0.,0.,0.,true)
+	expect(absf(actor.root.rotation.z)>1.45 and actor.root.position.y>.1,"Staged collapse")
+	actor.reset_pose()
+	expect(actor.fall_time==0. and actor.root.transform==Transform3D.IDENTITY and actor.footholds==[null,null],"Reset releases foot contacts")
+	tap(KEY_ESCAPE)
+	await frames(4)
+	expect(g.mode=="Lobby" and actor.identity==0 and g.world.sun.transform==start_sun,"Exit roster restores the lobby")
 	# Reproduce a saved 0.4 lighting choice. Retain other preferences.
 	g.cfg.lighting=2
 	g.cfg.difficulty=2
@@ -73,6 +119,13 @@ func run():
 	tap(KEY_SPACE)
 	await frames(6)
 	expect(g.mode=="Match","Space to start")
+	var hand=g.arms.wrist.get_child(0)
+	var joint=g.arms.forearm
+	expect(hand is MeshInstance3D and joint.get_child(0).mesh.get_surface_count()>=5 and hand.get_parent()==joint.get_parent(),"Articulated first-person sleeve and glove")
+	var locked=0
+	for cpu in g.units.slice(1):
+		if cpu.rig.footholds[0]!=null or cpu.rig.footholds[1]!=null: locked+=1
+	expect(locked>0,"Active bots plant feet on the map")
 	expect(g.world.sun.transform==start_sun and g.world.sun.light_energy>.5,"Sun stays fixed between menus and gameplay")
 	expect(g.world.FIELD.get_size()==Vector2(2560,960),"Baked map dimensions")
 	for k in [0,5,6,8,11,12,16]:
