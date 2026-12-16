@@ -6,8 +6,13 @@ uniform vec3 accent:source_color;
 uniform int material_id;
 uniform int profile;
 uniform bool gloss;
+uniform bool closeup=false;
 uniform sampler2D badges:repeat_disable,filter_linear_mipmap_anisotropic;
 uniform sampler2D hide_map:source_color,repeat_disable,filter_linear_mipmap_anisotropic;
+varying vec3 palm;
+void vertex(){
+	palm=VERTEX-vec3(-.095,-.081,-.218);
+}
 float grain(vec2 p){
 	vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
 	q+=dot(q,q.yzx+31.32);
@@ -76,6 +81,28 @@ void fragment(){
 		fabric*=.93+near*(.22*nap-.105*stripe(seam.y-.5,.042));
 		rough=.44+.19*nap;
 		spec=.35;
+		if(closeup){
+			float pad=smoothstep(.18,.65,leather);
+			tint=mix(tint,vec3(.17,.166,.139),.42*pad);
+			fabric*=.84+.26*leather+.07*nap*near;
+			// Close-up suede reinforcement follows the back of the hand.
+			vec2 point=palm.xz;
+			float padedge=abs(point.y-.005)-.033+.24*abs(point.x-.067);
+			float seamline=point.x-.081+.31*point.y+.004*cos(point.y*107.);
+			float outline=max(padedge,max(-point.x+.029,seamline));
+			float back=1.-smoothstep(.002,.023,palm.y);
+			float panel=(1.-smoothstep(-.0008,.00065,outline))*back;
+			float dashed=smoothstep(.0,.27,cos(1340.*(point.x+point.y)));
+			float stitchline=stripe(outline+.002,.00034)*dashed*panel;
+			float pipingline=stripe(outline,.00085)*back;
+			tint=mix(tint*.79,vec3(.068,.073,.066),panel*.85);
+			tint*=1.-.59*pipingline;
+			tint+=vec3(.14,.124,.093)*stitchline;
+			fabric+=.105*panel*(nap-.5);
+			rough+=.15*panel;
+			rough=.43+.27*leather;
+			spec=.41;
+		}
 	}else if(!gloss){
 		fabric+=.125*stitch-.09*piping;
 	}
@@ -85,5 +112,5 @@ void fragment(){
 	SPECULAR=spec;
 	METALLIC=metal;
 	ROUGHNESS=clamp(rough+.095*(nap-.5)*near,.13,1.);
-	EMISSION=emission+ALBEDO*(indirect(pos,n)+.139)+vec3(.047,.064,.082)*fade;
+	EMISSION=(closeup?ALBEDO*.38:vec3(0.))+emission+ALBEDO*(indirect(pos,n)+.139)+vec3(.047,.064,.082)*fade;
 }

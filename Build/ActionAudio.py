@@ -54,3 +54,5 @@ if __name__=='__main__':
     Path('Audio').mkdir(exist_ok=True)
     reports()
     foley()
+    import ReloadAudio
+    ReloadAudio.render()

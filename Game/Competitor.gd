@@ -216,17 +216,22 @@ func tick(d):
 	act(d,cmd)
 	if idx: rig.drive(self,d)
 
+func elapsed():
+	return duration-loading if loading>0. else 0.
+
 func reload_phase():
 	return 1.-loading/duration if loading>0. else 0.
 
 func reload_cues():
-	var keys=["release","out","cloth","in","settle"]
-	var marks=[.135,.255,.461,.696,.831]
-	while cue<marks.size() and reload_phase()>=marks[cue]:
+	var keys=["release","out","cloth","in","settle","drawback","return","cloth"]
+	var marks=[.27,.484,1.19,1.55,1.87,2.325,2.557,2.82]
+	var gains=[-6.,-2.,-5.,-1.,-5.,-2.,-1.,-9.]
+	var count=keys.size() if duration==R.EMPTY else 5
+	while cue<count and elapsed()>=marks[cue]:
 		if !game.silent:
-			if !idx: game.sound.play(keys[cue],-3.)
+			if !idx: game.sound.play(keys[cue],gains[cue],1.)
 			elif position.distance_squared_to(game.player.position)<160.:
-				game.sound.spatial(keys[cue],eye(),-10.)
+				game.sound.spatial(keys[cue],eye(),gains[cue]-7.)
 		cue+=1
 
 func act(d,c):

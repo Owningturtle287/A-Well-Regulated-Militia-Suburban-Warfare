@@ -8,7 +8,7 @@ var previous=0
 var drip=0.
 var active=[]
 var pending=[]
-const FOLEY=["cloth","release","out","in","settle","debris","select","shock"]
+const FOLEY=["drawback","return","cloth","release","out","in","settle","debris","select","shock"]
 const MAX_VOICES=72
 
 const STEPS=["wood","grass","water","stone"]

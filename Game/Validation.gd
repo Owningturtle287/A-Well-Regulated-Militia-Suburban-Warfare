@@ -99,9 +99,14 @@ func combat_photos():
 	p.duration=R.PARTIAL
 	p.clip=8
 	p.single=true
-	for step in [.277,.465,.641]:
-		p.loading=(1.-step)*p.duration
-		await shot("Release" if step<.3 else ("Exchange" if step<.5 else "Return"))
+	for entry in [[.56,"Release"],[.978,"Exchange"],[1.555,"Return"]]:
+		p.loading=p.duration-entry[0]
+		await shot(entry[1])
+	p.duration=R.EMPTY
+	p.clip=0
+	for entry in [[2.335,"Reach"],[2.518,"SlideBack"],[2.7,"SlideReturn"]]:
+		p.loading=p.duration-entry[0]
+		await shot(entry[1])
 	p.loading=0.
 	p.clip=R.CAP
 	p.single=false

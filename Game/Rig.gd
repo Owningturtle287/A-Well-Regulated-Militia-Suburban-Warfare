@@ -8,6 +8,9 @@ var prop
 var flash
 var wrist
 var forearm
+var right_wrist
+var right_forearm
+var slide_detail
 const Exchange=preload("res://Game/Exchange.gd")
 var spare
 var insert
@@ -19,7 +22,7 @@ func equip(node,style,arms=false):
 	if is_instance_valid(prop): prop.queue_free()
 	finish=style
 	prop=piece(node)
-	Classic.model(prop,style,false,arms)
+	slide_detail=Classic.model(prop,style,false,arms)
 	insert=piece(prop)
 	Classic.model(insert,style,true,arms)
 	spare=piece(prop)
@@ -28,6 +31,9 @@ func equip(node,style,arms=false):
 	if arms:
 		wrist=piece(prop)
 		forearm=Cast.attach(wrist,0,true)
+		preload("res://Game/Chronograph.gd").attach(forearm)
+		right_wrist=piece(prop)
+		right_forearm=Cast.attach(right_wrist,0,true,true)
 	flash=piece(prop,Vector3(0,.018,-.625))
 	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
 	flash.visible=false
@@ -119,7 +125,7 @@ func drive(u,d):
 	floor_last=ground
 	last_vy=v.y
 	v.y=0.
-	pose(u.age,d,v,u.crouching,u.pitch,u.kick,Exchange.arc(u.reload_phase()),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
+	pose(u.age,d,v,u.crouching,u.pitch,u.kick,Exchange.arc(u.elapsed(),u.duration),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
 
 func animate(t,d,speed,crouch,pitch,kick,reloading,dead):
 	pose(t,d,Vector3.FORWARD*speed,crouch,pitch,kick,reloading,dead)
@@ -201,7 +207,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var twist=brace*recoil_side
 	if u: brace*=.87+.29*sin(u.last_hurt*28.)
 	var recoil=u.impulse if u else Vector3.ZERO
-	var t_reload=u.reload_phase() if u and !dead else 0.
+	var t_reload=u.elapsed() if u and !dead else 0.
 	var bounce=(.5+.5*cos(2.*cycle))*stride
 	var drop=.044+lean*.394+(.031+.055*dash)*bounce+.012*stride+.133*impact+.065*slide_amount
 	if u and !u.idx: drop-=.031*(1.-stride)*(1.-lean)
@@ -256,8 +262,10 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		pose_limb(b+3,hip.affine_inverse()*(foot-root.position),pelvis.inverse()*Vector3((.157+.16*lean)*sign_x,0,-1),pelvis.inverse()*shoe)
 		var goal=prop.transform*(Vector3(-.072,-.076,-.126) if i==0 else Vector3(.065,-.113,.224))
 		if i==0 and t_reload>0.:
-			var hold=smoothstep(.025,.185,t_reload)*(1.-smoothstep(.769,.96,t_reload))
+			var hold=Exchange.hold(t_reload)
 			goal=goal.lerp(prop.transform*contact,hold)
+		if i==1 and t_reload>0.:
+			goal=goal.lerp(prop.transform*Exchange.right_contact(t_reload),Exchange.reach(t_reload))
 		goal=goal.lerp(Vector3(.281*sign_x,1.042,-.301),sink)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())

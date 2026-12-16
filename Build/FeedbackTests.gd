@@ -25,6 +25,25 @@ func step(fire=false,reload_now=false):
 	p.act(DT,c)
 	g.view.tick(g,DT)
 	g.view.draw_view(g,1.)
+func check_continuity():
+	# Measure the final camera-relative rotations, including the mirrored
+	# wrist and the cuff twist. Mid-gesture flips can hide at the endpoints.
+	var joints=[g.arms.wrist,g.arms.forearm,g.arms.right_wrist,g.arms.right_forearm]
+	for duration in [R.PARTIAL,R.EMPTY]:
+		var last=[]
+		var jump=0.
+		p.duration=duration
+		p.clip=0 if duration==R.EMPTY else 6
+		for i in ceili(duration*120.)+1:
+			p.loading=maxf(0.,duration-i/120.)
+			g.view.still(g)
+			g.view.draw_view(g,1.)
+			var cur=joints.map(func(j):return j.global_basis.orthonormalized().get_rotation_quaternion())
+			if !last.is_empty():
+				for j in cur.size(): jump=maxf(jump,last[j].angle_to(cur[j]))
+			last=cur
+		expect(jump<deg_to_rad(19.),"Continuous wrists and cuffs over %.2f seconds, max %.2f degrees per sample"%[duration,rad_to_deg(jump)])
+
 func run():
 	g=load("res://Game/Main.tscn").instantiate()
 	root.add_child(g)
@@ -120,18 +139,48 @@ func run():
 	p.clip=6
 	step(false,true)
 	var total=p.clip+p.stock
-	for i in 32: step()
-	expect(g.arms.insert.visible and !g.arms.spare.visible and g.arms.insert.position.y<-.075,"Old insert moves with glove")
-	for i in 24: step()
-	expect(!g.arms.insert.visible and g.arms.spare.visible and g.arms.spare.position.y<-.04,"New insert enters independently")
+	var partial_motion=0.
+	for i in 35: step()
+	expect(g.arms.insert.visible and !g.arms.spare.visible and g.arms.insert.position.length()>.12,"Old insert moves with glove")
+	for i in 49:
+		step()
+		partial_motion=maxf(partial_motion,g.arms.slide_detail.position.length())
+	expect(!g.arms.insert.visible and g.arms.spare.visible and g.arms.spare.position.length()>.04,"New insert enters independently")
 	expect(p.clip==6 and p.cue==3,"No premature transfer")
-	for i in 45: step()
+	for i in ceili(R.PARTIAL/DT)+3-84:
+		step()
+		partial_motion=maxf(partial_motion,g.arms.slide_detail.position.length())
 	expect(p.clip==R.CAP and p.clip+p.stock==total and p.cue==5 and g.arms.insert.position.is_zero_approx() and !g.arms.spare.visible,"Five cues and one transfer")
+	expect(partial_motion==0. and p.duration==R.PARTIAL,"Partial reload skips slide and extra cues")
 	p.clip=0
 	p.stock=7
 	step(true)
-	for i in 125: step()
-	expect(p.clip==7 and p.stock==0 and p.duration==R.EMPTY,"Empty reload with short reserve")
+	for i in 137: step()
+	expect(p.cue==5 and g.arms.slide_detail.position.is_zero_approx() and p.clip==0,"Shared opening finishes before slide gesture")
+	for i in 8: step()
+	var travel=g.arms.slide_detail.position.z
+	expect(p.cue==6 and travel>.005 and travel<.06,"Slide starts between sound cues")
+	for i in 6: step()
+	expect(g.arms.slide_detail.position.z>.064 and g.view.body.slide_detail.position.z>.064,"Empty gesture reaches both rigs")
+	var hand=g.arms.right_wrist.transform*load("res://Game/Cast.gd").WRIST
+	expect(hand.x>.15 and hand.z>.08,"Right hand follows moving detail")
+	for i in 7: step()
+	expect(p.cue==7 and p.clip==0 and g.arms.slide_detail.position.is_zero_approx(),"Slide returns before ammo transfer")
+	for i in ceili(R.EMPTY/DT)+3-158: step()
+	expect(p.clip==7 and p.stock==0 and p.duration==R.EMPTY and p.cue==8,"Empty reload with short reserve")
+	p.clip=0
+	p.stock=R.CAP
+	step(false,true)
+	for i in 151: step()
+	expect(g.arms.slide_detail.position.z>.064 and p.cue==6,"Manual empty reload repeats gesture")
+	var cancel={"move":Vector3.FORWARD,"sprint":true,"jump":false,"low":false,"fire":false,"aim":false,"reload":false,"inspect":false,"tactical":false,"field":false}
+	p.act(DT,cancel)
+	g.view.tick(g,DT)
+	g.view.draw_view(g,.5)
+	expect(p.loading==0. and p.clip==0 and p.stock==R.CAP and g.arms.slide_detail.position.is_zero_approx() and !g.arms.spare.visible,"Interruption resets both parts and preserves reserve")
+	place()
+	p.aim=0.
+	check_continuity()
 	place()
 	var sound=g.sound
 	var near_mix=sound.acoustic(4.,false)

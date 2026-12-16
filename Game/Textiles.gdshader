@@ -5,6 +5,7 @@ uniform sampler2D textile : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D weave : hint_normal, filter_linear_mipmap_anisotropic;
 uniform vec3 dye : source_color;
 uniform bool leather;
+uniform bool near_sleeve=false;
 uniform bool sleeves;
 uniform vec3 accent : source_color;
 void fragment(){
@@ -29,6 +30,14 @@ void fragment(){
 		band=(1.-smoothstep(.034-aa,.034+aa,edge))*smoothstep(.178,.201,UV2.x);
 		float seam=1.-smoothstep(.0004,.0013+aa,abs(edge-.030));
 		base=mix(base,accent*(.84+.16*base.r-.32*seam),band);
+	}
+	if(near_sleeve){
+		// A fine diagonal twill over the original garment scan.
+		vec2 yarn=UV2*1260.;
+		float edge=1.-smoothstep(.76,3.61,length(fwidth(yarn)));
+		base=mix(base,vec3(.034,.032,.021),.31);
+		base*=1.+edge*.12*sin(yarn.x+yarn.y)*cos(yarn.x*.75-yarn.y);
+		base*=1.+.08*sin(UV2.x*88.+UV2.y*164.);
 	}
 	ALBEDO=base;
 	ROUGHNESS=leather?.44:.81;

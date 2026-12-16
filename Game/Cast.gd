@@ -23,6 +23,44 @@ static var view_parts=[]
 const WRIST=Vector3(-.095,-.081,-.218)
 static var labels={}
 
+# Sculpt the close-up mesh once at load time. Retain finger creases and UVs,
+# and blend from a fitted wrist to a fuller, gently elliptical forearm.
+static func tailor(part,a):
+	var axis=Vector3(-.7,-.59,1.).normalized()
+	var across=axis.cross(Vector3.UP).normalized()
+	var v=a[Mesh.ARRAY_VERTEX]
+	var normals=a[Mesh.ARRAY_NORMAL]
+	for i in v.size():
+		var p=v[i]-WRIST
+		var n=normals[i]
+		if part=="ViewGlove":
+			var bulk=Vector3(1.12,1.18,1.035)
+			# Pad the glove and gather the fingertips toward the palm.
+			var gather=smoothstep(.087,.127,p.x)
+			var pt=p*bulk+normals[i]*.0023
+			pt.z*=1.-.21*gather
+			pt.x-=.006*smoothstep(.044,.077,p.y)
+			v[i]=WRIST+pt
+			normals[i]=(n/bulk).normalized()
+			continue
+		var d=p.dot(axis)
+		var side=p.dot(across)*across
+		var up=p-axis*d-side
+		var side_scale=1.08+.145*smoothstep(.01,.115,d)
+		var height_scale=side_scale*.945
+		if part=="ViewKnit":
+			var bulk=smoothstep(.092,.191,d)
+			var drape=.056*sin(122.*d+14.*p.x)+.033*sin(222.*d+27.*p.z)
+			side_scale=1.226+bulk*(.47+drape-.29*smoothstep(.275,.44,d))
+			height_scale=side_scale*.95
+		v[i]=WRIST+axis*d+side*side_scale+up*height_scale
+		var ns=across*n.dot(across)
+		var nd=axis*n.dot(axis)
+		normals[i]=(nd+ns/side_scale+(n-ns-nd)/height_scale).normalized()
+	a[Mesh.ARRAY_VERTEX]=v
+	a[Mesh.ARRAY_NORMAL]=normals
+
+
 static func load_cast():
 	if bind_skin: return
 	var packed=PackedByteArray()
@@ -41,6 +79,7 @@ static func load_cast():
 	parents=info.parents
 	var view=ArrayMesh.new()
 	meshes["hand"]=ArrayMesh.new()
+	meshes["right"]=ArrayMesh.new()
 	for entry in info.parts:
 		var part=entry[0]
 		var n=int(entry[1])
@@ -54,6 +93,7 @@ static func load_cast():
 		a[Mesh.ARRAY_INDEX]=data.get_data(int(entry[2])*4)[1].to_int32_array()
 		var lods={}
 		if int(entry[3]): lods[.022]=data.get_data(int(entry[3])*4)[1].to_int32_array()
+		if part.begins_with("View"): tailor(part,a)
 		var uv2=PackedVector2Array()
 		for v in a[Mesh.ARRAY_VERTEX]:
 			uv2.append(Vector2(absf(v.x),v.y) if part in ["Face","Knit"] else Vector2(v.x+v.z*.76,v.y+v.z*.28))
@@ -65,6 +105,13 @@ static func load_cast():
 			a[Mesh.ARRAY_COLOR]=mask
 		if part=="ViewGlove":
 			meshes.hand.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+			# The opposite palm is more closed at the web of the thumb.
+			var fitted=a[Mesh.ARRAY_VERTEX].duplicate()
+			for i in fitted.size():
+				var fold=smoothstep(.041,.076,WRIST.z-fitted[i].z)
+				fitted[i]+=Vector3(-.021,-.023,.016)*fold
+			a[Mesh.ARRAY_VERTEX]=fitted
+			meshes.right.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 		elif part.begins_with("View"):
 			view.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 			view_parts.append(part.trim_prefix("View"))
@@ -170,18 +217,32 @@ static func fabric(kind,idx):
 	materials[key]=m
 	return m
 
-static func attach(parent,idx,view=false):
+static func closeup(kind,idx):
+	var key="Close"+kind+str(idx)
+	if key in materials: return materials[key]
+	var m=fabric(kind,idx).duplicate()
+	if kind=="Knit":
+		m.set_shader_parameter("near_sleeve",true)
+		m.set_shader_parameter("dye",Color(1.52,1.45,1.174))
+	else:
+		var colors={"Glove":"48443c","Cuff":"414338","Tape":"613a29","Trim":"857965","Thread":"d7ba88","Seam":"302925"}
+		m.set_shader_parameter("color",Color(colors.get(kind,"626058")))
+		m.set_shader_parameter("closeup",true)
+	materials[key]=m
+	return m
+
+static func attach(parent,idx,view=false,right=false):
 	load_cast()
 	var node=MeshInstance3D.new()
 	parent.add_child(node)
 	node.mesh=meshes.view if view else model(idx)
 	var surfaces=view_parts if view else labels[idx]
-	for i in surfaces.size(): node.set_surface_override_material(i,fabric(surfaces[i],idx))
+	for i in surfaces.size(): node.set_surface_override_material(i,closeup(surfaces[i],idx) if view else fabric(surfaces[i],idx))
 	if view:
 		var hand=MeshInstance3D.new()
 		parent.add_child(hand)
-		hand.mesh=meshes.hand
-		hand.set_surface_override_material(0,fabric("Glove",idx))
+		hand.mesh=meshes.right if right else meshes.hand
+		hand.set_surface_override_material(0,closeup("Glove",idx))
 		hand.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var forearm=Node3D.new()

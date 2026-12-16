@@ -212,7 +212,7 @@ func compose(g,d,snap):
 	carry+=Vector3((.014+.030*run)*hand_swing,(.013+.021*run)*hand_bob+breath_y*.86,.012*hand_swing*run)
 	carry+=Vector3(0.,impact.y*.46,-.23*impact.y)
 	var inspect=sin(PI*u.inspect/1.82)
-	var reload_arc=Exchange.arc(u.reload_phase())
+	var reload_arc=Exchange.arc(u.elapsed(),u.duration)
 	var gestures=Vector3(inspect,0.,vault)
 	var act=gestures if snap else action.follow(gestures,48.,d)
 	var check=act.x
@@ -225,18 +225,18 @@ func compose(g,d,snap):
 	# Separate fast hand displacement, delayed tilt and camera recovery.
 	pose.offset+=Vector3(jolt.x-.051*side_hit,jolt.y-.059*hit,jolt.z)
 	pose.swing+=Vector3(2.09*jolt.y-.083*hit,jolt.x*1.6-.076*side_hit,-2.*jolt.x+.072*side_hit)
-	var phase_r=u.reload_phase()
+	var phase_r=u.elapsed()
 	if reach>0.:
 		# Frame the gesture consistently at different zooms, FOVs and aspect ratios.
 		var aspect=g.get_viewport().get_visible_rect().size.aspect()
 		var h=tan(deg_to_rad(pose.fov*.5))
-		var pad=maxf(.82,maxf(1.,aspect/1.83)/h)
-		var pull=sin(PI*smoothstep(.195,.487,phase_r))
-		var push=sin(PI*smoothstep(.54,.723,phase_r))
-		var seated=sin(PI*smoothstep(.692,.774,phase_r))
-		var adjust=Vector3(.102-.176*h,.062+.147*h*(16./9.)/aspect,-.68*pad+.46)
-		pose.offset=pose.offset.lerp(adjust+Vector3(.025*pull,-.047*pull+.031*seated,.044*push),reach)
-		pose.swing=pose.swing.lerp(Vector3(.134-.128*pull+.064*seated,1.17+.106*push,-.235-.135*pull+.105*seated),reach)
+		var pad=maxf(.79,maxf(1.,aspect/1.79)/h)
+		var frame=Exchange.framing(phase_r,u.duration)
+		var aim_at=frame[0]
+		aim_at.z*=pad
+		aim_at-=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
+		pose.offset=pose.offset.lerp(aim_at+carry*.18,reach)
+		pose.swing=pose.swing.lerp(frame[1],reach)
 	pose.hand=Vector3(-.077,-.096,-.057)*over
 	pose.wrist=Vector3(-.18,.14,-.25)*over
 	var follow=Vector3(.061*hand_swing-.11*run+impact.y,.053*hand_swing-bank_roll*1.8,-.259*run+.18*slide+.07*dip.x)

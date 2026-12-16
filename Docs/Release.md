@@ -1,8 +1,14 @@
 # A Well Regulated Militia — Suburban Warfare
 
-Windows x64 preview v0.6.5 · Mercer Bend
+Windows x64 preview v0.6.6 · Mercer Bend
 
 Extract the entire archive and open SuburbanWarfare.exe. Keep the PCK alongside it. This unsigned Godot 4.7.2 preview works offline. See PLAY.txt for controls and Docs/Verification.md for the test environment and known limitations.
+
+## The two reload animations
+
+Press **R** or controller **X** in Free Roam. With rounds left, the new two-handed animation takes 2.20 seconds. At zero, it takes 3.16 seconds and adds a right-hand gesture, visible bolt travel and a pair of synchronized metallic sounds. Both the manual and automatic empty reload use the extended take.
+
+A fitted glove follows each wrist. The fabric now tapers from a fuller forearm to a stitched cuff, and a watch follows the left wrist. The player and the other characters share the same timing. Audio → Effects controls the level of the new stereo sounds.
 
 ## Try it in a match
 
@@ -14,7 +20,7 @@ Hits move the head, torso and arms of the character. Your own view reacts to the
 
 Choose **Play → Free Roam** to explore alone. The lower-right panel displays ammo and the current mode. **V** or **D-pad right** switches between Single and Auto. You can reassign the keyboard or mouse control in Settings → Bindings 2. The panel flashes briefly to confirm the change.
 
-Press **R** or **X** after using some ammo. The view turns sideways, the glove carries the old magazine out of view and a separate one replaces it. Five sound cues follow the animation. An interrupted animation keeps your previous count. An empty reload takes longer.
+Press **H** to hide the HUD. The counter changes when the animation finishes. Sprinting interrupts the animation and keeps the prior ammo count.
 
 Open **Classes** to rotate and zoom the model. A shared 4096 × 2048 procedural grain layer adds detail to the two wood finishes. Five game ratings govern damage, falloff and range, spread, movement while aiming and shot timing.
 

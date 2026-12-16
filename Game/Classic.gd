@@ -13,6 +13,7 @@ static func grain_field():
 	return ImageTexture.create_from_image(density)
 
 static var clips=[]
+static var animated=[]
 const tones={"Steel":"303338","Plate":"626669","Blue":"454b51","Dot":"f4db99","Rubber":"242426","Shadow":"0b0e11","Insert":"1e2124","Rim":"373b40","Plastic":"35353a"}
 
 static func prepare():
@@ -24,8 +25,10 @@ static func prepare():
 	var head=JSON.parse_string(bytes.get_utf8_string(bytes.get_u32()))
 	shells=[ArrayMesh.new(),ArrayMesh.new()]
 	clips=[ArrayMesh.new(),ArrayMesh.new()]
+	animated=[ArrayMesh.new(),ArrayMesh.new()]
 	for part in head:
-		var id=part[0]
+		var moves=part[0].begins_with("Motion")
+		var id=part[0].trim_prefix("Motion")
 		var num=int(part[1])
 		var a=[]
 		a.resize(Mesh.ARRAY_MAX)
@@ -33,12 +36,12 @@ static func prepare():
 		a[Mesh.ARRAY_NORMAL]=bytes.get_data(num*12)[1].to_vector3_array()
 		a[Mesh.ARRAY_INDEX]=bytes.get_data(int(part[2])*4)[1].to_int32_array()
 		for i in 2:
-			var mesh=clips[i] if id in ["Insert","Rim","Plastic"] else shells[i]
+			var mesh=clips[i] if id in ["Insert","Rim","Plastic"] else (animated[i] if moves else shells[i])
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 			var mat=ShaderMaterial.new()
 			mat.shader=preload("res://Game/Finish.gdshader")
 			mat.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
-			mat.set_shader_parameter("tint",Color(tones.get(id,["a56743","58392a"][i])))
+			mat.set_shader_parameter("tint",Color({"Plate":"b3b6b8","Steel":"646a6e","Blue":"73797b"}.get(id,tones.get(id,["a56743","58392a"][i]))))
 			mat.set_shader_parameter("surface_type",{"Walnut":0,"Blue":5,"Steel":1,"Dot":3,"Plate":4,"Well":7,"Plastic":6}.get(id,2))
 			mat.set_shader_parameter("density",grain)
 			mat.set_shader_parameter("grain_map",preload("res://Art/Surfaces/Oak.jpg"))
@@ -54,3 +57,10 @@ static func model(parent,style,mag,view):
 	parent.add_child(mi)
 	mi.mesh=clips[style] if mag else shells[style]
 	if view: mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if !mag:
+		var detail=MeshInstance3D.new()
+		parent.add_child(detail)
+		detail.mesh=animated[style]
+		detail.cast_shadow=mi.cast_shadow
+		return detail
+	return null

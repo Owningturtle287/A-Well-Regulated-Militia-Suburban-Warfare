@@ -172,7 +172,7 @@ func run():
 	await frames(4)
 	expect(p.loading==0 and p.stock+p.clip==before-1,"Interrupted reload")
 	tap(KEY_R)
-	await frames(100)
+	await frames(ceili(p.duration*60.)+6)
 	expect(p.clip==25 and p.stock+p.clip==before-1,"Reload transfer")
 	tap(KEY_Q)
 	await frames(3)

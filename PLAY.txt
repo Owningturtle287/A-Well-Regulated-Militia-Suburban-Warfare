@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.6.5  /  Work in progress
+Windows x64  /  v0.6.6  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -29,6 +29,11 @@ Hold Shift to sprint, press Ctrl while moving at speed to slide, then steer
 or press back to brake. Jump to exit a slide. Press Space near a low planter
 to vault when there is room above it. Look down to see your legs.
 In Free Roam press Esc or Menu for Camera, Reset Position or Return to Lobby.
+
+Reload animation
+R or controller X starts a reload. A partial reload takes 2.20 seconds.
+At zero, the longer 3.16-second animation includes a visible bolt movement
+and its own stereo effects. Sprint to cancel. Ammo updates at the end.
 
 Combat feedback
 Press V or D-pad right to switch between Auto and Single. The HUD displays
