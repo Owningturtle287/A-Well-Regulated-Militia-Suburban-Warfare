@@ -1,0 +1,26 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, build/mercer-bend]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain
+        shell: pwsh
+        run: ./Build/Install.ps1
+      - name: Build and smoke test
+        shell: pwsh
+        run: ./Build/Package.ps1 -EngineRoot "$env:RUNNER_TEMP/godot"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuburbanWarfare-Windows
+          path: Artifacts/out/*
+          if-no-files-found: error
+          compression-level: 0
