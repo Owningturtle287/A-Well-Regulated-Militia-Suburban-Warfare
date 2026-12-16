@@ -237,7 +237,7 @@ func settings():
 		for j in 8:
 			var i=j+8*(g.page-4)
 			if i<R.KEYS.size(): row(90,310+j*54,710,51,R.KEYS[i],"Key"+str(i),g.label(i) if g.binding!=i else "Press a key or mouse button")
-			if g.page==5: row(90,756,340,54,"Reset all bindings","Restore")
+		if g.page==5: row(90,756,340,54,"Reset all bindings","Restore")
 	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
 	bar(x,233,51,5,GOLD)

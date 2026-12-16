@@ -10,7 +10,7 @@ Godot 4.7.2 stable, ed1daf0bf. A local run of the exported game pack used a fixe
 | Anchor | 40 | 38 | 5.45 s | 106.12 s | 2 |
 | Custom | 40 | 28 | 5.47 s | 102.67 s | 5 |
 
-All 27 integration checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.307 m in the first second at all three rates. The suite covers music and rain startup, keyboard and pointer navigation, movement, aim, fire modes, reloading, tactical and field abilities, pause and resume, both stair directions, building exits, VSync preferences, display rollback and preference recovery.
+All 30 integration checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.307 m in the first second at all three rates. The suite covers music and rain startup, keyboard and pointer navigation, movement, aim, fire modes, reloading, tactical and field abilities, pause and resume, both stair directions, building exits, VSync preferences, display rollback, controller input, binding navigation, v0.2 key migration and preference recovery.
 
 The audio test captured mixed samples through Godot's dummy driver. The score faded down after entering the match. Volume, speaker balance and controller feel need testing on a physical PC.
 

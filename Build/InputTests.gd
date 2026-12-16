@@ -34,6 +34,13 @@ func run():
 	g.silent=true
 	await frames(4)
 	expect(g.ui.rows.size()==5,"menu focus targets")
+	g.activate("Settings")
+	g.page=5
+	await frames(6)
+	var actions=g.ui.rows.map(func(item):return item.action)
+	expect(actions.size()==11 and actions.count("Restore")==1 and actions[8]=="Key15","Unique binding targets")
+	g.back()
+	await frames(6)
 	tap(KEY_ENTER)
 	await frames(4)
 	expect(g.mode=="Lobby","keyboard lobby navigation")
@@ -112,6 +119,14 @@ func run():
 	tap(KEY_V)
 	await frames(2)
 	expect(!p.single,"Back to Auto")
+	var dpad=InputEventJoypadButton.new()
+	dpad.button_index=JOY_BUTTON_DPAD_RIGHT
+	dpad.pressed=true
+	g._input(dpad)
+	await frames(3)
+	expect(p.single,"D-pad right")
+	tap(KEY_V)
+	await frames(3)
 	p.spawn(Vector3(3,.1,-5),false)
 	p.rotation.y=0
 	key(KEY_W)
@@ -153,6 +168,12 @@ func run():
 	g._input(btn)
 	expect(g.mode=="Lobby","Pointer selection")
 	g.change("Main")
+	g.cfg.binds.pop_back()
+	g.cfg.binds[8]=KEY_V
+	g.save()
+	g.load_options()
+	expect(g.cfg.binds.size()==16 and g.cfg.binds[8]==KEY_V and g.cfg.binds[15]!=KEY_V,"v0.2 binding migration")
+	g.activate("Restore")
 	g.cfg.custom=[3,3,3,3]
 	g.cfg.difficulty=4
 	g.save()
