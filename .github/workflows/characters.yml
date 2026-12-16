@@ -17,13 +17,3 @@ jobs:
         with:
           name: Mercer-surfaces
           path: Surfaces/
-      - name: Match the pinned editor used for the desktop release
-        run: |
-          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o editor.zip
-          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/SHA512-SUMS.txt -o sums.txt
-          grep 'Godot_v4.7.2-stable_linux.x86_64.zip$' sums.txt |sed 's/Godot_v4.7.2-stable_linux.x86_64.zip/editor.zip/'|sha512sum -c -
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Linux-editor
-          path: editor.zip
-          compression-level: 0

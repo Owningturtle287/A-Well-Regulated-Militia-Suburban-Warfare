@@ -23,18 +23,12 @@ def surface(label,candidates):
     print('Missing',label)
 with ThreadPoolExecutor(max_workers=4) as pool:
     tasks=[pool.submit(surface,k,v) for k,v in {
-    'Road':'asphalt_02 asphalt_01 asphalt_floor asphalt_04 tar_road',
-    'Lawn':'grass_wild grass_path_2 grass_field grass_bermuda aerial_grass_rock',
-    'Walk':'concrete_floor_02 concrete_floor_01 concrete_wall_004',
-    'Timber':'weathered_planks wooden_planks_02 wood_planks_grey',
-    'Fine':'wood_table_001 fine_wood_002 wood_table_002',
-    'Oak':'wood_table_002 fine_wood_001 dark_wood wooden_board_02',
-    'Bark':'bark_brown_02 bark_brown_01 bark_willow',
-    'Brick':'red_brick_wall_01 brick_wall_001 brick_wall_04',
-    'Roof':'roof_slates_02 roof_slates_01 roof_tiles_14',
-    'Floor':'wood_floor_deck wood_floor wood_floor_worn',
-    'SkyA':'kloofendal_48d_partly_cloudy_puresky industrial_sunset_02_puresky',
-    'SkyB':'kloppenheim_06_puresky dikhololo_night sunset_in_the_chalk_quarry_puresky',
-    'SkyC':'approaching_storm hilltop_cloudy clouds_01'
+    'Grass':'grass_medium_01 grass_bermuda_01 grass_path_3 grass_field_01 lawn_green grass_green_01 grass_wild_01 sparse_grass',
+    'Wood':'wood_cabinet_worn wood_table_worn wooden_gate wood_peeling_paint wood_table_worn',
+    'Wall':'painted_plaster_wall painted_plaster_wall_02 rough_plaster_03',
+    'Pebble':'gravel_ground_01 gravel_floor_01 gravel_stones',
+    'Grain':'wood_table_004 wood_table_003 wood_table_002 wood_table_worn',
+    'Paint':'metal_plate rusty_metal_02 painted_metal_shutter rough_metal_01',
+    'Leaf':'leaves_forest_ground leafy_grass dry_leaves',
     }.items()]
     for t in tasks:t.result()
