@@ -52,9 +52,6 @@ if ($LASTEXITCODE -or !(Test-Path "$Player/SuburbanWarfare.pck")) { throw "Packa
 foreach ($Log in "import","export") {
     if (Select-String -Path "$Scratch/$Log.log" -Pattern 'SCRIPT ERROR|^ERROR:' -Quiet) { throw "$Log errors" }
 }
-foreach ($Dll in 'libEGL.dll','libGLESv2.dll') {
-    if (!(Test-Path "$Player/$Dll")) { throw "Missing $Dll" }
-}
 Copy-Item "$ProjectRoot/Docs" -Destination "$Player/Docs" -Recurse
 Get-ChildItem "$Player/Docs" -Recurse -Force -Filter .gdignore | Remove-Item
 Copy-Item "$ProjectRoot/PLAY.txt" $Player

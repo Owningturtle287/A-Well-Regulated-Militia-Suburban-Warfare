@@ -7,6 +7,6 @@
 | Music and sound | Original procedural synthesis in Game/Sound.gd | Source and generated audio are part of the project. No sample libraries. |
 | Display.ttf | Barlow Condensed Bold by the Barlow Project Authors, Jeremy Tribby and contributors. https://github.com/jpt/barlow | SIL OFL 1.1. Unmodified font, redistributable with the included Barlow-LICENSE.txt. |
 | Godot runtime and built-in theme font | Godot Engine contributors, Juan Linietsky and Ariel Manzur. https://github.com/godotengine/godot/tree/4.7.2-stable | MIT engine. Third-party components have their own licenses. See Godot-LICENSE.txt and Godot-COPYRIGHT.txt. Official runtime in Windows archive only. |
-| ANGLE translation libraries | Official Godot Windows export templates. The ANGLE Project Authors. | Bundled for Direct3D fallback. See ANGLE-LICENSE.txt and engine notices. |
+| Built-in ANGLE translation layer | Official Godot Windows export templates. The ANGLE Project Authors. | Bundled for Direct3D fallback. See ANGLE-LICENSE.txt and engine notices. |
 
 The stylized segmented rigs, simple foliage, simulated wet reflections, synthesized effects and text-only marshal calls are interim production assets. No claims of recorded voice acting, photoreal environments or motion-capture animation.

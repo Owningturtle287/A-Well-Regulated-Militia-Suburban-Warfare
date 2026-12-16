@@ -2,7 +2,7 @@ A Well Regulated Militia: Suburban Warfare
 Windows x64  /  v0.2.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
-   Keep the .pck and DLLs beside the .exe. No login, editor or network required.
+   Keep the .pck beside the .exe. No login, editor or network required.
 2. Pick Play, then Start Match. Space or A skips the intro.
 3. Join Lake against Grove. First to 40 wins. After six minutes the higher
    score wins and equal scores draw. Esc pauses. Play Again starts a rematch.
