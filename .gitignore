@@ -1,0 +1,15 @@
+.vs/
+.idea/
+*.sln
+*.suo
+*.VC.db
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Artifacts/
+__pycache__/
+.DS_Store
+# Reproducible editor output. See Build/Scripts/author.py.
+/Content/Generated/
+/Content/Block/
