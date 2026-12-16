@@ -18,7 +18,7 @@ The character checks cover all eight outfits, 20 skeleton joints, normalized joi
 
 The Windows workflow imports the project, runs input tests, exports the Windows executable, creates and hashes the ZIP, extracts it to a path with spaces, runs three matches and renders the review scenes with the ANGLE backend. The job log identifies the device and the result for each archive. Test modes use a separate settings file.
 
-Local visual checks used 1280 × 720 High for the map and studio, 1280 × 720 Medium for updated first-person close-ups, 960 × 540 for motion review and a 1720 × 720 Medium lobby on Mesa llvmpipe OpenGL 4.5. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
+Local visual checks used 1280 × 720 High for the map and studio, 1280 × 720 Medium for updated first-person close-ups, 960 × 540 for motion review and a 1720 × 720 Medium lobby on Mesa llvmpipe OpenGL 4.5. The roster camera was also checked at 840 × 630, 1024 × 720, 1280 × 720 and 1720 × 720. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
 
 ## Limits
 

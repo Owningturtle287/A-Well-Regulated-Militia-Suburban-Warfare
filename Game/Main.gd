@@ -342,10 +342,14 @@ func update_view(d):
 			avatar.present(action_time,d,motion)
 			display.rotation.y=.23+angle+(action_time*1.86 if motion==7 else 0.)
 			studio_contact()
-			var dist=lerpf(3.14,1.015,zoom)
+			# Compose in viewport space. The left panel scales with the shorter
+			# dimension, so allow room for profiles even on a narrow desktop.
+			var aspect=get_viewport().get_visible_rect().size.aspect()
+			var dist=lerpf(3.14,1.015,zoom)*maxf(1.,1.42/aspect)
+			var offset=.121*minf(aspect,1.96)*dist
 			var rise=clampf(avatar.root.position.y+.05,-.46,.43)
 			var height=lerpf(.92-.21*avatar.lean,1.565+rise-.06*avatar.dash,zoom)
-			var target=STAGE+Vector3(-2.85+.315*dist,height,16.9)
+			var target=STAGE+Vector3(-2.85+offset,height,16.9)
 			frame_camera(target+Vector3(.085,.101+tilt*.19,-1.)*dist,target,38.)
 		"Classes":
 			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))

@@ -20,6 +20,14 @@ func shot(label):
 	await RenderingServer.frame_post_draw
 	var path=OS.get_environment("SW_CAPTURE_DIR")
 	if path=="": path=OS.get_user_data_dir()
+	if label=="Portrait":
+		var extent=g.get_viewport().get_visible_rect().size
+		var head=g.display.to_global(g.avatar.root.position+Vector3(0,1.705,0))
+		# Test the lateral extremes of the head, including the brim at side-on angles.
+		for x in [-.249,.249]:
+			var p=g.cam.unproject_position(head+g.cam.global_basis.x*x)/extent
+			if p.x<.35 or p.x>.985 or p.y<.04 or p.y>.77:
+				push_error("Roster portrait exceeds the viewing area")
 	var img=g.get_viewport().get_texture().get_image()
 	var err=img.save_png(path.path_join(label+".png"))
 	if err!=OK or img.is_empty():
