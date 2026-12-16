@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.2.0  /  Work in progress
+Windows x64  /  v0.3.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -11,6 +11,7 @@ The fictional adult teams are competing in a staged exercise on Mercer Bend.
 Blue bands and names mark teammates. Orange bands and triangles mark opponents.
 
 WASD move    Mouse look    Left click fire    Right click aim    R reload
+V switches Auto and Single in the game. The counter holds 25 per reload.
 Shift sprint    Ctrl crouch or slide    Space jump or vault    I inspect
 Q tactical    E field upgrade    Tab scores    H toggle HUD    Esc pause/back
 Menus use mouse, arrows and Enter. Click either half of a setting to adjust.
@@ -18,7 +19,8 @@ Menus use mouse, arrows and Enter. Click either half of a setting to adjust.
 Gamepad
 Left and right sticks move and look. A jumps, B crouches, X reloads, Y inspects.
 Use LT to aim, RT to fire, LB for tactical, RB for field, L3 for sprint,
-View for scores and Menu to pause. D-pad, A and B navigate menus.
+View for scores and Menu to pause. D-pad right switches the in-game mode.
+D-pad, A and B navigate menus.
 
 Classes
 Runner gets decoy footsteps, squad stamina and a quicker return from sprint.

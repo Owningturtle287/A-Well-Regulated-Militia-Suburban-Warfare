@@ -33,11 +33,14 @@ var pitch=0.
 var eyes=1.59
 var aim=0.
 var kick=0.
+var punch=Vector2.ZERO
+var spring=Vector2.ZERO
 var cool=0.
 var loading=0.
 var duration=1.
-var clip=30
-var stock=120
+var single=false
+var clip=R.CAP
+var stock=R.STOCK
 var stride=0.
 var step=0.
 var inspect=0.
@@ -129,6 +132,8 @@ func spawn(p,safety):
 	cool=0.
 	aim=0.
 	kick=0.
+	punch=Vector2.ZERO
+	spring=Vector2.ZERO
 	velocity=Vector3.ZERO
 	collision_layer=2
 	visible=idx!=0
@@ -186,6 +191,8 @@ func tick(d):
 func act(d,c):
 	flinch=move_toward(flinch,0.,d*4.7)
 	kick=move_toward(kick,0.,d*9.)
+	spring+=(-punch*410.-spring*28.)*d
+	punch+=spring*d
 	cool-=d
 	ready_in-=d
 	sliding-=d
@@ -223,7 +230,11 @@ func act(d,c):
 		if !idx and !game.silent: game.sound.play("slide")
 	aim=move_toward(aim,1. if c.aim and !run and loading<=0 else 0.,d/R.ADS)
 	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,2.75,aim))
-	var hor=Vector3(velocity.x,0.,velocity.z).move_toward(wish*speed,(39. if is_on_floor() else 13.)*d)
+	var flat=Vector3(velocity.x,0.,velocity.z)
+	var rate=32. if wish.dot(flat)>=0. else 39.
+	if wish.is_zero_approx(): rate=42.
+	if run: rate=25.
+	var hor=flat.move_toward(wish*speed,(rate if is_on_floor() else 9.5)*d)
 	if sliding>0: hor=slide_vec*(4.2+sliding*7.8)
 	velocity.x=hor.x
 	velocity.z=hor.z
@@ -236,10 +247,10 @@ func act(d,c):
 			velocity.y=7.27
 			vault=1.
 	move_and_slide()
-	eyes=move_toward(eyes,.95 if crouching else 1.59,d*3.78)
+	eyes=lerpf(eyes,.95 if crouching else 1.59,1.-exp(-d*15.))
 	var dist=Vector2(velocity.x,velocity.z).length()*d
 	step-=dist
-	stride+=dist*2.08
+	if is_on_floor(): stride+=dist*PI/(1.86 if run else 1.48)
 	if step<=0 and dist>.003 and is_on_floor():
 		step=1.86 if run else 1.48
 		game.foot(position,team,idx,run)
@@ -264,6 +275,7 @@ func act(d,c):
 		clip-=1
 		cool=R.INTERVAL+maxf(-d,cool)
 		kick=1.
+		if !idx: spring+=Vector2(.51,.14*sin(clip*3.72))*(1.-.34*aim)
 		game.shoot(self)
 
 func hear(p,enemy,loud):

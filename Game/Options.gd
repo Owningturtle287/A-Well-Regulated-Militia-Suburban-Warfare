@@ -43,6 +43,11 @@ func load_options():
 		var val=file.get_value("game",key,cfg[key])
 		if typeof(val)!=typeof(cfg[key]): continue
 		if val is Array:
+			if key=="binds" and val.size()==15:
+				for free in [KEY_V,KEY_B,KEY_N,KEY_M,KEY_J,KEY_K,KEY_U,KEY_P,KEY_L,KEY_T,KEY_Z,KEY_Y,KEY_X,KEY_G,KEY_F,KEY_O]:
+					if free not in val:
+						val.append(free)
+						break
 			if val.size()!=cfg[key].size(): continue
 			var valid=true
 			var used=[]
@@ -138,10 +143,13 @@ func rebind(code):
 	binding=-1
 	save()
 
+var trigger_held=false
+
 func clear_input():
 	pressed.clear()
 	toggles.clear()
 	board=false
+	trigger_held=held(13)
 	filter_click=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (has_pad and Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.4)
 
 func held(i):
@@ -170,8 +178,15 @@ func commands(d):
 	if has_pad: axis+=stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	axis=axis.limit_length()
 	board=held(10)
-	if !held(13): filter_click=false
+	if pressed.has(15):
+		player.single=!player.single
+		if !silent: sound.play("latch",-5)
+		callout("Single" if player.single else "Auto")
+	var down=held(13)
+	if !down: filter_click=false
+	var fire=!filter_click and (pressed.has(13) or (down and (!player.single or !trigger_held)))
+	trigger_held=down
 	if axis.is_zero_approx(): toggles[4]=false
-	var c={"move":player.transform.basis*Vector3(axis.x,0,axis.y),"jump":pressed.has(6),"reload":pressed.has(7),"tactical":pressed.has(8),"field":pressed.has(9),"inspect":pressed.has(11),"aim":toggles.get(14,false) if cfg.toggleaim else held(14),"low":toggles.get(5,false) if cfg.togglelow else held(5),"sprint":toggles.get(4,false) if cfg.togglerun else held(4),"fire":!filter_click and (held(13) or pressed.has(13))}
+	var c={"move":player.transform.basis*Vector3(axis.x,0,axis.y),"jump":pressed.has(6),"reload":pressed.has(7),"tactical":pressed.has(8),"field":pressed.has(9),"inspect":pressed.has(11),"aim":toggles.get(14,false) if cfg.toggleaim else held(14),"low":toggles.get(5,false) if cfg.togglelow else held(5),"sprint":toggles.get(4,false) if cfg.togglerun else held(4),"fire":fire}
 	pressed.clear()
 	return c

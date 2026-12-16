@@ -241,8 +241,8 @@ func shoot(u):
 	var dir=(u.facing()+Vector3(random.randfn(0,spread),random.randfn(0,spread),random.randfn(0,spread))).normalized()
 	var hit=ray(origin,origin+dir*105.,3,[u.get_rid()])
 	if !silent:
-		if !u.idx: sound.play("rook",-3)
-		else: sound.spatial("rook",origin,-6)
+		if !u.idx: sound.play("report",-3)
+		else: sound.spatial("report",origin,-6)
 	noise(origin,u.team,29.)
 	if hit:
 		if hit.collider is Competitor:

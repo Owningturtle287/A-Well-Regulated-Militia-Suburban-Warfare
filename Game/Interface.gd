@@ -1,14 +1,15 @@
 extends Control
 const R=preload("res://Game/Rules.gd")
+const KEYART=preload("res://Art/AfterRain.jpg")
 const PREVIEW=preload("res://Game/Mercer.jpg")
 const FACE=preload("res://Game/Display.ttf")
-const INK=Color("101b23")
-const CHALK=Color("fff7e6")
-const GOLD=Color("ffb338")
-const SOFT=Color("c2ced0")
-const FAINT=Color("667884")
-const BLUE=Color("69def7")
-const RED=Color("ff795b")
+const INK=Color("0b1114")
+const CHALK=Color("ebece5")
+const GOLD=Color("e9b362")
+const SOFT=Color("b7c3c6")
+const FAINT=Color("5a6a6e")
+const BLUE=Color("73c4df")
+const RED=Color("ed755a")
 var g
 var focus=0
 var rows=[]
@@ -22,6 +23,8 @@ var height=900.
 var mid=Vector2(800,450)
 var last_pointer=Vector2.ZERO
 var moving_mark=0.
+var bottom_fade=GradientTexture2D.new()
+var band=GradientTexture1D.new()
 var pad_text=false
 
 func setup(game):
@@ -29,10 +32,16 @@ func setup(game):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	font=ThemeDB.fallback_font
+	bottom_fade.gradient=Gradient.new()
+	bottom_fade.gradient.colors=PackedColorArray([Color("03060800"),Color("030608c7")])
+	bottom_fade.fill_from=Vector2(.5,0)
+	bottom_fade.fill_to=Vector2(.5,1)
+	band.gradient=Gradient.new()
+	band.gradient.colors=PackedColorArray([Color("ebbd7348"),Color("edc58100")])
 	gradient=GradientTexture1D.new()
 	gradient.gradient=Gradient.new()
 	gradient.gradient.offsets=PackedFloat32Array([0.,.24,.51,.75,1.])
-	gradient.gradient.colors=PackedColorArray([Color("09121bf7"),Color("0d1823d5"),Color("0b142147"),Color("0b142109"),Color("0b14210a")])
+	gradient.gradient.colors=PackedColorArray([Color("05090bf8"),Color("080e11db"),Color("0b101247"),Color("0b101209"),Color("0b10120a")])
 
 func txt(x,y,s,px=23,col=CHALK,display=false,anchor=0,shadow=false):
 	var f=FACE if display else font
@@ -63,16 +72,17 @@ func row(x,y,w,h,title,action,val="",adjust=false,large=false):
 	rows.append({"rect":Rect2(x,y,w,h),"action":action,"cycle":adjust})
 	if selected:
 		target_y=y
-		bar(x,y,w,h,GOLD)
-		bar(x-10,y,4,h,GOLD)
+		bar(x,y,w,h,Color("242421ed"))
+		draw_texture_rect(band,Rect2(x,y,w,h),false)
+		bar(x,y,4,h,GOLD)
 	else:
-		bar(x,y,w,h,Color("0c1821a8"))
+		bar(x,y,w,h,Color("090e11a8"))
 		bar(x,y+h-1,w,1,Color("94a7ad4d"))
-	var col=INK if selected else CHALK
+	var col=GOLD if selected else CHALK
 	var px=35 if large else 23
 	txt(x+22,y+h*.5+px*.34,title.to_upper() if large else title,px,col,large)
 	if val!="":
-		txt(x+w-24,y+h*.5+8,("‹   "+str(val)+"   ›") if adjust else str(val),23,INK if selected else GOLD,false,1)
+		txt(x+w-24,y+h*.5+8,("‹   "+str(val)+"   ›") if adjust else str(val),23,CHALK if selected else SOFT,false,1)
 	elif large:
 		txt(x+w-26,y+h*.5+10,"›",36,col,false,1)
 
@@ -105,30 +115,69 @@ func bottom(back=true):
 	else:
 		txt(90,858,"↑ ↓   Navigate       Enter   Select       Esc   Back" if back else "↑ ↓   Navigate       Enter   Select",19,SOFT)
 
+func spaced(x,y,s,px,track,col):
+	for c in s:
+		txt(x,y,c,px,col,true)
+		x+=FACE.get_string_size(c,0,-1,px).x+track
+
+func backdrop():
+	var box=Rect2(-origin/scale_ui,size/scale_ui)
+	var src=KEYART.get_size()
+	var region=box.size/maxf(box.size.x/src.x,box.size.y/src.y)
+	draw_texture_rect_region(KEYART,box,Rect2((src-region)*Vector2(.42,.14),region))
+	var t=0. if g.cfg.reduce else g.time
+	var start=box.position+box.size*.423
+	var w=box.size.x*.174
+	# Fine intermittent streaks over the open space between the door and the portrait.
+	for i in 118:
+		var x=fposmod(i*73.94,w)
+		var h=fposmod(i*212.7+t*(395.+i%9*45),box.size.y)
+		var a=start+Vector2(x,box.size.y*-.423+h)
+		var fade=sin(PI*x/w)*sin(PI*h/box.size.y)
+		draw_line(a,a+Vector2(-.9,7+i%19),Color(.73,.85,.92,fade*.14),1,true)
+	draw_texture_rect(bottom_fade,Rect2(box.position.x,box.end.y-box.size.y*.26,box.size.x,box.size.y*.26),false)
+
 func title():
-	shade()
-	bar(88,140,51,6,GOLD)
-	txt(87,196,"A  WELL  REGULATED  MILITIA",36,CHALK,true)
-	txt(80,326,"SUBURBAN",155,CHALK,true)
-	txt(80,453,"WARFARE",155,CHALK,true)
-	var y=523
+	var x=97
+	# The roofline is also used as the focus pointer.
+	for j in 2:
+		var a=Vector2(x,147+j*10)
+		draw_polyline(PackedVector2Array([a,a+Vector2(19,-11),a+Vector2(38,0)]),GOLD,4,true)
+	bar(157,130,1,31,Color("a6a79880"))
+	spaced(180,153,"A WELL REGULATED MILITIA",23,4.1,CHALK)
+	var top="SUBURBAN"
+	var lower="WARFARE"
+	var px=150
+	var tracking=(FACE.get_string_size(top,0,-1,px).x-FACE.get_string_size(lower,0,-1,px).x)/6.
+	txt(x-7,298,top,px,CHALK,true)
+	spaced(x-7,415,lower,px,tracking-2.7,CHALK)
+	bar(x,453,559,1,Color("b7c3c65a"))
+	bar(x,452,54,3,GOLD)
+	var y=520
 	for i in 5:
 		var t=["Play","Classes","Settings","Credits","Quit to Desktop"][i]
-		rows.append({"rect":Rect2(81,y-32,423,52),"action":t,"cycle":false})
+		var rect=Rect2(x,y-27,421,51)
+		rows.append({"rect":rect,"action":t,"cycle":false})
 		if focus==i:
 			target_y=y
-			txt(131,y+6,t.to_upper(),40,GOLD,true)
-		else: txt(128,y+5,t.to_upper(),34,CHALK,true)
-		y+=56
+			draw_texture_rect(band,rect,false)
+			spaced(x+29,y+9,t.to_upper(),31,2.5,CHALK)
+			var a=Vector2(x+321,y-2)
+			draw_polyline(PackedVector2Array([a-Vector2(6,7),a,a+Vector2(-6,7)]),GOLD,2,true)
+		else: spaced(x+29,y+8,t.to_upper(),26,2.3,SOFT)
+		y+=55
 	if moving_mark==0 or g.cfg.reduce: moving_mark=target_y
 	moving_mark=lerpf(moving_mark,float(target_y),.34)
-	bar(89,moving_mark-11,24,5,GOLD)
-	bar(88,822,316,1,FAINT)
-	txt(89,858,"OFFLINE    /    4 V 4     +     CPU",21,SOFT,true)
-	bar(1220,795,303,62,Color("0c1821cb"))
-	stripe(1240,833,27)
-	txt(1290,835,"MERCER  BEND",26,CHALK,true)
-	txt(1502,835,"01",26,GOLD,true,1)
+	bar(x,moving_mark-27,4,51,GOLD)
+	var right=1600.-x
+	bar(x,807,right-x,1,Color("b7c3c648"))
+	txt(x,851,"D-PAD" if g.has_pad else "↑  ↓",20,GOLD)
+	txt(x+73,851,"Navigate",19,SOFT)
+	txt(x+210,851,"A" if g.has_pad else "ENTER",20,GOLD,true)
+	txt(x+276,851,"Select",19,SOFT)
+	txt(right-183,851,"MERCER  BEND",22,CHALK,true,1)
+	bar(right-161,835,1,19,FAINT)
+	txt(right,851,"OFFLINE    /    4 V 4",21,GOLD,true,1)
 
 func lobby():
 	shade(1.04)
@@ -146,7 +195,7 @@ func lobby():
 	for team in 2:
 		var y=187+team*291
 		var col=BLUE if !team else RED
-		bar(1100,y,412,258,Color("0c1821ef"))
+		bar(1100,y,412,258,Color("090e11ef"))
 		bar(1100,y,5,58,col)
 		txt(1126,y+39,R.TEAM[team],31,col,true)
 		txt(1488,y+39,"4 / 4",21,SOFT,false,1)
@@ -160,7 +209,7 @@ func lobby():
 
 func classes():
 	shade(1.17)
-	header("Classes","Rook     /     Primary")
+	header("Classes","Ruger 10/22     /     Primary")
 	row(90,226,490,67,"Class","Class",R.CLASSES[g.cfg.selection],true)
 	var data=g.chosen()
 	for i in 4: row(90,310+62*i,490,58,R.SLOTS[i],"Slot"+str(i),R.ITEMS[i][data[i]],true)
@@ -168,7 +217,7 @@ func classes():
 	row(90,653,490,65,"Save & Back","Save","",false,true)
 	txt(90,758,"Edits create or update Custom.",20,SOFT)
 	if g.menu_orig=="Pause": txt(90,791,"Changes apply on your next spawn.",21,GOLD)
-	bar(685,645,810,151,Color("0e1b24ee"))
+	bar(685,645,810,151,Color("090e11ee"))
 	var index=clampi(focus-1,0,3)
 	txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
 	txt(714,726,R.notes(index,data[index]),22)
@@ -188,8 +237,8 @@ func settings():
 		for j in 8:
 			var i=j+8*(g.page-4)
 			if i<R.KEYS.size(): row(90,310+j*54,710,51,R.KEYS[i],"Key"+str(i),g.label(i) if g.binding!=i else "Press a key or mouse button")
-			else: row(90,310+j*54,710,51,"Reset all bindings","Restore")
-	row(90,756,710,54,"Back","Back")
+			if g.page==5: row(90,756,340,54,"Reset all bindings","Restore")
+	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
 	bar(x,233,51,5,GOLD)
 	txt(x,294,"ACTIVE GRAPHICS ADAPTER",37,CHALK,true)
@@ -212,6 +261,7 @@ func settings():
 	txt(x,609,"LT   Aim      RT   Fire      X   Reload      Y   Inspect",20,SOFT)
 	txt(x,647,"LB   Tactical      RB   Field      L3   Sprint",20,SOFT)
 	txt(x,685,"A   Jump      B   Crouch      View   Scores",20,SOFT)
+	txt(x,723,"D-pad right   Fire mode",20,SOFT)
 	txt(x,767,"Use ‹  › or the arrow keys to adjust.",21,GOLD)
 	bottom()
 	if g.deadline>0:
@@ -231,8 +281,8 @@ func overlay_menu():
 		header("Paused","Mercer Bend     /     Team Deathmatch")
 		actions=["Resume","Classes","Settings","Return to Lobby","Quit to Desktop"]
 		txt(889,259,"FIELD CONTROLS",39,GOLD,true)
-		for i in 8:
-			var j=[13,14,4,5,6,7,8,9][i]
+		for i in 9:
+			var j=[13,14,15,4,5,6,7,8,9][i]
 			txt(890,319+48*i,R.KEYS[j],24)
 			txt(1330,319+48*i,g.label(j),24,GOLD,false,1)
 	elif g.mode=="Exit":
@@ -242,10 +292,10 @@ func overlay_menu():
 		header("Credits","A Well Regulated Militia")
 		txt(90,277,"SUBURBAN WARFARE",56,CHALK,true)
 		txt(90,333,"An original offline exercise set on a fictional, evacuated block.",23)
-		txt(90,391,"Game design, original 3D art, code and audio    /    Codex",22,SOFT)
+		txt(90,391,"Original score     /     After the Sirens",22,SOFT)
 		txt(90,432,"Godot Engine 4.7.2    /    Godot contributors",22,SOFT)
 		txt(90,473,"Barlow Condensed    /    Jeremy Tribby and contributors",22,SOFT)
-		txt(90,514,"See the included credits and license notices for details.",22,SOFT)
+		txt(90,514,"Character assets    /    MakeHuman, MPFB, MRT and Cortu Johnstone",22,SOFT)
 		row(90,647,436,66,"Back","Back","",false,true)
 	for i in actions.size(): row(90,249+83*i,457,72,actions[i],actions[i],"",false,true)
 	bottom()
@@ -258,7 +308,7 @@ func scoreboard(results):
 	for t in 2:
 		var x=95+725*t
 		var col=BLUE if !t else RED
-		bar(x,222,685,372,Color("10202aef"))
+		bar(x,222,685,372,Color("0b1114ef"))
 		bar(x,222,685,4,col)
 		txt(x+28,295,R.TEAM[t],54,col,true)
 		txt(x+647,295,g.scores[t],61,col,true,1)
@@ -325,7 +375,9 @@ func hud():
 		bar(56,h+56,248*p.hp/100.,7,RED if p.hp<35 else CHALK)
 		bar(56,h+70,248*p.energy/R.ENDURANCE,4,GOLD)
 		bar(x,h-30,316,115,Color(INK,contrast))
-		txt(x+16,h+5,"ROOK",26,SOFT,true)
+		txt(x+16,h-3,"10/22",24,CHALK,true)
+		var mode_key="D-R" if g.has_pad else g.label(15)
+		txt(x+16,h+17,("SINGLE" if p.single else "AUTO")+"    ["+mode_key+"]",18,GOLD,true)
 		txt(x+221,h+16,"%02d"%p.clip,50,GOLD if p.clip<=7 else CHALK,true,1)
 		txt(x+294,h+14,"/  "+str(p.stock),26,SOFT,true,1)
 		bar(x+17,h+25,281,1,FAINT)
@@ -344,7 +396,7 @@ func hud():
 				var col=GOLD if g.cfg.contrast else RED
 				draw_colored_polygon(PackedVector2Array([q+Vector2(-7,-6),q+Vector2(7,-6),q+Vector2(0,4)]),col)
 	var x=mid.x
-	bar(x-152,27,304,57,Color("101b23df"))
+	bar(x-152,27,304,57,Color("0b1114df"))
 	txt(x,65,clock_text(),31,CHALK,true,.5)
 	for t in 2:
 		var cx=x-101+202*t
@@ -355,7 +407,7 @@ func hud():
 	for i in g.feed.size():
 		var item=g.feed[i]
 		var y=106+i*33
-		bar(39,y-22,230,31,Color("101b23bb"))
+		bar(39,y-22,230,31,Color("0b1114bb"))
 		txt(55,y,R.NAMES[item.a],19,BLUE if item.a<4 else RED)
 		txt(151,y,"›",23,SOFT)
 		txt(183,y,R.NAMES[item.b],19,BLUE if item.b<4 else RED)
@@ -376,6 +428,7 @@ func _draw():
 	height=size.y/scale_ui
 	mid=Vector2(width,height)*.5
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
+	if g.mode in ["Main","Credits","Exit"] or (g.mode=="Settings" and g.settings_return=="Main"): backdrop()
 	match g.mode:
 		"Main": title()
 		"Lobby": lobby()

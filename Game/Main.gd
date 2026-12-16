@@ -21,7 +21,15 @@ var harness
 var axis_delay=0.
 var last_trigger=false
 var sway=Vector2.ZERO
+const STAGE=Vector3(290,0,0)
+var studio
 var lobby_light
+var camera_roll=0.
+var height_lag=0.
+var settle=0.
+var step_intensity=0.
+var previous_ground=0.
+var body_speed=0.
 var saved_camera=Transform3D.IDENTITY
 var saved_fov=60.
 var review_camera=false
@@ -48,19 +56,42 @@ func _ready():
 	sound.setup(self)
 	get_window().min_size=Vector2i(840,480)
 	arms=Rig.new(cam)
-	arms.rook(cam,chosen()[3],true,true)
+	arms.equip(cam,chosen()[3],true)
+	studio=Node3D.new()
+	add_child(studio)
+	var cyclorama=MeshInstance3D.new()
+	studio.add_child(cyclorama)
+	cyclorama.mesh=QuadMesh.new()
+	cyclorama.mesh.size=Vector2(18,10)
+	cyclorama.position=STAGE+Vector3(-2.8,.92,18.4)
+	cyclorama.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cyclorama.material_override=ShaderMaterial.new()
+	cyclorama.material_override.shader=preload("res://Game/Stage.gdshader")
+	var floor_mesh=MeshInstance3D.new()
+	studio.add_child(floor_mesh)
+	floor_mesh.mesh=PlaneMesh.new()
+	floor_mesh.mesh.size=Vector2(12,9)
+	floor_mesh.position=STAGE+Vector3(-2.8,.01,16.9)
+	floor_mesh.material_override=StandardMaterial3D.new()
+	floor_mesh.material_override.albedo_color=Color("1e2528")
+	floor_mesh.material_override.roughness=.69
 	display=Node3D.new()
 	add_child(display)
-	display.position=Vector3(-2.85,.05,16.9)
+	display.position=STAGE+Vector3(-2.85,.017,16.9)
 	display.rotation.y=.31
 	avatar=Rig.new(display)
 	avatar.person(0,chosen()[3])
-	lobby_light=world.lamp(Vector3(-3.45,2.25,15.58),"ffe2ad",3.6,1.34)
+	lobby_light=world.lamp(STAGE+Vector3(-4.07,2.52,15.69),"ffdcba",4.5,.87)
+	lobby_light.shadow_enabled=false
+	lobby_light.shadow_bias=.032
+	var rim=world.lamp(STAGE+Vector3(-2.05,2.21,17.54),"aad9ff",3.,1.12)
+	var rim2=world.lamp(STAGE+Vector3(-3.85,1.47,17.55),"ffba77",2.35,.48)
+	for lamp in [lobby_light,rim,rim2]: lamp.reparent(studio)
 	preview=Node3D.new()
 	add_child(preview)
-	preview.position=Vector3(-.25,1.53,19.76)
+	preview.position=STAGE+Vector3(-3.135,1.35,16.89)
 	demo=Rig.new(preview)
-	demo.rook(preview,chosen()[3],false,true)
+	demo.equip(preview,chosen()[3])
 	ui=UI.new()
 	add_child(ui)
 	ui.setup(self)
@@ -72,15 +103,22 @@ func _ready():
 		harness.start(self,args)
 
 func player_spawned():
-	if arms.finish!=player.kit[3]: arms.rook(cam,player.kit[3],true,true)
+	camera_roll=0.
+	height_lag=0.
+	settle=0.
+	step_intensity=0.
+	body_speed=0.
+	previous_ground=player.position.y
+	sway=Vector2.ZERO
+	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
 	clear_input()
 	award_time=0.
 
 func refresh_style():
 	var finish=chosen()[3]
-	if demo.finish!=finish: demo.rook(preview,finish,false,true)
+	if demo.finish!=finish: demo.equip(preview,finish)
 	if avatar.finish!=finish:
-		avatar.rook(avatar.chest,finish)
+		avatar.equip(avatar.chest,finish)
 		avatar.carry()
 
 func change(next):
@@ -100,10 +138,9 @@ func change(next):
 		tilt=0.
 	if next in ["Intro","Lobby","Main"]: hide_roster()
 	if next=="Intro":
-		sound.count=0
-		sound.beat=0.
 		intro=3.4
 	mode=next
+	cam.cull_mask=0 if mode in ["Main","Credits","Exit"] or (mode=="Settings" and settings_return=="Main") else 1048575
 	mode_time=0.
 	rotating=false
 	binding=-1
@@ -114,7 +151,9 @@ func change(next):
 	ui.target_y=-1
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if mode=="Match" and !automation else Input.MOUSE_MODE_VISIBLE
 	display.visible=mode=="Lobby"
-	lobby_light.visible=display.visible
+	studio.visible=mode in ["Lobby","Classes"]
+	lobby_light.visible=studio.visible
+	lobby_light.light_energy=1.20 if mode=="Lobby" else 1.52
 	preview.visible=mode=="Classes"
 	arms.prop.visible=mode=="Match"
 	if mode in ["Classes","Lobby"]: refresh_style()
@@ -144,7 +183,10 @@ func activate(action,dir=1):
 		"Classes","Settings","Credits": change(action)
 		"Back","Cancel","Resume": back()
 		"Quit to Desktop": change("Exit")
-		"Quit": get_tree().quit()
+		"Quit":
+			sound.stop_all()
+			await get_tree().create_timer(.09).timeout
+			get_tree().quit()
 		"Difficulty":
 			cfg.difficulty=posmod(cfg.difficulty+dir,3)
 			save()
@@ -221,7 +263,7 @@ func _input(e):
 		return
 	if mode=="Match":
 		var i=cfg.binds.find(code)
-		if pad_button: i={JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
+		if pad_button: i={JOY_BUTTON_DPAD_RIGHT:15,JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
 		if i>=0:
 			pressed[i]=true
 			toggles[i]=!toggles.get(i,false)
@@ -253,47 +295,64 @@ func update_view(d):
 	match mode:
 		"Main","Credits","Exit":
 			frame_camera(Vector3(-4.0+drift,1.32,13.19),Vector3(-3.16,2.59,-10),46.)
-			if mode_time>1.1 and !world.porch.visible:
-				world.porch.visible=true
-				sound.play("click",-8)
+
 		"Lobby":
-			frame_camera(Vector3(-2.5,1.43,14.03),Vector3(-2.82,1.05,16.9),46.)
+			frame_camera(STAGE+Vector3(-2.5,1.38,14.32),STAGE+Vector3(-2.82,.976,16.9),46.)
 			avatar.animate(time,d,0.,false,-.097,0.,0.,false)
-			display.rotation.y=.39+drift
+			display.rotation.y=.215+drift
 		"Classes":
-			frame_camera(Vector3(.155,2.10,18.01),Vector3(.156,1.42,19.76),43.)
-			preview.rotation=Vector3(tilt,PI*.5+angle,.06)
+			frame_camera(STAGE+Vector3(-2.775,1.55,15.37),STAGE+Vector3(-2.775,1.32,16.89),43.)
+			preview.rotation=Vector3(tilt,PI*.5+angle+.04+drift,.045)
 			if has_pad:
 				angle+=Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X)*d*2.2
 		"Intro":
 			frame_camera(Vector3(-27+(0. if cfg.reduce else mode_time*3.9),3.05,2.75),Vector3(6,1.56,-4),61.)
 		"Match":
 			var u=player
-			var move=minf(1.,Vector2(u.velocity.x,u.velocity.z).length()*.21)
-			var bob=.0 if cfg.reduce or !cfg.bob else sin(u.stride*2.)*.023*move
-			var jolt=0. if cfg.reduce or !cfg.shake else u.flinch*.031+u.kick*.006
-			cam.position=u.eye()+Vector3.UP*(bob-.71 if u.hp<=0 else bob)
-			cam.rotation=Vector3(u.pitch+jolt,u.rotation.y,-jolt*.47)
-			cam.fov=rad_to_deg(2.*atan(tan(deg_to_rad(cfg.fov*.5))*.5625))*(1.-u.aim*.25)
+			var grounded=u.is_on_floor()
+			var frame=1.-exp(-d*12.)
+			var motion=0. if cfg.reduce else 1.
+			var ads=smoothstep(0.,1.,u.aim)
+			var speed=Vector2(u.velocity.x,u.velocity.z).length()
+			var move=minf(1.,speed*.21)
+			step_intensity=lerpf(step_intensity,move if grounded else 0.,frame)
+			var weight=step_intensity*motion*(1.-ads*.67) if cfg.bob else 0.
+			var wave=sin(u.stride)*weight
+			var bob=-cos(u.stride*2.)*.014*weight
+			var breath=sin(time*1.93)*.0027*motion*(1.-ads*.72)
+			var lateral=u.velocity.dot(u.transform.basis.x)
+			camera_roll=lerpf(camera_roll,lateral*.0036*motion,frame)
+			if grounded and body_speed< -2.2: settle=minf(.086,-body_speed*.011)
+			body_speed=u.velocity.y
+			settle=lerpf(settle,0.,1.-exp(-d*14.))
+			if grounded and absf(previous_ground-u.position.y)<.42: height_lag+=previous_ground-u.position.y
+			previous_ground=u.position.y
+			height_lag=lerpf(height_lag,0.,frame)
+			var recoil=u.punch if cfg.shake and !cfg.reduce else Vector2.ZERO
+			var jolt=0. if cfg.reduce or !cfg.shake else u.flinch*.029
+			cam.position=u.eye()+u.transform.basis.x*(wave*.017)+Vector3.UP*(bob+breath+motion*(height_lag-settle)-(.71 if u.hp<=0 else 0.))
+			cam.rotation=Vector3(u.pitch+jolt+recoil.x,u.rotation.y+recoil.y,-jolt*.43-camera_roll+wave*.005)
+			arms.lean=lerpf(arms.lean,1. if u.sprinting else 0.,1.-exp(-d*10.))
+			var running=arms.lean
+			var field=cfg.fov+running*motion*4.2
+			cam.fov=rad_to_deg(2.*atan(tan(deg_to_rad(field*.5))*.5625))*(1.-ads*.22)
 			var gun=arms.prop
 			gun.visible=u.hp>0
 			var reload_arc=sin(PI*u.loading/u.duration)
 			var check=sin(PI*u.inspect/1.82)
-			var running=1. if u.sprinting else 0.
-			arms.lean=move_toward(arms.lean,running,d*5.4)
-			running=arms.lean
-			var wave=sin(u.stride)*move*(0. if cfg.reduce else 1.)
-			var normal=Vector3(.237+wave*.016,-.235+bob,-.55)
-			var pos=normal.lerp(Vector3(0,-.147,-.587),u.aim)
-			pos+=Vector3(-check*.205-running*.075,-reload_arc*.08-running*.09+check*.092-u.vault*.105,u.kick*.048+check*.018)
-			var scale_factor=.222
+			var framing=tan(deg_to_rad(cfg.fov*.5))
+			var normal=Vector3(.176*framing+wave*.011,-.147*framing+bob*.61+breath,-.46)
+			var pos=normal.lerp(Vector3(0,-.0505,-.515),ads)
+			pos+=Vector3(-check*.173-running*.076-lateral*.0016*motion*(1.-ads),-reload_arc*.033-running*.083+check*.17-u.vault*.1-settle*.33*motion,u.kick*.033-check*.192)
+			var scale_factor=.235
 			gun.scale=Vector3.ONE*scale_factor
 			gun.position=pos*scale_factor
-			sway=sway.lerp(Vector2.ZERO,1.-exp(-d*11.))
-			gun.rotation=Vector3(u.kick*.049+reload_arc*.31-.35*running-sway.y*.44, (.15+wave*.018)*(1.-u.aim)+running*.52+check*1.18-sway.x*.51,-.06*(1.-u.aim)+reload_arc*.86+check*.31)
-			arms.wrist.position=Vector3(.074,-.31,.2)*reload_arc
-			arms.insert.position.y=-maxf(0.,reload_arc-.42)*.54
-			arms.flash.visible=!cfg.dim and u.kick>.69
+			sway=sway.lerp(Vector2.ZERO,1.-exp(-d*13.))
+			var inertia=sway*motion*(1.-ads*.76)
+			gun.rotation=Vector3(.082*(1.-ads)+u.kick*.031+recoil.x*.65+reload_arc*.34-.31*running-inertia.y*.51, (.15+wave*.017)*(1.-ads)+running*.57+check*1.33-inertia.x*.58,-.055*(1.-ads)+reload_arc*.83+check*.30+camera_roll)
+			arms.wrist.position=Vector3(.072,-.24,.16)*reload_arc
+			arms.insert.position.y=-maxf(0.,reload_arc-.42)*.37
+			arms.flash.visible=!cfg.dim and u.kick>.73
 		"Results": frame_camera(Vector3(-9,4.2,6),Vector3(5,1,-14),55.)
 
 func _process(d):

@@ -4,44 +4,50 @@ const ROOF="3c4350"
 const IRON="263441"
 const TILE="3486ac"
 const WOOD="a46b47"
-const LEAF=["659045","8d9c45","4e793c","416e44","a9ae50"]
+const LEAF=["57703b","6a7643","425d35","35523b","7e814b"]
 var sun
 var porch
+var growth=RandomNumberGenerator.new()
+var clumps={}
+var fronds
 
 func build():
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	var sky=Sky.new()
-	var sm=ProceduralSkyMaterial.new()
-	sm.sky_top_color=Color("4775a3")
-	sm.sky_horizon_color=Color("ffe5bd")
-	sm.sky_curve=.24
-	sm.ground_horizon_color=Color("d3b999")
-	sm.ground_bottom_color=Color("6b849c")
+	var sm=ShaderMaterial.new()
+	sm.shader=preload("res://Game/Overcast.gdshader")
+	var faded=ShaderMaterial.new()
+	faded.shader=preload("res://Game/Weather.gdshader")
+	mats[0]=faded
+	fronds=ShaderMaterial.new()
+	fronds.shader=preload("res://Game/Grove.gdshader")
+	fronds.set_shader_parameter("leaves",preload("res://Art/Canopy.webp"))
+	growth.seed=7211
 	sky.sky_material=sm
 	env.sky=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("afceff")
-	env.ambient_light_energy=.47
+	env.ambient_light_color=Color("afccef")
+	env.ambient_light_energy=.53
 	env.tonemap_mode=Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure=.84
 	env.tonemap_white=4.0
 	env.fog_enabled=true
-	env.fog_light_color=Color("f5dab8")
-	env.fog_density=.0015
+	env.fog_light_color=Color("9fb6c9")
+	env.fog_density=.0051
 	env.fog_sky_affect=.12
 	owner_node.get_world_3d().environment=env
 	sun=DirectionalLight3D.new()
 	owner_node.add_child(sun)
-	sun.position=Vector3(36,21,22)
+	sun.position=Vector3(38,13,19)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ffdb9b")
-	sun.light_energy=1.00
+	sun.light_color=Color("ffe5c6")
+	sun.light_energy=.51
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=82.
 	sun.shadow_bias=.035
 	sun.shadow_normal_bias=1.2
-	box(Vector3(0,-.144,0),Vector3(220,.28,200),"73904d",true)
+	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true)
 	road()
 	yellow()
 	blue()
@@ -51,6 +57,12 @@ func build():
 	gardens()
 	distance()
 	flush()
+	for batch in clumps.values():
+		var mi=MeshInstance3D.new()
+		owner_node.add_child(mi)
+		mi.mesh=batch.commit()
+		mi.material_override=fronds
+	clumps.clear()
 
 func road():
 	for i in range(-16,17):
@@ -135,7 +147,7 @@ func stoop(x,z,side):
 	letters("1476",Vector3(x,2.88,z+side*2.414),.26,0 if side==1 else PI,IRON)
 
 func yellow():
-	var c="efb847"
+	var c="ddae58"
 	for z in [-10,-24]:
 		var side=1 if z==-10 else -1
 		var dx=3 if side==1 else 6
@@ -374,7 +386,30 @@ func fences():
 		primitive(2,p+Vector3.UP*1.43,Vector3(6.09,.054,6.09),"4389ab",Vector3.ZERO,1)
 		wall(p+Vector3.UP*.7,Vector3(5.71,1.4,5.71))
 
+func foliage(pos,r,color,count):
+	var cell=Vector2i(floori(pos.x/17.),floori(pos.z/17.))
+	if !clumps.has(cell):
+		var leaf=SurfaceTool.new()
+		leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
+		clumps[cell]=leaf
+	var st=clumps[cell]
+	for i in count:
+		var phi=growth.randf()*TAU
+		var ang=growth.randf_range(-.78,.91)
+		var v=Vector3(cos(phi)*cos(ang),sin(ang),sin(phi)*cos(ang))
+		var c=pos+v*r*growth.randf_range(.36,.89)
+		var norm=(v+Vector3.UP*.43).normalized()
+		var x=norm.cross(Vector3.UP).normalized().rotated(norm,phi)*r*growth.randf_range(.41,.8)
+		var y=x.cross(norm)
+		var shade=Color(color).darkened(.21-ang*.17)
+		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			st.set_color(shade)
+			st.set_normal(norm)
+			st.set_uv(uv)
+			st.add_vertex(c+x*(uv.x*2.-1.)+y*(uv.y*2.-1.))
+
 func hedge(p,r):
+	foliage(p+Vector3.UP*r*.56,r*.59,LEAF[2],15)
 	ball(p+Vector3.UP*r*.44,Vector3(1.24,.96,1.12)*r,LEAF[rng.randi()%5])
 	for i in 4: ball(p+Vector3(rng.randf()-.5,.72,rng.randf()-.5)*r,Vector3.ONE*r*.52,LEAF[i],3)
 
@@ -387,11 +422,13 @@ func tree(x,z,r,far=false):
 		var a=Vector3(cos(i*2.4),0,sin(i*2.4))
 		var q=p+(a*rng.randf_range(1.,3.)+Vector3.UP*rng.randf_range(5.4,8.1))*r
 		rod(p+Vector3.UP*2.34*r,q,.15*r,"685247")
-		ball(q,Vector3(5.,4.8,4.89)*r,Color(LEAF[(tint+i%2)%5]).darkened(rng.randf()*.18))
+		var color=Color(LEAF[(tint+i%2)%5]).darkened(rng.randf()*.18)
+		ball(q,Vector3(3.4,3.1,3.4)*r,color.darkened(.26))
+		foliage(q,2.46*r,color,11 if far else 22)
 		if !far:
 			for j in 4:
-				ball(q+Vector3(rng.randfn(0,1.23),rng.randfn(.95,1.12),rng.randfn(0,1.25))*r,Vector3.ONE*r*2.55,LEAF[(tint+j)%5],3)
-	ball(p+Vector3.UP*8.4*r,Vector3(5.9,4.5,5.9)*r,LEAF[tint])
+				foliage(q+Vector3(rng.randfn(0,1.23),rng.randfn(.95,1.12),rng.randfn(0,1.25))*r,1.31*r,LEAF[(tint+j)%5],7)
+	foliage(p+Vector3.UP*8.4*r,2.97*r,LEAF[tint],22)
 
 func gardens():
 	mail(6.7,-7.9,1476,1)
@@ -400,7 +437,7 @@ func gardens():
 		tree(p.x,p.z,rng.randf_range(.84,1.24))
 	for i in [-1.8,-.4,6.2,7.6,9.,10.4]:
 		hedge(Vector3(i,0,-9),1.25)
-		for j in 8: ball(Vector3(i+rng.randf()-.5,rng.randf_range(.62,1.17),-8.44),Vector3.ONE*.21,["d66638","ffb565","f1d2ab"][j%3],3)
+		for j in 8: ball(Vector3(i+rng.randf()-.5,rng.randf_range(.62,1.17),-8.44),Vector3.ONE*.105,["d66638","ffb565","f1d2ab"][j%3],3)
 	for p in [Vector3(2.44,0,8),Vector3(-9,0,-7.66),Vector3(-25,0,7),Vector3(27,0,-10),Vector3(43,0,8),Vector3(-47,0,-7),Vector3(13,0,-21),Vector3(-16,0,28)]:
 		box(p+Vector3.UP*.63,Vector3(.87,1.26,.89),"285d76",true)
 		box(p+Vector3.UP*1.29,Vector3(.93,.12,.98),"2d4352")

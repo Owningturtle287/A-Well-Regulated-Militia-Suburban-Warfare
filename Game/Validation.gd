@@ -28,12 +28,19 @@ func capture():
 	await shot("Main")
 	g.ui.hide()
 	g.review_camera=true
+	g.cam.cull_mask=1048575
 	g.frame_camera(Vector3(-24,5,1),Vector3(2,1,-5),52.)
 	await shot("Preview")
 	g.review_camera=false
 	g.ui.show()
 	g.activate("Play")
 	await shot("Lobby")
+	g.ui.hide()
+	g.review_camera=true
+	g.frame_camera(g.STAGE+Vector3(-3.16,1.65,15.52),g.STAGE+Vector3(-2.86,1.447,16.9),37.)
+	await shot("Lake")
+	g.review_camera=false
+	g.ui.show()
 	g.activate("Classes")
 	await shot("Classes")
 	g.back()
@@ -58,7 +65,12 @@ func capture():
 	g.units[6].rotation.y=2.82
 	g.units[5].position=Vector3(7.5,.1,-2.9)
 	g.units[5].rotation.y=1.85
+	for u in g.units:
+		if u.idx: u.rig.animate(1.,.1,2.,false,0.,0.,0.,false)
 	await shot("Street")
+	p.inspect=.91
+	await shot("Inspect")
+	p.inspect=0.
 	p.aim=1.
 	await shot("Aim")
 	p.aim=0.

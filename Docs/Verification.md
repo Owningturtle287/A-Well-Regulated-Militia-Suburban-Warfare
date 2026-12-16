@@ -1,33 +1,25 @@
 # Preview verification
 
-## Local tests
+## Simulation
 
-The engine build is Godot 4.7.2.stable.official.ed1daf0bf. This is a native Windows x64 release export. The Linux host ran the exported PCK with the same version of Godot. The desktop workflow runs a separate native Windows export. Consult its job log for that specific ZIP.
-
-The test harness uses a dedicated preferences file. It checks startup and roster size, the two presets, Custom on disk, entry and return paths, inactive intro, one-time skip, pause, deferred class application, friendly fire, assists, duplicate hits, respawn cooldowns, Veil, Echo, score limit, single result transition, rematch cleanup and timeout draw. It substitutes AI for the player's inputs in the long simulation.
-
-The first three regular-difficulty sessions of the Linux pack test had the following results. These are simulations, not human play sessions. Physics, scheduling and platform differences can change the exact scores.
+Godot 4.7.2 stable, ed1daf0bf. A local run of the exported game pack used a fixed 60 Hz physics step and a seeded AI stand-in for the human. Objectives included first contact, score and time limits, duplicate eliminations, assists, respawn protection, class persistence, pause and rematches. Three sessions finished without a test failure. Results can vary with platform and scheduling.
 
 | Session | Lake | Grove | First contact | Duration | Deaths within 3 s of spawn |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Runner | 35 | 40 | 5.50 s | 109.62 s | 3 |
-| Anchor | 40 | 34 | 5.45 s | 105.15 s | 3 |
-| Custom | 40 | 33 | 5.33 s | 105.30 s | 6 |
+| Runner | 40 | 35 | 5.50 s | 98.63 s | 4 |
+| Anchor | 40 | 38 | 5.45 s | 106.12 s | 2 |
+| Custom | 40 | 28 | 5.47 s | 102.67 s | 5 |
 
-Earlier first contact was 3.5–3.6 s. Starts moved about 10 m farther from center and AI now walks for the first 1.25 seconds. The 2-second respawn remains. The spawn selector now penalizes nearby enemies out to 14 m. Early deaths still occur. Navigation uses a ground-level grid so the upstairs room is primarily for the human. CPUs may briefly congest at gates.
+All 27 integration checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.307 m in the first second at all three rates. The suite covers music and rain startup, keyboard and pointer navigation, movement, aim, fire modes, reloading, tactical and field abilities, pause and resume, both stair directions, building exits, VSync preferences, display rollback and preference recovery.
 
-The input suite uses simulated events and a fixed 60 Hz physics step. All 23 checks passed at 30, 60 and 120 simulated render frames per second. Walking from rest covered 4.367 m in the first second at each rate. Tests include sprint, slide, jump, aim, continuous fire, interrupted and complete reloads, Echo, Rally, pause, resume, entry to the kitchen, both directions on the stairs, Blue House rear exit, menu selections, VSync persistence, display rollback and invalid preference recovery. An initial stair ramp prevented ascent. A first correction prevented descent. The final collision surface was shortened and aligned with the landing.
+The audio test captured mixed samples through Godot's dummy driver. The score faded down after entering the match. Volume, speaker balance and controller feel need testing on a physical PC.
 
-## Rendering and performance
+## Windows and rendering
 
-Reviewed at 1280 × 720 High and 1720 × 720 Low, including small and large menus. The Linux graphics device was Mesa llvmpipe LLVM 19.1.7, Mesa 25.0.7, OpenGL 4.5. It identified itself correctly. The software driver reported no support for changing VSync. The UI calls the native display API, and a driver can override the request. The initial local pack initialized in approximately 1.2 s headless. The first three-match headless test took 16.7 s of wall time. These times do not measure real-time frame rates.
+The Windows workflow imports the project, runs input tests, exports the Windows executable, creates and hashes the ZIP, extracts it to a path with spaces, runs three matches and renders the review scenes with the ANGLE backend. The job log identifies the device and the result for each archive. Test modes use a separate settings file.
 
-The untested performance target is 60 FPS, 16.67 ms per frame, 1920 × 1080 native High, on a Ryzen 5 5600, GeForce RTX 3060 12 GB and 16 GB system RAM under Windows 11. No reference PC was connected. Average FPS, 1% lows, GPU frame time, memory peaks, actual monitor synchronization, driver selection on hybrid laptops and thermals remain unverified. There is no frame generation. Recheck with the FPS limit and VSync off, 100% render scale and seven active CPUs. Capture a cold run, a warm run and a crowded street. Repeat at 75% scale and report separately.
+Local visual checks used 1280 × 720 High and 1720 × 720 Low on Mesa llvmpipe OpenGL 4.5. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
 
-## Windows packaging check
+## Limits
 
-The hosted Windows Server 2022 job at commit d839073 launched the extracted x64 executable with its PCK in a path containing spaces. All three automated matches completed at the 40-point limit. Scores were 40–39, 27–40 and 40–31. A separate rendered pass through ANGLE on Microsoft Basic Render Driver (Direct3D 11) saved 13 review frames at 1024 × 720. The audio driver was disabled for those captures. Earlier CI attempts found no native Windows OpenGL window on that runner. The successful workflow used the ANGLE backend built into Godot. Review led to shortening the driver string in Settings to show the adapter name separately. See the workflow log for the current build's results.
-
-## Open checks
-
-Physical Windows PC play with speakers or headphones, gamepad hotplug, sustained rematches, real hardware scaling, full motion review and subjective difficulty tuning remain. The staged exercise has simplified joint animation and materials, captions without recorded voices, a compact synthetic score and approximate graphics effects. It is a work in progress. There is no UE project, Unreal rendering feature set or production certification.
+The rendered title artwork has more detail than gameplay. The map is still stylized. The eight competitors use one base mesh with clothing and complexion variations. Arms and legs use procedural joint poses. Fabric and hand intersections can occur during transitions. There is no motion capture, scanned geometry, recorded dialogue or physical firearm simulation. Navigation uses a ground-level grid. CPUs may bunch up at gates and may miss the upstairs room. Some early deaths still occur. This is the Godot desktop branch. The Unreal project is maintained separately.
