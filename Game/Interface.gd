@@ -194,9 +194,15 @@ func settings():
 	bar(x,233,51,5,GOLD)
 	txt(x,294,"ACTIVE GRAPHICS ADAPTER",37,CHALK,true)
 	var gpu=g.gpu
-	var px=clampi(int(611./maxf(1.,font.get_string_size(gpu,0,-1,24).x)*24.),14,24)
-	txt(x,342,gpu,px,GOLD)
-	txt(x,380,"OpenGL   /   "+g.api.left(48),19,SOFT)
+	var driver="OpenGL   /   "+g.api.left(35)
+	if gpu.begins_with("ANGLE (") and gpu.contains(", "):
+		var fields=gpu.split(", ")
+		gpu=fields[1].split(" (0x")[0].split(" Direct3D")[0].strip_edges()
+		driver="ANGLE   /   Direct3D 11   /   "+g.api.split(" (")[0]
+	var px=24
+	while px>16 and font.get_string_size(gpu,0,-1,px).x>606: px-=1
+	draw_string(font,Vector2(x,342),gpu,HORIZONTAL_ALIGNMENT_LEFT,610,px,GOLD)
+	draw_string(font,Vector2(x,380),driver,HORIZONTAL_ALIGNMENT_LEFT,610,19,SOFT)
 	var viewport=get_viewport().get_visible_rect().size
 	var window=get_window()
 	txt(x,423,"%d × %d    /    %s    /    %d FPS"%[window.size.x,window.size.y,g.QUALITY[g.cfg.quality],Engine.get_frames_per_second()],21)

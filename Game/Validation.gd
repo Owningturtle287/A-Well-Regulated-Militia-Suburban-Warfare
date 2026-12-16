@@ -39,7 +39,11 @@ func capture():
 	g.back()
 	g.back()
 	g.activate("Settings")
+	g.cfg.vsync=true
+	g.apply_video()
 	await shot("Settings")
+	g.cfg.vsync=false
+	g.apply_video()
 	g.back()
 	g.activate("Play")
 	g.activate("Start Match")

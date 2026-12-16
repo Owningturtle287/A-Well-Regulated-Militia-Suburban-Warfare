@@ -4,7 +4,7 @@ const LIMITS=[0,30,60,75,90,120,144,165,240]
 const QUALITY=["Low","Medium","High","Epic"]
 const GROUPS=["Display","Controls","Audio","Accessibility","Bindings 1","Bindings 2"]
 const OPTIONS=[
-	[["Display mode","full"],["Window resolution","res",0,5,1],["Vertical sync","vsync"],["Frame limit","cap",0,8,1],["Graphics preset","quality",0,3,1],["3D resolution","scale3d",50,100,5],["Field of view","fov",70,115,5],["Show FPS","fps"]],
+	[["Display mode","full"],["Window resolution","res",0,5,1],["VSync","vsync"],["Frame limit","cap",0,8,1],["Graphics preset","quality",0,3,1],["3D resolution","scale3d",50,100,5],["Field of view","fov",70,115,5],["Show FPS","fps"]],
 	[["Mouse sensitivity","sense",1,30,1],["Invert vertical","invert"],["Toggle aim","toggleaim"],["Toggle crouch","togglelow"],["Toggle sprint","togglerun"],["Controller speed","padspeed",1,20,1],["Stick dead zone","deadzone",5,40,5]],
 	[["Master","master",0,100,5],["Music","music",0,100,5],["Effects","effects",0,100,5],["Footsteps","footsteps",0,100,5],["Interface","interface",0,100,5],["Ambience","ambience",0,100,5],["Headphone stereo","headphones"],["Reduced dynamics","quiet"]],
 	[["Captions","subs"],["High contrast","contrast"],["Reduced motion","reduce"],["Camera shake","shake"],["Head bob","bob"],["Reduce flashes","dim"],["HUD size","hud",75,125,5],["Menu size","ui",85,115,5]]]

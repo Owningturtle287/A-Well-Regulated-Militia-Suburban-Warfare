@@ -24,6 +24,10 @@ Reviewed at 1280 × 720 High and 1720 × 720 Low, including small and large menu
 
 The untested performance target is 60 FPS, 16.67 ms per frame, 1920 × 1080 native High, on a Ryzen 5 5600, GeForce RTX 3060 12 GB and 16 GB system RAM under Windows 11. No reference PC was connected. Average FPS, 1% lows, GPU frame time, memory peaks, actual monitor synchronization, driver selection on hybrid laptops and thermals remain unverified. There is no frame generation. Recheck with the FPS limit and VSync off, 100% render scale and seven active CPUs. Capture a cold run, a warm run and a crowded street. Repeat at 75% scale and report separately.
 
+## Windows packaging check
+
+The hosted Windows Server 2022 job at commit d839073 launched the extracted x64 executable with its PCK in a path containing spaces. All three automated matches completed at the 40-point limit. Scores were 40–39, 27–40 and 40–31. A separate rendered pass through ANGLE on Microsoft Basic Render Driver (Direct3D 11) saved 13 review frames at 1024 × 720. The audio driver was disabled for those captures. Earlier CI attempts found no native Windows OpenGL window on that runner. The successful workflow used the ANGLE backend built into Godot. Review led to shortening the driver string in Settings to show the adapter name separately. See the workflow log for the current build's results.
+
 ## Open checks
 
 Physical Windows PC play with speakers or headphones, gamepad hotplug, sustained rematches, real hardware scaling, full motion review and subjective difficulty tuning remain. The staged exercise has simplified joint animation and materials, captions without recorded voices, a compact synthetic score and approximate graphics effects. It is a work in progress. There is no UE project, Unreal rendering feature set or production certification.

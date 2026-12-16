@@ -10,7 +10,7 @@ Select **Play → Start Match**. The first side to 40 wins, with a six-minute li
 
 The player archive is named `SuburbanWarfare-Win64-v0.2.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](../../actions/workflows/desktop.yml) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. A release link should only be added after publication. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.2.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.2.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -20,7 +20,7 @@ Settings shows the graphics device selected by the OS and driver, OpenGL version
 
 ## Build from source
 
-The requested Unreal toolchain was unavailable. This authorized fallback uses **Godot 4.7.2 stable, ed1daf0bf**, GDScript and the Compatibility renderer. Everything required for the map, character poses, menus, music and effects is created locally. No Unreal, browser or online implementation is included.
+This branch contains the Windows preview built with **Godot 4.7.2 stable, ed1daf0bf**, GDScript and the Compatibility renderer. Everything required for the map, character poses, menus, music and effects is created locally. The Unreal source on main is separate from this build.
 
 Run from the repository root on Windows x64 using PowerShell 7, built-in curl and tar. The installer downloads and checks the official Godot editor and template archives. Only development requires downloads.
 
