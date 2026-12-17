@@ -89,5 +89,9 @@ func run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.save_path))
 	s.stop_all()
 	g.silent=true
+	# Windows audio retires stream buffers after deferred player deletion.
+	await process_frame
+	OS.delay_msec(300)
+	await process_frame
 	print("CAREER_CHECKS ",checks," errors=",errors)
 	quit(int(errors>0))
