@@ -448,8 +448,41 @@ func ammo(p,x,h,contrast):
 		var key="X" if g.has_pad else g.label(7)
 		txt(mid.x,mid.y+141,("["+key+"]   Reload") if p.stock else "Reserve empty",20,GOLD,false,.5,true)
 
+func kill_cam():
+	var replay=g.killcam
+	for veil in replay.veils:
+		if veil.visible and veil.position.distance_squared_to(g.cam.position)<6.25: dim(.98)
+	if !g.show_hud: return
+	var panel=Color(INK,1. if g.cfg.contrast else .84)
+	bar(0,0,width,74,panel)
+	bar(39,25,5,27,RED)
+	txt(60,50,"KILL CAM",34,CHALK,true)
+	txt(221,48,"/     "+R.NAMES[replay.attacker].to_upper(),26,GOLD,true)
+	txt(mid.x,48,"REPLAY",23,SOFT,true,.5)
+	bar(0,height-76,width,76,panel)
+	bar(0,height-76,width,4,FAINT)
+	bar(0,height-76,width*replay.progress,4,GOLD)
+	txt(39,height-25,"RESPAWNING   %.1f"%maxf(0.,g.player.restart),28,CHALK,true)
+	txt(width-39,height-25,"A    Skip" if g.has_pad else "Space    Skip",23,CHALK,false,1)
+	if replay.target_visible(g):
+		var q=(g.cam.unproject_position(replay.target)-origin)/scale_ui
+		if q.y>119 and q.y<height-76:
+			txt(q.x,q.y-16,"YOU",20,BLUE,true,.5,true)
+			draw_colored_polygon(PackedVector2Array([q+Vector2(-6,-11),q+Vector2(6,-11),q+Vector2(0,-4)]),BLUE)
+	draw_circle(mid,3.,INK)
+	draw_circle(mid,1.7,CHALK)
+	if replay.progress>=1.:
+		for i in 4:
+			var v=Vector2.RIGHT.rotated(PI*.25+i*PI*.5)
+			draw_line(mid+v*8,mid+v*20,GOLD,3.,true)
+	if g.cfg.subs and g.sound.remaining>0:
+		txt(mid.x,height-109,g.sound.subtitle,22,CHALK,false,.5,true)
+
 func hud():
 	var p=g.player
+	if g.killcam.active():
+		kill_cam()
+		return
 	if g.board:
 		scoreboard(false)
 		return

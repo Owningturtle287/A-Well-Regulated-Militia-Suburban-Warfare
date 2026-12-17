@@ -6,6 +6,10 @@
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
+### Kill cam (source build)
+
+After a tag, watch the last 1.75 seconds from the other player's view. A marker identifies **YOU**. Press **Space** or controller **A** to skip. The two-second respawn and the match clock keep running normally. **Settings → Combat feedback → Kill cam** switches back to the original respawn screen; **Reduced motion** shows just the final frame. Replays use temporary poses in memory, not video or saved matches.
+
 ## New in 0.8.0
 
 This update combines the audio and progression milestones. The new **Career** page tracks completed rounds, wins, eliminations, assists and longest streak. All seven ranks and six unlocks are local. Switch sleeves and wristwear here, then try them in Free Roam. Gear is cosmetic.

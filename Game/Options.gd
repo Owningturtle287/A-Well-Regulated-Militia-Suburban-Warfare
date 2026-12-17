@@ -20,7 +20,7 @@ const OPTIONS=[
 	[["Mouse sensitivity","sense",1,30,1],["Invert vertical","invert"],["Toggle aim","toggleaim"],["Toggle crouch","togglelow"],["Toggle sprint","togglerun"],["Controller speed","padspeed",1,20,1],["Stick dead zone","deadzone",5,40,5]],
 	[["Master","master",0,100,5],["Music","music",0,100,5],["Effects","effects",0,100,5],["Footsteps","footsteps",0,100,5],["Interface","interface",0,100,5],["Ambience","ambience",0,100,5],["Headphone stereo","headphones"],["Reduced dynamics","quiet"],["Radio voices","voice",0,100,5]],
 	[["Captions","subs"],["High contrast","contrast"],["Reduced motion","reduce"],["Camera shake","shake"],["Head bob","bob"],["Reduce flashes","dim"],["HUD size","hud",75,125,5],["Menu size","ui",85,115,5]],[],[],CAMERA_ROWS,
-	[["Blood overlay","blood",0,100,10],["Kick motion","recoil",0,125,5],["Hit flinch","flinching",0,125,5],["Other players’ shots","remote",0,125,5],["Camera shake","shake"],["Reduce flashes","dim"],["Reduced motion","reduce"]]]
+	[["Blood overlay","blood",0,100,10],["Kick motion","recoil",0,125,5],["Hit flinch","flinching",0,125,5],["Other players’ shots","remote",0,125,5],["Camera shake","shake"],["Reduce flashes","dim"],["Reduced motion","reduce"],["Kill cam","killcam"]]]
 var gpu=""
 var api=""
 var old_display=[]
@@ -43,7 +43,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"xp":0,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"xp":0,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"killcam":true,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()

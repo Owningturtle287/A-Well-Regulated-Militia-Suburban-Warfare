@@ -8,6 +8,12 @@ Windows x64  /  v0.8.0  /  Work in progress
 3. In a match, join Lake against Grove. First to 40 wins. After six minutes the higher
    score wins and equal scores draw. Esc pauses. Play Again starts a rematch.
 
+Kill cam
+After a tag, the replay shows the other player's view. Space or A skips it
+without changing the two-second respawn. Turn it off in Settings > Combat
+feedback > Kill cam, or use Reduced motion for a still view. The last point
+of the match goes straight to Results.
+
 The fictional adult teams are competing in a staged exercise on Mercer Bend.
 Blue bands and names mark teammates. Orange bands and triangles mark opponents.
 

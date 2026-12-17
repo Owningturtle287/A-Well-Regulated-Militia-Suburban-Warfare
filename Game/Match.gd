@@ -71,6 +71,9 @@ func callout(message):
 func player_spawned():
 	pass
 
+func player_eliminated(_attacker):
+	pass
+
 func change(next):
 	mode=next
 
@@ -370,3 +373,4 @@ func damage(u,v,distance=0.,source=null):
 	feed.append({"a":u.idx,"b":v.idx,"t":4.2})
 	if feed.size()>4: feed.pop_front()
 	if scores[u.team]>=R.LIMIT: finish()
+	elif !v.idx: player_eliminated(u)
