@@ -56,6 +56,9 @@ Assert-Log "$Scratch/feedback.log" 'FEEDBACK_CHECKS 43 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/CareerTests.gd 2>&1 | Tee-Object "$Scratch/career.log"
 if ($LASTEXITCODE -ne 0) { throw "Career tests failed" }
 Assert-Log "$Scratch/career.log" 'CAREER_CHECKS 21 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/KillCamTests.gd 2>&1 | Tee-Object "$Scratch/killcam.log"
+if ($LASTEXITCODE) { throw 'Kill cam tests failed' }
+Assert-Log "$Scratch/killcam.log" 'KILLCAM_CHECKS 24 errors=0'
 & $Tool --headless --path $ProjectRoot "--export-$Configuration" "Windows Desktop" "$Player/SuburbanWarfare.exe" 2>&1 | Tee-Object "$Scratch/export.log"
 if ($LASTEXITCODE -or !(Test-Path "$Player/SuburbanWarfare.pck")) { throw "Package failed" }
 foreach ($Log in "import","export") {

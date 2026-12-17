@@ -24,6 +24,7 @@ var harness
 var axis_delay=0.
 var last_trigger=false
 var view=preload("res://Game/FirstPerson.gd").new()
+var killcam=preload("res://Game/KillCam.gd").new()
 const STAGE=Vector3(290,0,0)
 var studio
 var lobby_light
@@ -118,7 +119,12 @@ func _ready():
 		harness=preload("res://Game/Validation.gd").new()
 		harness.start(self,args)
 
+func player_eliminated(attacker):
+	clear_input()
+	killcam.start(self,attacker)
+
 func player_spawned():
+	killcam.reset(self)
 	view.reset(self)
 	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
 	arms.dress(cfg.outfit,cfg.band)
@@ -153,6 +159,7 @@ func refresh_style():
 
 func change(next):
 	var before=mode
+	if next in ["Main","Lobby","Intro","Results"] or !cfg.killcam: killcam.reset(self)
 	if next=="Pause" and before=="Match":
 		saved_camera=cam.transform
 		saved_fov=cam.fov
@@ -323,6 +330,11 @@ func _input(e):
 		if code in [-1,KEY_SPACE,KEY_ENTER] or joy==JOY_BUTTON_A: begin()
 		return
 	if mode=="Match":
+		if killcam.active() and (code==KEY_SPACE or joy==JOY_BUTTON_A):
+			killcam.reset(self)
+			clear_input()
+			update_view(0)
+			return
 		var i=cfg.binds.find(code)
 		if pad_button: i={JOY_BUTTON_DPAD_RIGHT:15,JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
 		if i>=0:
@@ -344,6 +356,7 @@ func _input(e):
 func _physics_process(d):
 	if harness and harness.test_tick(d): return
 	if mode=="Match":
+		killcam.record(self)
 		tick_match(d)
 		if mode=="Match": view.tick(self,d)
 	elif mode=="Intro" and !waiting:
@@ -404,6 +417,9 @@ func update_view(d):
 		"Intro":
 			frame_camera(Vector3(-27+(0. if cfg.reduce else mode_time*3.9),3.05,2.75),Vector3(6,1.56,-4),61.)
 		"Match":
+			if killcam.active():
+				killcam.draw(self,Engine.get_physics_interpolation_fraction())
+				return
 			if automation and harness and harness.visual:
 				view.still(self)
 			view.draw_view(self,Engine.get_physics_interpolation_fraction())
