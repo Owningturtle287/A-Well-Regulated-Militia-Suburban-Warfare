@@ -61,18 +61,18 @@ float occlusion(vec3 center,vec3 n,vec2 uv,mat4 inv_proj,vec2 size,float seed){
 	float theta=seed*6.283185;
 	vec2 spiral=vec2(cos(theta),sin(theta));
 	float radius=clamp(.54*size.y/(abs(center.z)*inv_proj[1][1]*2.),5.,34.);
-	int count=quality==3?16:10;
+	int count=quality==3?16:12;
 	for(int i=0;i<16;i++){
 		if(i>=count) break;
 		float r=(float(i)+.45)/float(count);
-		vec2 q=uv+spiral*(1.58+radius*r*r)/size;
+		vec2 q=clamp(uv+spiral*(1.55+radius*r*r)/size,vec2(.001),vec2(.999));
 		vec3 delta=position_at(q,inv_proj)-center;
 		float d2=dot(delta,delta);
 		float angle=(dot(n,delta)-.006)*inversesqrt(.000001+d2);
 		loss+=clamp(angle-.09,0.,1.)*(1.-smoothstep(.006,.48,d2));
 		spiral=mat2(vec2(-.737369,.675490),vec2(-.675490,-.737369))*spiral;
 	}
-	return clamp(loss/float(count)*.87,0.,.365);
+	return clamp(loss/float(count)*.73,0.,.318);
 }
 void fragment(){
 	vec2 uv=SCREEN_UV;
@@ -106,7 +106,7 @@ void fragment(){
 	vec3 bright=textureLod(scene_color,uv,3.42).rgb;
 	vec3 wide=textureLod(scene_color,uv,5.24).rgb;
 	vec3 glow=max(bright-.59,vec3(0.))*.17+max(wide-.49,vec3(0.))*.108;
-	vec3 c=src+clamp(src-medium,vec3(-.073),vec3(.073))*.154;
+	vec3 c=src+clamp(src-medium,vec3(-.073),vec3(.073))*.083;
 	c=clamp(c,vec3(.0),vec3(1.));
 	c*=lift/(vec3(1.)+(lift-1.)*c);
 	float lum=dot(c,vec3(.2126,.7152,.0722));
@@ -120,6 +120,6 @@ void fragment(){
 	vec2 offset=uv-.5;
 	c*=1.-.11*smoothstep(.11,.57,dot(offset,offset));
 	if(trauma.x>0.) c=injury(c,uv,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y);
-	ALBEDO=clamp(c+vec3(.0029*(seed-.5)),vec3(.0),vec3(1.));
+	ALBEDO=clamp(c+vec3(.0013*(seed-.5)),vec3(.0),vec3(1.));
 	ALPHA=1.;
 }

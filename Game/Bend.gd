@@ -172,7 +172,7 @@ func road():
 		var x=i*4.
 		var z=sin(x/16.)*1.92
 		var slope=Vector3(0,-atan(.12*cos(x/16.)),0)
-		box(Vector3(x,-.053,z),Vector3(4.14,.12,9.9),"414653",false,slope,5)
+		box(Vector3(x,-.053,z),Vector3(4.1,.12,9.9),"414653",false,slope,5)
 		for sign_z in [-1,1]:
 			var dz=z+sign_z*5.85
 			box(Vector3(x,-.034,dz),Vector3(4.08,.10,1.92),"c2bba8",false,slope,5)
@@ -180,9 +180,9 @@ func road():
 			if i%4==1:
 				box(Vector3(x,.018,dz-sign_z*1.22),Vector3(.8,.012,.4),IRON,false,slope)
 				for j in 8: box(Vector3(x-.35+j*.1,.027,dz-sign_z*1.22),Vector3(.04,.01,.36),"70747a",false,slope,3)
-		if i%2==0: box(Vector3(x,.012,z),Vector3(2.5,.009,.10),"e8d5a7",false,slope)
+		if i%2==0: box(Vector3(x,.013,z),Vector3(2.5,.006,.10),"e8d5a7",false,slope)
 	for p in [Vector3(-15,0,21),Vector3(21,0,-20)]:
-		box(p,Vector3(8,.015,35),"525862",false,Vector3.ZERO,5)
+		box(p-Vector3.UP*.005,Vector3(8,.014,35),"525862",false,Vector3.ZERO,5)
 		for side in [-5,5]: box(p+Vector3(side,0,0),Vector3(1.8,.028,34),"bdb9b1",false,Vector3.ZERO,5)
 	primitive(2,Vector3(21,0,-34),Vector3(17,.03,17),"535864",Vector3.ZERO,5)
 	primitive(2,Vector3(21,.18,-34),Vector3(6,.36,6),"99a454")
@@ -199,8 +199,12 @@ func road():
 		letters("MERCER  DR",q+Vector3(0,3.3,-.05),.31,PI)
 	for i in 380:
 		var x=rng.randf_range(-54,54)
-		var z=sin(x/16.)*1.92+(5. if i%2 else -5.)+rng.randfn(0,.44)
-		box(Vector3(x,.063,z),Vector3(.12,.007,.056),["b17139","c4903c","705137","ab9542"][i%4],false,Vector3(0,rng.randf()*6,.04),3)
+		var edge=clampf(5.+rng.randfn(0,.44),3.82,6.49)
+		var z=sin(x/16.)*1.92+edge*(1. if i%2 else -1.)
+		# Set fallen leaves on the gutter or walk, clear of the raised curb.
+		if edge>4.78 and edge<5.08:
+			z=sin(x/16.)*1.92+4.72*(1. if i%2 else -1.)
+		box(Vector3(x,.021 if edge>=5.08 else .012,z),Vector3(.12,.005,.056),["b17139","c4903c","705137","ab9542"][i%4],false,Vector3(0,rng.randf()*6,.04),3)
 
 func roof(x,y,z,w,d,c):
 	var pitch=.40
@@ -441,6 +445,7 @@ func house(x,z,c,n):
 		box(Vector3(x+level*1.02,.31,front+side*1.61),Vector3(.32,.62,.32),"66483a",false,Vector3.ZERO,8)
 	attic(x,height+1.15,z-side*6.079,-side)
 	lamp(Vector3(x,2.28,front+side*.91),"ffbd77",4.,1.29)
+	rod(Vector3(x,2.6,front+side*.68),Vector3(x,2.95,front+side*.68),.031,IRON)
 	box(Vector3(x,2.51,front+side*.68),Vector3(.21,.32,.21),"ffde96",false,Vector3.ZERO,2)
 
 	for i in [-1,1]:
@@ -464,8 +469,18 @@ func house(x,z,c,n):
 		lamp(Vector3(gx,2.7,z),"ffc684",6.,1.8)
 	if n==3:
 		box(Vector3(27,3.25,z),Vector3(6,.23,9),ROOF,true)
-		for i in [-1,1]: box(Vector3(24.42,1.6,z+i*4),Vector3(.18,3.2,.18),TRIM,true)
-		ball(Vector3(27,3.66,z),Vector3(1.32,.77,6.8),"db3828")
+		for i in [-1,1]:
+			for xpost in [24.42,29.58]:
+				box(Vector3(xpost,1.6,z+i*4),Vector3(.18,3.2,.18),TRIM,true)
+				rod(Vector3(xpost,2.33,z+i*4),Vector3(xpost,3.1,z+i*3.23),.075,WOOD)
+			box(Vector3(27,3.056,z+i*4),Vector3(5.6,.204,.17),WOOD)
+		# Secure the roof kayak to two cradles.
+		for j in [-1,1]:
+			box(Vector3(27,3.408,z+j*1.45),Vector3(2.35,.13,.18),IRON)
+			rod(Vector3(26.19,3.434,z+j*1.45),Vector3(26.58,3.78,z+j*1.45),.042,IRON)
+			rod(Vector3(27.81,3.434,z+j*1.45),Vector3(27.42,3.78,z+j*1.45),.042,IRON)
+		primitive(4,Vector3(27,3.78,z),Vector3(1.35,.70,6.72),"ac4431")
+		primitive(4,Vector3(27,4.05,z),Vector3(.76,.185,2.18),IRON)
 
 func crate(p):
 	box(p+Vector3(0,.45,0),Vector3(1.13,.9,.94),"b88250",true)
@@ -574,7 +589,7 @@ func foliage(pos,r,color,count):
 		var norm=(v+Vector3.UP*.43).normalized()
 		var x=norm.cross(Vector3.UP).normalized().rotated(norm,phi)*r*growth.randf_range(.61,1.01)
 		var y=x.cross(norm)
-		var shade=Color(color).darkened(.14-ang*.16)
+		var shade=Color(color).darkened(.094-ang*.147)
 		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
 			st.set_color(shade)
 			st.set_normal(norm)
@@ -664,14 +679,25 @@ func lawns():
 func gardens():
 	mail(6.7,-7.9,1476,1)
 	mail(1.9,7.48,1477,-1)
-	for p in [Vector3(-8,0,-10),Vector3(12.5,0,-12),Vector3(8.71,0,-26),Vector3(-10.1,0,10),Vector3(11.7,0,12),Vector3(-2,0,28),Vector3(-27,0,10),Vector3(-32,0,-10),Vector3(29,0,-10),Vector3(48,0,-10),Vector3(54,0,9),Vector3(34,0,12),Vector3(-50,0,12),Vector3(-53,0,-23),Vector3(38,0,28),Vector3(-30,0,-27),Vector3(-39,0,30),Vector3(15,0,37),Vector3(49,0,-32)]:
+	for p in [Vector3(-8,0,-10),Vector3(12.5,0,-12),Vector3(8.71,0,-26),Vector3(-10.1,0,10),Vector3(11.7,0,12),Vector3(-2,0,28),Vector3(-27,0,10),Vector3(-34.5,0,-9.58),Vector3(29,0,-10),Vector3(48,0,-10),Vector3(54,0,9),Vector3(34,0,12),Vector3(-50,0,12),Vector3(-53,0,-23),Vector3(38,0,28),Vector3(-30,0,-27),Vector3(-39,0,30),Vector3(15,0,37),Vector3(49,0,-32)]:
 		tree(p.x,p.z,rng.randf_range(.84,1.24))
 	for i in [-1.8,-.4,6.2,7.6,9.,10.4]:
 		hedge(Vector3(i,0,-9),1.25)
-		for j in 8: ball(Vector3(i+rng.randf()-.5,rng.randf_range(.62,1.17),-8.44),Vector3.ONE*.105,["d66638","ffb565","f1d2ab"][j%3],3)
-	for p in [Vector3(2.44,0,8),Vector3(-9,0,-7.66),Vector3(-25,0,7),Vector3(27,0,-10),Vector3(43,0,8),Vector3(-47,0,-7),Vector3(13,0,-21),Vector3(-16,0,28)]:
+		for j in 8:
+			var bud=Vector3(i+rng.randf()-.5,rng.randf_range(.62,1.17),-8.44)
+			rod(bud-Vector3(.045,.55,.18),bud,.008,"456337",3)
+			for k in 5:
+				var off=Vector3(cos(TAU*k/5.),sin(TAU*k/5.),.0)
+				ball(bud+off*.038,Vector3(.065,.064,.034),["d66638","ffb565","f1d2ab"][j%3],3)
+			ball(bud+Vector3.BACK*.022,Vector3.ONE*.042,"cc872a",3)
+	for p in [Vector3(3.03,0,8.26),Vector3(-9,0,-7.66),Vector3(-25,0,7),Vector3(28.16,0,-9.6),Vector3(43,0,8),Vector3(-47,0,-7),Vector3(13,0,-21),Vector3(-16,0,28)]:
 		box(p+Vector3.UP*.63,Vector3(.87,1.26,.89),"285d76",true)
 		box(p+Vector3.UP*1.29,Vector3(.93,.12,.98),"2d4352")
+		for side in [-1,1]:
+			rod(p+Vector3(side*.392,.12,.28),p+Vector3(side*.465,.12,.28),.112,"23292b")
+			rod(p+Vector3(side*.466,.12,.28),p+Vector3(side*.474,.12,.28),.048,"63686a")
+		box(p+Vector3(0,1.14,.463),Vector3(.66,.074,.092),IRON)
+		box(p+Vector3(0,1.368,0),Vector3(.63,.045,.71),"364c59")
 		for j in 4: box(p+Vector3(j*.18-.27,.65,.45),Vector3(.038,.92,.032),"437394")
 	for j in range(5):
 		var p=Vector3(-18+j,0,10)
@@ -694,6 +720,8 @@ func distance():
 		rod(p,p+Vector3.UP*9.8,.14,"614e44")
 		box(p+Vector3.UP*9.2,Vector3(.17,.19,3.3),WOOD)
 		for a in [-1,1]:
+			rod(p+Vector3(0,9.19,a*1.4),p+Vector3(0,9.43,a*1.4),.062,"5c646b")
+			if j==3: continue
 			for k in 6:
 				rod(p+Vector3(22*k/6.,9.4-.7*sin(k*PI/6),a*1.4),p+Vector3(22*(k+1)/6.,9.4-.7*sin((k+1)*PI/6),a*1.4),.021,IRON)
 	var tower=Vector3(30,0,-60)

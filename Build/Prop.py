@@ -87,9 +87,39 @@ for x in [-.014,.014]:
     for z in [-.045,.069]:
         sweep('Blue',[[x,.034,z],[x,.0361,z]],.0034,(1,0,0),16)
         sweep('Shadow',[[x-.002,.0361,z-.001],[x+.002,.0361,z+.001]],.00055,(0,1,0),8)
-loop=[[0,-.054,.048],[0,-.084,.05],[0,-.095,.059],[0,-.101,.092],[0,-.098,.112],[0,-.087,.123],[0,-.055,.128]]
-sweep('Steel',PchipInterpolator(np.arange(len(loop)),loop)(np.linspace(0,6,48)),.0047)
-sweep('Blue',[[0,-.05,.092],[0,-.068,.09],[0,-.08,.094],[0,-.088,.10]],.0034)
+# Rounded ribbon profiles carry the eye around the continuous guard.
+def ribbon(key,path,width,rad,shift=0,n=20):
+    path=np.asarray(path)
+    a=np.arange(n)*2*pi/n
+    v=PchipInterpolator(np.arange(len(path)),path)(np.linspace(0,len(path)-1,len(path)*4))
+    tangent=np.gradient(v,axis=0);tangent/=np.linalg.norm(tangent,axis=1)[:,None]
+    rings=[]
+    for (y,z),(dy,dz) in zip(v,tangent):
+        d=rad*power(np.sin(a),.55)
+        rings.append(np.stack((shift+width*power(np.cos(a),.49),y+d*dz,z-d*dy),axis=1))
+    surfaces(key,rings)
+contour('Housing',[(-.054,-.047,-.058,.017),(-.048,-.043,-.061,.022),(.027,-.045,-.062,.022),(.036,-.048,-.067,.019),(.044,-.045,-.075,.017),(.054,-.045,-.078,.0175),(.066,-.048,-.078,.017),(.073,-.048,-.072,.015),(.082,-.047,-.06,.014),(.124,-.05,-.06,.014),(.14,-.048,-.055,.01)],32,.36,3)
+ribbon("Housing",[(-.066,.054),(-.074,.066),(-.087,.073),(-.099,.078),(-.104,.089),(-.105,.108),(-.102,.12),(-.096,.126),(-.085,.129),(-.068,.128),(-.059,.13),(-.052,.134)],.0127,.0032)
+curve=[(-.05,.093),(-.057,.099),(-.065,.109),(-.074,.114),(-.083,.115),(-.09,.113),(-.097,.109)]
+ribbon('Housing',curve,.0077,.0046)
+for x in [-.004,0.,.004]:
+    ribbon('Shadow',[(y,z-.00435) for y,z in curve[1:]],.00057,.00039,x,10)
+ribbon('Steel',[(-.057,.034),(-.064,.029),(-.074,.027),(-.083,.022)],.0117,.0035)
+ribbon('Rim',[(-.057,.036),(-.072,.046)],.005,.0024)
+# The selector is an independent animated cosmetic button mesh.
+for side in [-1,1]:
+    def disk(key,profile):
+        t=np.arange(48)*pi/24
+        surfaces(key,[np.stack((t*0+side*x,-.065+r*np.cos(t),.058+side*r*np.sin(t)),axis=1) for x,r in profile])
+    disk('Shadow',[(.016,.0095),(.0177,.0096),(.018,.0092)])
+    disk('Toggle',[(.010,.0078),(.021,.0078),(.0217,.0075),(.022,.0066),(.022,.0052),(.0225,.0048),(.0225,.0028)])
+    disk('Groove',[(.022,.0067),(.0222,.0062),(.0222,.0058)])
+    disk('Groove',[(.0224,.0037),(.0227,.0034),(.0227,.0024)])
+    disk('Toggle',[(.0227,.0021),(.023,.00174)])
+    if side<0: disk('Signal',[(.017,.00785),(.0204,.00785),(.0205,.0078)])
+# Dark inlay around the silhouette of the insert, a rolled edge at the mouth.
+contour('Shadow',[(-.049,-.0575,-.059,.018),(-.045,-.058,-.062,.021),(.031,-.057,-.062,.021),(.034,-.055,-.059,.016)],32,.29,2)
+ribbon('Rim',[(-.058,-.046),(-.064,-.046),(-.066,-.044)],.0187,.002)
 # Dark swept insert with recessed panel, satin edge bands and curved end cap.
 for layer in range(4):
     rings=[]

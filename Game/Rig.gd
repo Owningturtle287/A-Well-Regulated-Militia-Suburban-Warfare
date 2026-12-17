@@ -1,6 +1,7 @@
 extends "res://Game/Kit.gd"
 const Classic=preload("res://Game/Classic.gd")
 const Cast=preload("res://Game/Cast.gd")
+const Wardrobe=preload("res://Game/Arms.gd")
 var root
 var chest
 var skeleton
@@ -10,6 +11,7 @@ var wrist
 var forearm
 var right_wrist
 var right_forearm
+var selector
 var slide_detail
 const Exchange=preload("res://Game/Exchange.gd")
 var spare
@@ -23,6 +25,7 @@ func equip(node,style,arms=false):
 	finish=style
 	prop=piece(node)
 	slide_detail=Classic.model(prop,style,false,arms)
+	selector=prop.get_node("Selector")
 	insert=piece(prop)
 	Classic.model(insert,style,true,arms)
 	spare=piece(prop)
@@ -34,6 +37,9 @@ func equip(node,style,arms=false):
 		preload("res://Game/Chronograph.gd").attach(forearm)
 		right_wrist=piece(prop)
 		right_forearm=Cast.attach(right_wrist,0,true,true)
+		Wardrobe.attach(wrist,forearm,true)
+		Wardrobe.attach(right_wrist,right_forearm,false)
+		dress(0,0)
 	flash=piece(prop,Vector3(0,.018,-.625))
 	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
 	flash.visible=false
@@ -41,6 +47,11 @@ func equip(node,style,arms=false):
 	if arms:
 		for mesh in prop.find_children("*","MeshInstance3D",true,false): mesh.layers=4
 	return prop
+
+func select_mode(single,flash):
+	var t=1.12-flash
+	var press=smoothstep(.095,.205,t)+.11*sin(PI*smoothstep(.205,.28,t))
+	selector.position.x=(.004 if single else -.004)*(2.*press-1.)
 
 func person(idx,style):
 	root=piece(owner_node)
@@ -117,6 +128,7 @@ func reset_pose():
 
 # Keep the pose graph independent of movement, collision and simulation timing.
 func drive(u,d):
+	select_mode(u.single,u.mode_flash)
 	var v=u.global_basis.inverse()*u.get_real_velocity()
 	var yaw=wrapf(u.rotation.y-last_yaw,-PI,PI)/maxf(d,.0001)
 	last_yaw=u.rotation.y
@@ -270,3 +282,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())
 		pose_limb(b,goal,Vector3(sign_x*.43,-1.,.34),hand)
+
+func dress(outfit,band):
+	Wardrobe.dress(wrist,forearm,outfit,band)
+	Wardrobe.dress(right_wrist,right_forearm,outfit,band)

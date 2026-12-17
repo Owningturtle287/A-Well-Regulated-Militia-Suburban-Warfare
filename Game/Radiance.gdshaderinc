@@ -16,7 +16,11 @@ vec4 light_at(vec3 p){
 }
 vec3 indirect(vec3 p, vec3 n) {
 	vec4 light=light_at(p+n*.249);
+	// Blend the normal-offset sample with the local upper hemisphere,
+	// reducing the bright fringe on walls near dark interiors.
+	vec3 sky=light_at(p+n*.14+vec3(0.,.235,0.)).rgb;
+	light.rgb=mix(light.rgb,min(sky,light.rgb+.083),.235);
 	float hemi=.88+.12*n.y;
 	vec3 spill=max(light.rgb-vec3(.153,.176,.187),vec3(.018));
-	return spill*hemi*.79 + vec3(.038,.024,.013)*light.a;
+	return spill*hemi*.825 + vec3(.038,.024,.013)*light.a;
 }

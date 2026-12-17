@@ -1,7 +1,7 @@
 shader_type spatial;
 #include "res://Game/Radiance.gdshaderinc"
 render_mode cull_disabled;
-uniform sampler2D leaves : source_color,filter_linear_mipmap;
+uniform sampler2D leaves : source_color,filter_linear_mipmap_anisotropic,repeat_disable;
 uniform float breeze;
 varying vec3 pos;
 void vertex(){
@@ -13,7 +13,7 @@ void vertex(){
 void fragment(){
 	vec4 leaf=texture(leaves,UV);
 	ALPHA=leaf.a;
-	ALPHA_SCISSOR_THRESHOLD=.39;
+	ALPHA_SCISSOR_THRESHOLD=mix(.39,.268,smoothstep(9.,47.,length(VERTEX)));
 	vec3 light=COLOR.rgb*(.34+leaf.r*1.28);
 	light*=.87+.12*sin(pos.y*2.1+pos.x*.6)+.14*sin(pos.x*3.5+pos.z*.64);
 	ALBEDO=light;

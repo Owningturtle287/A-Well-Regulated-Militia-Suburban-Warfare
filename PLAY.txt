@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.6.6  /  Work in progress
+Windows x64  /  v0.8.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -22,6 +22,20 @@ Left and right sticks move and look. A jumps, B crouches, X reloads, Y inspects.
 Use LT to aim, RT to fire, LB for tactical, RB for field, L3 for sprint,
 View for scores and Menu to pause. D-pad right switches the in-game mode.
 D-pad, A and B navigate menus.
+
+Career and wardrobe
+Finish a match for 150 XP, plus 100 per elimination, 50 per assist and
+200 for a win. Leaving early and Free Roam earn no XP. Career on the
+title screen lets you select your arms and wristwear. Try them in Free
+Roam before joining a match. Rewards are cosmetic and saved locally.
+In Classes, zoom in with the mouse wheel and press V (controller Y)
+to preview the selector without changing your in-match mode.
+
+Radio
+Two AI voices call match events and squad actions. Adjust Radio voices
+in Settings > Audio or enable Captions in Accessibility. Adjust other
+players' shots separately in Combat feedback. Use a stereo output
+for left and right direction cues.
 
 Free Roam and movement
 No bots or timer. Watch the speed and stance display or press H to hide it.

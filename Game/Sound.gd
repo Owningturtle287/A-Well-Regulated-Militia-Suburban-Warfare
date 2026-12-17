@@ -4,11 +4,25 @@ var clips={}
 var rng=RandomNumberGenerator.new()
 var score
 var rain
+var close_reports=[]
+var near_take=-1
+var radio
+var cooldown=0.
+var subtitle=""
+var remaining=0.
+var lines={}
+const SCRIPT={
+	"Start":"Mercer Bend. Check in. First team to forty.", "Ahead":"We've taken the lead.",
+	"Behind":"They're out in front.", "Even":"Scores are level.", "Ten":"Ten points to go.",
+	"Thirty":"Thirty seconds left.", "Won":"That's a win. Good work.", "Lost":"We lost this one. Regroup.",
+	"Tied":"Time's up. It's a draw.", "Back":"I'm back in.", "Switch":"Switching positions.",
+	"Assist":"I owe you one.", "Moving":"Moving up.", "Veil":"Cover's up.", "Echo":"Echo deployed.",
+	"Rally":"Rally on me.", "Return":"Back with you.", "Close":"We're nearly there."}
 var previous=0
 var drip=0.
 var active=[]
 var pending=[]
-const FOLEY=["drawback","return","cloth","release","out","in","settle","debris","select","shock"]
+const FOLEY=["page","rank","drawback","return","cloth","release","out","in","settle","debris","select","shock"]
 const MAX_VOICES=72
 
 const STEPS=["wood","grass","water","stone"]
@@ -26,6 +40,10 @@ func ambience(stream):
 func setup(game):
 	g=game
 	rng.seed=29
+	radio=AudioStreamPlayer.new()
+	add_child(radio)
+	for key in SCRIPT: lines[key]=load("res://Audio/Radio"+key+".ogg")
+	for i in 6: close_reports.append(load("res://Audio/Close%d.ogg"%i))
 	score=ambience(preload("res://Audio/AfterTheSirens.ogg"))
 	rain=ambience(preload("res://Audio/Eaves.ogg"))
 	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
@@ -48,6 +66,17 @@ func setup(game):
 	var limiter=AudioEffectLimiter.new()
 	limiter.ceiling_db=-1
 	AudioServer.add_bus_effect(0,limiter)
+
+func say(key,priority=false):
+	if g.silent or (cooldown>0. and !priority): return
+	radio.stop()
+	radio.stream=lines[key]
+	subtitle=("Marshal   /   " if SCRIPT.keys().find(key)<9 else "Vale   /   ")+SCRIPT[key]
+	remaining=radio.stream.get_length()+.55
+	cooldown=remaining+3.25
+	if g.cfg.voice*g.cfg.master>0:
+		radio.volume_linear=g.cfg.master*g.cfg.voice*.0001
+		radio.play()
 
 func synth(id):
 	var secs={"win":2.,"loss":2.,"draw":2.,"breath":.67}.get(id,.29)
@@ -128,6 +157,9 @@ func retire(a):
 
 func clear_field():
 	pending.clear()
+	radio.stop()
+	remaining=0.
+	cooldown=0.
 	for a in active.duplicate():
 		if a.has_meta("field"):
 			a.stop()
@@ -140,7 +172,7 @@ func emit(id,p,db,speed,route=""):
 	if id in ["win","loss","draw"]: group="music"
 	elif id=="breath": group="ambience"
 	elif id in STEPS: group="footsteps"
-	elif id=="click": group="interface"
+	elif id in ["click","page","rank"]: group="interface"
 	var gain=g.cfg.master*g.cfg[group]*.0001
 	if id=="report" and p!=null: gain*=.01*g.cfg.remote
 	if gain<=0: return
@@ -173,7 +205,11 @@ func emit(id,p,db,speed,route=""):
 		var src=g.player.eye() if p==null else p
 		a.bus="Street" if g.ray(src,src+Vector3.UP*3.8,1).is_empty() else "Room"
 	add_child(a)
-	if id=="report":
+	if id=="report" and p==null:
+		near_take=(near_take+1+rng.randi_range(0,4))%close_reports.size()
+		a.stream=close_reports[near_take]
+		speed=rng.randf_range(.982,1.018)
+	elif id=="report":
 		previous=(previous+1+rng.randi_range(0,1))%3
 		a.stream=REPORTS[previous]
 	else: a.stream=clips[id]
@@ -187,8 +223,14 @@ func emit(id,p,db,speed,route=""):
 func update(d):
 	if g.silent: return
 	var playfield=g.mode=="Match"
+	radio.stream_paused=g.mode not in ["Match","Results"]
+	if !radio.stream_paused:
+		cooldown-=d
+		remaining-=d
+	radio.volume_linear=g.cfg.master*g.cfg.voice*.0001
 	var final=playfield and g.clock<30 and abs(g.scores[0]-g.scores[1])<=6
 	var level=.36 if final else (.0 if playfield else (.22 if g.mode in ["Pause","Results"] else .92))
+	if radio.playing and !radio.stream_paused: level*=.4
 	var air=.135 if playfield else .29
 	var k=1.-exp(-d*2.15)
 	score.volume_linear=lerpf(score.volume_linear,level*g.cfg.master*g.cfg.music*.0001,k)
@@ -199,7 +241,7 @@ func update(d):
 		if playfield and g.player.energy<1.4: play("breath",-9)
 
 func stop_all():
-	for a in [score,rain]+active:
+	for a in [score,rain,radio]+active:
 		if is_instance_valid(a):
 			a.stop()
 			a.stream=null

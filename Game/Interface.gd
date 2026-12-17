@@ -1,4 +1,5 @@
 extends Control
+const C=preload("res://Game/Career.gd")
 const R=preload("res://Game/Rules.gd")
 const KEYART=preload("res://Art/AfterRain.jpg")
 const PREVIEW=preload("res://Game/Mercer.jpg")
@@ -153,10 +154,11 @@ func title():
 	spaced(x-7,415,lower,px,tracking-2.7,CHALK)
 	bar(x,453,559,1,Color("b7c3c65a"))
 	bar(x,452,54,3,GOLD)
-	var y=520
-	for i in 5:
-		var t=["Play","Classes","Settings","Credits","Quit to Desktop"][i]
-		var rect=Rect2(x,y-27,421,51)
+	var y=507
+	for i in 6:
+		x=97 if g.cfg.reduce or g.automation else 97-34*(1.-smoothstep(.034*i,.29+.034*i,g.mode_time))
+		var t=["Play","Classes","Career","Settings","Credits","Quit to Desktop"][i]
+		var rect=Rect2(x,y-23,421,45)
 		rows.append({"rect":rect,"action":t,"cycle":false})
 		if focus==i:
 			target_y=y
@@ -165,10 +167,16 @@ func title():
 			var a=Vector2(x+321,y-2)
 			draw_polyline(PackedVector2Array([a-Vector2(6,7),a,a+Vector2(-6,7)]),GOLD,2,true)
 		else: spaced(x+29,y+8,t.to_upper(),26,2.3,SOFT)
-		y+=55
+		y+=47
+	x=97
 	if moving_mark==0 or g.cfg.reduce: moving_mark=target_y
 	moving_mark=lerpf(moving_mark,float(target_y),.34)
-	bar(x,moving_mark-27,4,51,GOLD)
+	bar(x,moving_mark-23,4,45,GOLD)
+	var rank=C.rank_of(g.cfg.xp)
+	bar(1212,76,285,54,Color("071117b6"))
+	bar(1497,76,4,54,GOLD)
+	txt(1231,111,"RANK  %02d"%(rank+1),22,GOLD,true)
+	txt(1479,111,C.NAME[rank].to_upper(),23,CHALK,true,1)
 	var right=1600.-x
 	bar(x,807,right-x,1,Color("b7c3c648"))
 	txt(x,851,"D-PAD" if g.has_pad else "↑  ↓",20,GOLD)
@@ -231,6 +239,9 @@ func roster():
 func classes():
 	shade(1.17)
 	header("Classes","Ruger 10/22     /     Primary")
+	if g.zoom>=.22:
+		var btn="Y" if g.has_pad else g.label(15)
+		txt(1490,121,btn+"    PREVIEW SELECTOR     /     "+("SINGLE" if g.demo_single else "AUTO"),22,GOLD,true,1,true)
 	row(90,226,490,67,"Class","Class",R.CLASSES[g.cfg.selection],true)
 	var data=g.chosen()
 	for i in 4: row(90,310+62*i,490,58,R.SLOTS[i],"Slot"+str(i),R.ITEMS[i][data[i]],true)
@@ -248,7 +259,7 @@ func classes():
 			txt(at,173,key.to_upper(),19,CHALK,true)
 			txt(at+133,173,v,21,GOLD,true,1)
 			bar(at,193,133,5,FAINT)
-			bar(at,193,1.33*v,5,GOLD)
+			bar(at,193,1.33*v*(1. if g.cfg.reduce or g.automation else smoothstep(i*.04,.48+i*.04,g.mode_time)),5,GOLD)
 		bar(685,645,810,151,Color("090e11ee"))
 		var index=clampi(focus-1,0,3)
 		txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
@@ -266,7 +277,7 @@ func settings():
 	if g.page<4 or g.page>=g.CAMERA_PAGE:
 		for i in g.OPTIONS[g.page].size():
 			var option=g.OPTIONS[g.page][i]
-			row(90,310+i*54,710,51,option[0],"Opt"+str(i),g.value(option[1]),true)
+			row(90,310+i*(48 if g.page==2 else 54),710,45 if g.page==2 else 51,option[0],"Opt"+str(i),g.value(option[1]),true)
 	else:
 		for j in 8:
 			var i=j+8*(g.page-4)
@@ -275,7 +286,16 @@ func settings():
 	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
 	bar(x,233,51,5,GOLD)
-	if g.page==7:
+	if g.page==2:
+		txt(x,294,"RADIO MIX",37,CHALK,true)
+		txt(x,348,"Marshal calls the score and time.",22)
+		txt(x,386,"Vale reports from your squad.",22)
+		txt(x,446,"Voice captions follow Accessibility settings.",20,SOFT)
+		bar(x,506,557,1,FAINT)
+		txt(x,568,"DISTANCE",29,GOLD,true)
+		txt(x,614,"Adjust other players’ shots in Combat feedback.",20)
+		txt(x,652,"Reduced dynamics softens the loudest reports.",20,SOFT)
+	elif g.page==7:
 		txt(x,294,"COMBAT FEEDBACK",37,CHALK,true)
 		txt(x,350,"The red border fades as you recover.",21,SOFT)
 		txt(x,388,"Set Blood overlay to zero to hide it.",21,SOFT)
@@ -384,7 +404,20 @@ func scoreboard(results):
 			txt(x+70,y,R.NAMES[u.idx],24,GOLD if !u.idx else CHALK)
 			if u.idx: txt(x+312,y,"CPU",19,SOFT,true)
 			for j in 3: txt(x+428+j*102,y,[u.kills,u.assists,u.deaths][j],26,CHALK,true,.5)
-	txt(800,663,"YOUR LONGEST STREAK     /     %d"%g.player.best,32,GOLD,true,.5)
+	if results and g.receipt:
+		var payout=g.receipt
+		var f=1. if g.cfg.reduce else smoothstep(.12,1.27,g.mode_time)
+		var total=g.cfg.xp-payout.points+roundi(payout.points*f)
+		var rank=C.rank_of(total)
+		var label="RANK  %02d    /    %s"%[rank+1,C.NAME[rank].to_upper()]
+		if rank>payout.before: label+="    +    "+C.REWARD[rank].to_upper()
+		txt(95,654,label,30,GOLD,true)
+		txt(805,654,"BEST STREAK    %d"%g.player.best,22,SOFT,true)
+		txt(1505,654,"+%d XP     /     %d TOTAL"%[roundi(payout.points*f),total],28,CHALK,true,1)
+		meter(95,680,1410,total,1.)
+		if g.error_note: txt(800,716,g.error_note,20,RED,false,.5)
+		elif g.cfg.subs and g.sound.remaining>0: txt(800,716,g.sound.subtitle,21,SOFT,false,.5)
+	else: txt(800,663,"YOUR LONGEST STREAK     /     %d"%g.player.best,32,GOLD,true,.5)
 	if results:
 		row(426,736,350,74,"Play Again","Play Again","",false,true)
 		row(807,736,367,74,"Return to Lobby","Return to Lobby","",false,true)
@@ -506,6 +539,8 @@ func hud():
 		txt(55,y,R.NAMES[item.a],19,BLUE if item.a<4 else RED)
 		txt(151,y,"›",23,SOFT)
 		txt(183,y,R.NAMES[item.b],19,BLUE if item.b<4 else RED)
+	if g.cfg.subs and g.sound.remaining>0:
+		txt(x,height-153,g.sound.subtitle,22,CHALK,false,.5,true)
 	if g.cfg.subs and g.caption_time>0 and p.hp>0: txt(x,height-117,g.caption,22,CHALK,false,.5,true)
 
 func _draw():
@@ -523,9 +558,13 @@ func _draw():
 	height=size.y/scale_ui
 	mid=Vector2(width,height)*.5
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
-	if g.mode in ["Main","Credits","Exit"] or (g.mode=="Settings" and g.settings_return=="Main"): backdrop()
+	if g.mode in ["Main","Career","Credits","Exit"] or (g.mode=="Settings" and g.settings_return=="Main"): backdrop()
+	if !g.cfg.reduce and !g.automation and g.mode in ["Career","Classes","Lobby","Roster","Credits","Settings","Results"]:
+		origin.x-=scale_ui*32.*(1.-smoothstep(.0,.32,g.mode_time))
+		draw_set_transform(origin,0,Vector2.ONE*scale_ui)
 	match g.mode:
 		"Main": title()
+		"Career": career()
 		"Lobby": lobby()
 		"Roster": roster()
 		"Classes": classes()
@@ -541,3 +580,57 @@ func _draw():
 			txt(98,704,"LAKE    /    TEAM DEATHMATCH    /    FIRST TO 40",36,GOLD,true,0,true)
 			txt(1496,867,"A    Skip" if g.has_pad else "Space    Skip",22,CHALK,false,1)
 	if g.cfg.fps and (g.show_hud or g.mode!="Match"): txt(width-32,37,"%d FPS"%Engine.get_frames_per_second(),21,CHALK,true,1,true)
+
+func meter(x,y,w,points,f):
+	var rank=C.rank_of(points)
+	var progress=1.
+	if rank<C.LEVEL.size()-1:
+		progress=inverse_lerp(C.LEVEL[rank],C.LEVEL[rank+1],points)
+	bar(x,y,w,5,FAINT)
+	if progress>0.: bar(x,y,w*progress*f,5,GOLD)
+
+func career():
+	var data=g.cfg
+	var rank=C.rank_of(data.xp)
+	var f=1. if data.reduce or g.automation else smoothstep(.07,.70,g.mode_time)
+	dim(.73)
+	header("Career","Lake squad     /     Offline record")
+	bar(90,230,742,189,Color("0b1114ed"))
+	bar(90,230,4,189,GOLD)
+	# The double roofline on the title becomes the player's rank insignia.
+	var c=Vector2(185,310)
+	var hull=PackedVector2Array()
+	for j in 6: hull.append(c+Vector2(0,-66).rotated(j*PI/3.))
+	draw_colored_polygon(hull,Color("1e292c"))
+	hull.append(hull[0])
+	draw_polyline(hull,GOLD,2,true)
+	for i in 3:
+		var p=c+Vector2(0,16*i-8+12*(1.-f))
+		draw_polyline(PackedVector2Array([p-Vector2(34,0),p-Vector2(0,17),p+Vector2(34,0)]),GOLD if rank>=i*2 else FAINT,6,true)
+	txt(279,278,"RANK  %02d"%(rank+1),22,GOLD,true)
+	txt(277,339,C.NAME[rank].to_upper(),59,CHALK,true)
+	txt(794,338,"%d XP"%data.xp,29,CHALK,true,1)
+	meter(279,359,515,data.xp,f)
+	txt(279,397,("%d XP to %s"%[C.LEVEL[rank+1]-data.xp,C.NAME[rank+1]]) if rank<6 else "All rewards earned",20,SOFT)
+	var values=[data.played,data.wins,data.elims,data.support,data.record]
+	for i in 5:
+		var x=90+149*i
+		bar(x,439,145,101,Color("101a1fe8"))
+		txt(x+16,488,roundi(values[i]*f),36,CHALK,true)
+		txt(x+16,521,["MATCHES","WINS","ELIMS","ASSISTS","STREAK"][i],18,SOFT,true)
+	row(90,567,742,53,"Arms","outfit",C.CHOICE.outfit[data.outfit],true)
+	row(90,625,742,53,"Wristwear","band",C.CHOICE.band[data.band],true)
+	row(90,706,475,66,"Try in Free Roam","Preview","",false,true)
+	row(573,706,259,66,"Back","Back","",false,true)
+	bar(896,230,612,542,Color("091013de"))
+	spaced(932,282,"SERVICE REWARDS",30,2.4,CHALK)
+	for i in range(1,7):
+		var y=324+(i-1)*58
+		var hue=GOLD if rank>=i else (CHALK if rank+1==i else SOFT)
+		bar(933,y-16,537,1,FAINT)
+		txt(933,y+21,"%02d"%(i+1),24,hue,true)
+		txt(995,y+21,C.REWARD[i],22,hue)
+		txt(1469,y+21,"OWNED" if rank>=i else "%d XP"%C.LEVEL[i],21,hue,true,1)
+	txt(933,702,"Finish a match for 150 XP. A win adds 200.",21,CHALK)
+	txt(933,741,"100 per elimination  /  50 per assist",20,SOFT)
+	bottom()

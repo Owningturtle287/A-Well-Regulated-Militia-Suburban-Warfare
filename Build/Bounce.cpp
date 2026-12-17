@@ -81,7 +81,37 @@ int main(int argc,char** argv){
         }
         lit[j]=pixel(L,1);
     }
-    constexpr int samples=84;
+    // Re-emit a second, albedo-weighted diffuse bounce from occupied cells.
+    // Read the first pass from an immutable buffer to keep thread order irrelevant.
+    constexpr int secondary=38;
+    V hemi[secondary];
+    for(int i=0;i<secondary;i++){
+        float t=(2.f*i+1)/secondary-1, r=sqrt(1-t*t);
+        hemi[i]={cos(i*2.3999632f)*r,t,sin(i*2.3999632f)*r};
+    }
+    vector<Cell> bounced=lit;
+    #pragma omp parallel for schedule(dynamic)
+    for(int y=0;y<H;y++)for(int z=0;z<D;z++)for(int x=0;x<W;x++){
+        int j=idx(x,y,z);
+        if(cells[j].a<200)continue;
+        V gathered={0,0,0};
+        for(auto d:hemi){
+            for(int step=1;step<=44;step++){
+                int u=x+lround(d.x*step),v=y+lround(d.y*step),w=z+lround(d.z*step);
+                if(u<0||v<0||w<0||u>=W||v>=H||w>=D)break;
+                int k=idx(u,v,w);
+                if(!cells[k].a)continue;
+                if(step>1) gathered=gathered+lit[k].value()*(1.f/(1.f+.0016f*step*step));
+                break;
+            }
+        }
+        V c=cells[j].value();
+        V reflected={gathered.x*c.x,gathered.y*c.y,gathered.z*c.z};
+        bounced[j]=pixel(lit[j].value()+reflected*(.81f/secondary),1.);
+    }
+    lit.swap(bounced);
+    cerr<<"Secondary diffuse pass complete\n";
+    constexpr int samples=112;
     V dirs[samples];
     for(int i=0;i<samples;i++){
         float t=(2.f*i+1)/samples-1;

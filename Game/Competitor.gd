@@ -303,6 +303,7 @@ func act(d,c):
 			field=R.COOLDOWN
 		if !idx:
 			if field>0. and !game.silent: game.sound.play("signal")
+			if field>0. and !kit[1]: game.sound.say("Rally")
 			game.callout(R.ITEMS[1][kit[1]]+" active" if field>0 else "Tactical already charged")
 	if c.fire and !run and ready_in<=0 and loading<=0 and clip>0 and cool<=0:
 		invulnerable=0.
@@ -312,10 +313,10 @@ func act(d,c):
 		sequence+=1
 		var side=sin(sequence*2.41+.34)+.24*sin(sequence*.937)
 		var force=(1.+heat*.37+.12*cos(sequence*1.547))*(1.-aim*.28)
-		heat=minf(1.,heat+.248)
-		roll=side*.88
-		impulse_speed+=Vector3(.56*side,1.37,3.1)*force
-		if !idx: spring+=Vector2(1.28,.33*side)*force
+		heat=minf(1.,heat+.165)
+		roll=side*.42
+		impulse_speed+=Vector3(.28*side,.66,1.61)*force
+		if !idx: spring+=Vector2(.56,.14*side)*force
 		game.shoot(self)
 
 func move_bot(d,c,wish,run,speed):

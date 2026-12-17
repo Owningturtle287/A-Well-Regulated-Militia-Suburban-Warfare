@@ -13,15 +13,15 @@ const RUN=6.8
 const ENDURANCE=6.0
 # The five ratings are fictional match tuning in points out of 100.
 # They drive both the Classes panel and live play. No cartridge data.
-const PROFILE={"Damage":50,"Range":64,"Accuracy":71,"Mobility":74,"Fire rate":65}
+const PROFILE={"Damage":50,"Range":64,"Accuracy":71,"Mobility":74,"Fire rate":80}
 const ADS=.368-PROFILE["Mobility"]*.002
 const STRAFE=.9+PROFILE["Mobility"]*.025
-const REACH=26.+PROFILE["Range"]
+const REACH=56.+PROFILE["Range"]
 const FLAT_ZONE=REACH*.20
 const AIM_ERROR=.006-(PROFILE["Accuracy"]*.00006)
-const TRAVEL=112.
-const WEIGHT=15.
-const DECAY=.38
+const TRAVEL=270.
+const WEIGHT=7.6
+const DECAY=.17
 const HEALTH=100.
 const DAMAGE=PROFILE["Damage"]*.5
 const INTERVAL=.24-PROFILE["Fire rate"]*.002

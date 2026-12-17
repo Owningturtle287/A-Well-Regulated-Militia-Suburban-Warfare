@@ -34,6 +34,18 @@ var action_time=0.
 var saved_camera=Transform3D.IDENTITY
 var saved_fov=60.
 var review_camera=false
+var receipt={}
+var rank_sting=false
+var demo_flash=0.
+var demo_single=false
+
+func record_result():
+	receipt={}
+	rank_sting=false
+	if free_roam or player.ai or automation: return
+	receipt=Career.credit(cfg,player,scores[0]>scores[1])
+	rank_sting=receipt.after>receipt.before
+	save()
 
 func _ready():
 	var args=OS.get_cmdline_user_args()
@@ -59,6 +71,7 @@ func _ready():
 	get_window().min_size=Vector2i(840,480)
 	arms=Rig.new(cam)
 	arms.equip(cam,chosen()[3],true)
+	arms.dress(cfg.outfit,cfg.band)
 	view.setup(self)
 	studio=Node3D.new()
 	add_child(studio)
@@ -108,6 +121,7 @@ func _ready():
 func player_spawned():
 	view.reset(self)
 	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
+	arms.dress(cfg.outfit,cfg.band)
 	clear_input()
 	award_time=0.
 
@@ -165,7 +179,10 @@ func change(next):
 	if next=="Intro":
 		intro=3.4
 	mode=next
-	cam.cull_mask=0 if mode in ["Main","Credits","Exit"] or (mode=="Settings" and settings_return=="Main") else 1048575
+	if next not in ["Match","Pause","Intro","Results"] and before!=next and time>0.:
+		sound.play("page",-8)
+	if next=="Main" and before=="Career": sound.clear_field()
+	cam.cull_mask=0 if mode in ["Main","Career","Credits","Exit"] or (mode=="Settings" and settings_return=="Main") else 1048575
 	mode_time=0.
 	rotating=false
 	binding=-1
@@ -208,7 +225,11 @@ func activate(action,dir=1):
 			change("Settings")
 			page=CAMERA_PAGE
 		"Start Match","Play Again": change("Intro")
-		"Classes","Settings","Credits","Roster": change(action)
+		"Classes","Settings","Credits","Roster","Career": change(action)
+		"outfit","band":
+			cfg[action]=posmod(cfg[action]+dir,Career.available(cfg,action))
+			save()
+		"Preview": explore()
 		"Member":
 			member=posmod(member+dir,R.NAMES.size())
 			avatar.change_actor(member)
@@ -293,6 +314,11 @@ func _input(e):
 		elif joy==JOY_BUTTON_START and mode=="Main": activate("Play")
 		else: back()
 		return
+	if mode=="Classes" and (code==cfg.binds[15] or joy==JOY_BUTTON_Y):
+		demo_single=!demo_single
+		demo_flash=1.12
+		sound.play("select",-4,1.15 if demo_single else .92)
+		return
 	if mode=="Intro":
 		if code in [-1,KEY_SPACE,KEY_ENTER] or joy==JOY_BUTTON_A: begin()
 		return
@@ -366,6 +392,8 @@ func update_view(d):
 			var target=STAGE+Vector3(-2.85+offset,height,16.9)
 			frame_camera(target+Vector3(.085,.101+tilt*.19,-1.)*dist,target,38.)
 		"Classes":
+			demo_flash=maxf(0.,demo_flash-d)
+			demo.select_mode(demo_single,demo_flash)
 			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
 			var target=STAGE+Vector3(-2.72-.257*zoom,1.32-.059*zoom,16.89)
 			frame_camera(target+Vector3(0,.23-.177*zoom,-1.82+1.162*zoom),target,43.)
@@ -384,6 +412,9 @@ func update_view(d):
 func _process(d):
 	time+=d
 	mode_time+=d
+	if mode=="Results" and rank_sting and mode_time>1.65:
+		rank_sting=false
+		sound.play("rank",-6,1.)
 	var devices=Input.get_connected_joypads()
 	has_pad=devices.size()>0
 	if has_pad:

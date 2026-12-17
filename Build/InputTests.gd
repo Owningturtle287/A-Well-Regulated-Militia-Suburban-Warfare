@@ -33,7 +33,7 @@ func run():
 	g.sound.stop_all()
 	g.silent=true
 	await frames(4)
-	expect(g.ui.rows.size()==5,"menu focus targets")
+	expect(g.ui.rows.size()==6,"menu focus targets")
 	g.activate("Settings")
 	g.page=5
 	await frames(6)
@@ -162,7 +162,7 @@ func run():
 	await frames(30)
 	click(MOUSE_BUTTON_LEFT,false)
 	click(MOUSE_BUTTON_RIGHT,false)
-	expect(p.clip in [20,21],"Primary click "+str(p.clip))
+	expect(p.clip in [18,19],"Primary click "+str(p.clip))
 	tap(KEY_R)
 	await frames(15)
 	var before=p.stock+p.clip

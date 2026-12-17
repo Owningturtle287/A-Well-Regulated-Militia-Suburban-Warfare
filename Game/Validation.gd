@@ -142,6 +142,9 @@ func combat_photos():
 
 func capture():
 	await shot("Main")
+	g.activate("Career")
+	await shot("Career")
+	g.back()
 	g.ui.hide()
 	g.review_camera=true
 	g.cam.cull_mask=1048575
@@ -180,12 +183,18 @@ func capture():
 	g.zoom_goal=1.
 	g.angle=-.18
 	await shot("Materials")
+	g.tilt=-.60
+	g.demo_single=true
+	await shot("Selector")
+	g.demo_single=false
 	g.back()
 	g.back()
 	g.activate("Settings")
 	g.cfg.vsync=true
 	g.apply_video()
 	await shot("Settings")
+	g.page=2
+	await shot("Radio")
 	g.page=7
 	await shot("Feedback")
 	g.page=0

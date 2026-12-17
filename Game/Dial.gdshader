@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+uniform vec3 case_color : source_color=vec3(.42,.439,.46);
 float line(vec2 p,vec2 v,float w){
 	float d=length(p-v*clamp(dot(p,v)/dot(v,v),-.18,1.));
 	return 1.-smoothstep(w,w+max(fwidth(d),.006),d);
@@ -10,7 +11,7 @@ void fragment(){
 	float a=UV2.y;
 	float ticks=pow(max(cos(60.*a),0.),4.);
 	float hours=pow(max(cos(12.*a),0.),23.);
-	vec3 steel=vec3(.42,.439,.46);
+	vec3 steel=case_color;
 	vec3 base=steel*(.89+.07*sin(a*2.));
 	float gloss=.21;
 	vec3 glow=vec3(.01);

@@ -131,8 +131,12 @@ func run():
 	step()
 	expect(p.impulse.z>.01 and p.punch.length()>.001 and p.heat>0.,"Layered camera and hand kick")
 	var first=p.roll
-	for i in 7: step(true)
-	expect(first*p.roll<0. and p.heat>.25,"Follow-up variation")
+	var initial_heat=p.heat
+	var start_sequence=p.sequence
+	for i in 7:
+		step(true)
+		if p.sequence>start_sequence: break
+	expect(p.sequence==start_sequence+1 and first*p.roll<0. and p.heat>initial_heat and p.heat<.30,"Follow-up variation")
 	for i in 66: step()
 	expect(p.impulse.length()<.0001 and p.punch.length()<.0001 and p.heat==0.,"Recoil settles")
 	place()

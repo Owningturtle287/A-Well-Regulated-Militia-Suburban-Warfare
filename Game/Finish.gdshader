@@ -34,33 +34,20 @@ void fragment(){
 	float edge=pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	vec3 N=normalize(basis_normal);
 	if(surface_type==0){
-		float flow=q.y+.26*max(0.,q.z-.13)+.008*sin(q.z*13.+q.y*46.)+.004*cos(q.x*36.);
-		vec2 uv=vec2(-q.z*.846+.46,.55-flow*1.52+.61*abs(q.x));
-		vec3 fibers=texture(grain_map,uv).rgb;
-		float l=dot(fibers,vec3(.42,.48,.1));
-		vec3 bump=texture(fiber,uv*1.8).rgb;
-		float mottling=texture(pores,uv*1.7).r;
-		// Long rays through a curved annual ring field. Vary density separately
-		// from the existing color scans so the figure holds up on closeups.
-		vec2 fig=vec2(q.z*.94+.496,.46-flow*2.64+.75*abs(q.x));
-		float meander=texture(density,fig*vec2(.026,.074)).r-.5;
-		float curl=sin(13.*q.z+7.*q.x+16.*flow);
-		float layer=flow+.010*curl+.17*q.x+.006*meander;
-		float lines=layer*1290.+1.8*sin(q.z*21.+layer*53.);
-		float aa=1.-smoothstep(.38,2.7,fwidth(lines));
-		float ring=pow(.5+.5*cos(lines),4.)*aa;
-		vec2 fibers_uv=vec2(fig.x*.18,.25+2.13*layer);
-		float striation=texture(density,fibers_uv).r-.5;
-		float pin=texture(density,vec2(fig.x*.81,fig.y*1.61)).r-.5;
-		float fleck=smoothstep(.14,.41,pin)*smoothstep(-.06,.19,-striation);
-		float burl=.43+l*1.03+mottling*.54+(fine-.5)*.094;
-		burl*=1.15+.60*striation+.21*pin-.18*ring-.30*fleck+.127*meander;
-		float lip=1.-smoothstep(.002,.009,abs(.014-q.y));
-		ALBEDO=tint*burl*(.977+lip*.079)*(.90+.12*grain)*vec3(1.13,1.04,.93);
-		EMISSION=ALBEDO*.31;
-		ROUGHNESS=.27+.105*bump.b+.07*fine+.12*fleck+.042*striation;
-		SPECULAR=.43;
-		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*(vec3(0.,bump.g-.5+.24*striation+.23*fleck,bump.r-.5))*.24);
+		// Sample the user's stock figure directly. Fold at the boundary to keep
+		// the native texel density across the longer fore-end and heel.
+		float flow=q.y+.32*max(0.,q.z-.129)+.22*(.034-abs(q.x));
+		vec2 st=vec2((q.z+.162)*2.61,(.014-flow)*11.84);
+		vec2 uv=.002+.996*(1.-abs(mod(st,2.)-1.));
+		vec3 oak=texture(grain_map,uv).rgb;
+		float pore=texture(density,st*vec2(.529,.45)).r-.5;
+		float ridge=texture(grain_map,uv+vec2(0.,.0067)).g-oak.g;
+		vec3 stain=tint/(OUTPUT_IS_SRGB?vec3(.647,.404,.263):vec3(.377,.136,.056));
+		ALBEDO=oak*stain*(.86+.065*grain+.11*pore);
+		EMISSION=ALBEDO*.155;
+		ROUGHNESS=.41+.086*pore+.065*fine+.14*ridge;
+		SPECULAR=.39;
+		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*vec3(.0,.275*ridge+.035*pore,.022*pore));
 	}else{
 		bool black=surface_type==1||surface_type==4||surface_type==5;
 		float scuff=smoothstep(.77,.92,noise(p*vec2(41.,289.)))*smoothstep(.69,.88,grain);
@@ -109,6 +96,12 @@ void fragment(){
 		SPECULAR=.45;
 		float crown=smoothstep(-.21,1.,(mat3(INV_VIEW_MATRIX)*NORMAL).y);
 		EMISSION=tint*.198+vec3(.084,.093,.12)*edge+vec3(.044,.062,.082)*crown;
+		if(surface_type==9||surface_type==2){
+			EMISSION=tint*.13+vec3(.023,.025,.03)*edge+.011*crown;
+			ROUGHNESS=.43+.103*fine;
+			METALLIC=.22;
+		}
+		if(surface_type==8) EMISSION=tint*.53;
 		if(surface_type==3) EMISSION=tint*1.16;
 		if(surface_type==7){
 			ALBEDO=vec3(.001);

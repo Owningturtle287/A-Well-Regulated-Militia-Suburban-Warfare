@@ -33,11 +33,13 @@ void fragment(){
 	vec3 environment=vec3(.426,.525,.651);
 	if(mirror){
 		vec2 st=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+perturb;
-		environment=texture(wet_view,st).rgb;
+		vec2 border=min(st,1.-st);
+		float usable=smoothstep(.0,.065,min(border.x,border.y));
+		environment=mix(environment,texture(wet_view,clamp(st,vec2(.002),vec2(.998))).rgb,usable);
 	}
 	vec3 v=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
 	float f=pow(1.-clamp(v.y,0.,1.),4.);
-	float reflectivity=wetness*(.066+.11*gloss+.51*water)*(.36+.64*f);
+	float reflectivity=wetness*(.066+.11*gloss+.39*water)*(.36+.64*f);
 	ALBEDO=t*vec3(.73,.76,.81)*ao*(1.-.39*gloss)*(1.-reflectivity);
 	EMISSION=environment*reflectivity*ao;
 	NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(perturb.x,0.,perturb.y)*4.);

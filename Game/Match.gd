@@ -103,14 +103,20 @@ func begin():
 	for u in units: u.reset_match()
 	change("Match")
 	callout("Marshal  /  First to 40")
-	if !silent: sound.play("signal")
+	if !silent: sound.play("signal",-8)
+	sound.say("Start",true)
+
+func record_result():
+	pass
 
 func finish():
 	if mode!="Match": return
 	end_count+=1
 	flying.clear()
 	if sound: sound.clear_field()
+	record_result()
 	change("Results")
+	sound.say("Won" if scores[0]>scores[1] else ("Lost" if scores[0]<scores[1] else "Tied"),true)
 	if !silent: sound.play("win" if scores[0]>scores[1] else ("loss" if scores[0]<scores[1] else "draw"))
 
 func tick_match(d):
@@ -119,7 +125,7 @@ func tick_match(d):
 	if clock<=0.:
 		finish()
 		return
-	if clock<=30 and clock+d>30: callout("Marshal  /  Thirty seconds")
+	if clock<=30 and clock+d>30: sound.say("Thirty",true)
 	marker-=d
 	caption_time-=d
 	award_time-=d
@@ -204,6 +210,7 @@ func respawn(u):
 			chosen_point=p
 			contested=unsafe
 	u.spawn(chosen_point,contested)
+	if u.idx==1: sound.say(["Back","Moving","Return","Switch"][u.deaths%4])
 
 func ray(a,b,mask,except=[]):
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,mask,except))
@@ -251,6 +258,7 @@ func tactical(u):
 	else: echoes.append({"p":end-Vector3.UP*.72,"t":R.ECHO,"team":u.team,"next":0.})
 	if !u.idx:
 		callout(R.ITEMS[0][u.kit[0]]+" active")
+		sound.say("Veil" if u.kit[0] else "Echo")
 		if !silent: sound.play("slide")
 
 func contact_fx(at,normal):
@@ -340,10 +348,15 @@ func damage(u,v,distance=0.,source=null):
 	u.streak+=1
 	u.best=maxi(u.streak,u.best)
 	scores[u.team]+=1
+	if scores[0]==R.LIMIT-1 and u.team==0: sound.say("Close")
+	elif scores[0]==R.LIMIT-10 and u.team==0: sound.say("Ten",true)
+	elif scores[0]==scores[1]: sound.say("Even")
+	elif abs(scores[0]-scores[1])==1: sound.say("Ahead" if !u.team else "Behind")
 	for id in v.contributors:
 		if id!=u.idx:
 			units[id].assists+=1
 			if !id:
+				sound.say("Assist")
 				award="ASSIST    + 50"
 				award_time=1.5
 	if !u.idx:

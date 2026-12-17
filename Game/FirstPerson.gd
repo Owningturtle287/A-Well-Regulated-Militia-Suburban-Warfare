@@ -219,12 +219,17 @@ func compose(g,d,snap):
 	var reach=reload_arc
 	var over=act.z
 	var low=smoothstep(.76,1.39,-u.pitch)*free*(1.-check)
-	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.14*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.033*u.kick*cfg.recoil*.01-.192*check+.084*tuck+.044*over)
-	pose.swing=Vector3(.082*free+u.kick*.031*cfg.recoil*.01+shock.x*.65-.257*run-.19*over-.18*tuck,.15*free+run*.61+check*1.33+.29*tuck+.28*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
+	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.14*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.016*u.kick*cfg.recoil*.01-.192*check+.084*tuck+.044*over)
+	pose.swing=Vector3(.082*free+u.kick*.014*cfg.recoil*.01+shock.x*.65-.257*run-.19*over-.18*tuck,.15*free+run*.61+check*1.33+.29*tuck+.28*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
 	pose.swing+=Vector3(.031*hand_bob,.037*hand_swing,.047*hand_swing)+Vector3(-.012*lag.y-.033*v_speed*air,-.013*lag.x,.021*lag.x-.069*dip.z)*hand_weight*(1.-.87*focus)
 	# Separate fast hand displacement, delayed tilt and camera recovery.
 	pose.offset+=Vector3(jolt.x-.051*side_hit,jolt.y-.059*hit,jolt.z)
 	pose.swing+=Vector3(2.09*jolt.y-.083*hit,jolt.x*1.6-.076*side_hit,-2.*jolt.x+.072*side_hit)
+	if u.mode_flash>.67 and !cfg.reduce:
+		var t=1.12-u.mode_flash
+		var press=smoothstep(0.,.155,t)*(1.-smoothstep(.20,.45,t))*free*(1.-check)
+		pose.swing+=Vector3(.104,.20,-.44)*press
+		pose.offset+=Vector3(.011,.046,-.04)*press
 	var phase_r=u.elapsed()
 	if reach>0.:
 		# Frame the gesture consistently at different zooms, FOVs and aspect ratios.
@@ -277,4 +282,5 @@ func draw_view(g,fraction):
 	arms.forearm.rotation=a.cuff.lerp(b.cuff,f)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
 	Exchange.pose(arms,t,true)
+	arms.select_mode(u.single,u.mode_flash)
 	arms.flash.visible=!g.cfg.dim and u.kick>.73
