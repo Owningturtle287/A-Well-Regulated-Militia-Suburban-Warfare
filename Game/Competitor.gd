@@ -81,7 +81,7 @@ const ROUTES=[
 	[Vector2(-23,4),Vector2(-4,2),Vector2(10,-2),Vector2(30,0)],
 	[Vector2(-30,-7),Vector2(-11,-5),Vector2(3,-7),Vector2(19,-6),Vector2(31,-7)],
 	[Vector2(-22,8),Vector2(-2,9),Vector2(-2,16),Vector2(4,16),Vector2(4,26),Vector2(16,9),Vector2(27,7)],
-	[Vector2(-32,-24),Vector2(-15,-28),Vector2(6,-26),Vector2(6,-19),Vector2(3,-9),Vector2(18,0),Vector2(36,4)]]
+	[Vector2(-32,-24),Vector2(-15,-28),Vector2(6,-26),Vector2(6,-21),Vector3(3,3.27,-14),Vector2(3,-9),Vector2(18,0),Vector2(36,4),Vector2(65,-6),Vector2(21,-40),Vector2(21,-49),Vector2(-51,-28),Vector3(-51,3.27,-16)]]
 
 func setup(g,i):
 	game=g
@@ -390,7 +390,7 @@ func next_goal():
 	if j>=route.size(): j=2*route.size()-1-j
 	if team: j=route.size()-1-j
 	var entry=route[j]
-	var p=Vector3(entry.x,0,entry.y)
+	var p=entry if entry is Vector3 else Vector3(entry.x,0,entry.y)
 	if position.distance_to(p)<2.8:
 		waypoint+=1
 		repath=0.
@@ -410,8 +410,8 @@ func decide(d):
 		if repath<=0:
 			path=game.route(position,goal)
 			repath=.84+rng.randf()*.35
-		while path.size() and (path[0]-position).length()<.76: path.pop_front()
-		var dir=(path[0] if path.size() else goal)-position
+		while path.size() and Vector2(path[0].x-position.x,path[0].z-position.z).length()<.284: path.pop_front()
+		var dir=(path[0] if path.size() else position)-position
 		dir.y=0
 		ai_motion=dir.normalized()
 		ai_sprint=age>1.25 and memory<=0 and energy>.23 and clip>7

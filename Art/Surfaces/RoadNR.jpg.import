@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djdcr51kujm14"
-path="res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.ctex"
+path.s3tc="res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Art/Surfaces/RoadNR.jpg"
-dest_files=["res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.ctex"]
+dest_files=["res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

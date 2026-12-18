@@ -1,12 +1,22 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.9.1** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.10.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## New in 0.9.1
+## Mercer Bend 2.0
+
+The neighbourhood now covers 180 × 120 m. Start in **Play → Free Roam**, cross Mercer Drive to the yellow house at 1476 and take the stairs on the right. Leave by the kitchen. Follow Linden Court north to the library under the water tower. The paths behind the houses lead west to the second pool and south to Wren Court.
+
+![Mercer Drive after rain](Docs/District/Street.jpg)
+
+[Address and access map](Docs/Mercer-Bend.svg) · [Tour, regeneration and test guide](Docs/District.md) · [Comparison gallery](Docs/Comparison.md)
+
+Earlier gameplay and character illustrations in Docs/Captures were recorded on the preceding map. Current map comparisons live in Docs/District.
+
+## Previous changes in 0.9.1
 
 ![Curved charging handle and stock relief](Docs/Captures/Port.jpg)
 
@@ -68,19 +78,19 @@ Play → Roster lets you view the eight fitted characters and movement cycles. D
 
 Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, interiors, the street, characters and first-person surfaces draw light from the same baked volume. Reduced Motion holds exposure steady and Reduce Flashes reduces bloom and light scatter. High and Epic add live reflections on wet roads, contact shading and light shafts.
 
-![Sun across the street after rain](Docs/Captures/Sunbreak.jpg)
+![Sun across the street after rain](Docs/District/Sun.jpg)
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.9.1.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.10.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.9.1.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.10.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
 Settings shows the graphics device selected by the OS and driver, OpenGL version, display resolution and frame rate. Integrated Intel and detected software devices default to Low, others to Medium. Presets change shadow distance, multisampling, reflections, decoration and impact budgets. VSync and FPS limiting are independent. Fullscreen uses desktop resolution. A 12-second confirmation protects mode and resolution changes.
 
-![A staged first-person encounter](Docs/Captures/Street.jpg)
+![The rebuilt workshop](Docs/District/Workshop.jpg)
 
 ## Build from source
 
@@ -100,6 +110,7 @@ For local development open project.godot or run these commands with the 4.7.2 ed
 
 ```sh
 godot --headless --import
+godot --headless --fixed-fps 60 --script Build/DistrictTests.gd
 godot --headless --fixed-fps 60 --script Build/InputTests.gd
 godot --headless --fixed-fps 60 --script Build/MotionTests.gd
 godot --headless --fixed-fps 60 --script Build/FeedbackTests.gd
@@ -115,7 +126,7 @@ The movement suite exercises the local motor, camera, visibility, clearance and 
 ## Project guide
 
 - [Verification and limits](Docs/Verification.md) covers results, tuning, target hardware and open checks.
-- [Map plan](Docs/Mercer-Bend.svg) labels the three routes and major locations.
+- [Map plan](Docs/Mercer-Bend.svg) shows the boundary, access points, storeys and test routes.
 - [Asset register](Docs/Assets.md) includes third-party credits and redistribution details.
 - [Representative captures](Docs/Captures) show the actual game on the Linux software renderer.
 - Match.gd owns scoring and spawns. Competitor.gd shares actions between human input and AI. Rules.gd holds tuning. Options.gd manages local preferences. Main.gd coordinates the camera, menus and local loop.
@@ -128,6 +139,10 @@ The movement suite exercises the local motor, camera, visibility, clearance and 
 The checked-in Art and Audio files are sufficient for Godot. Rebuilding Classic.bin also requires embreex for the occlusion bake. To regenerate the character from the credited community assets, run Build/CharacterSource.py in an empty scratch directory and pass its Artwork directory to Build/Fit.py from the project root. Fit.py and Palms.py share Anatomy.py. Run Build/Palms.py with the same argument for the first-person skin mesh. FieldMix.py generates the new effects. The complete encoded radio bank ships with the project, while the optional voice processing step expects the original uncut performances. Run python3 Build/Badges.py from the project root to rebuild the name tapes. The source retrieval script downloads external asset packs. It is outside runtime and CI. Build/Branches.py, Build/Prop.py and Build/Score.py regenerate the foliage atlas, prop geometry and audio. Run Build/ActionAudio.py after Build/Score.py to regenerate the combat audio. Build/ReloadAudio.py can also regenerate the stereo reload clips on its own. These scripts use Python 3, NumPy, SciPy, Pillow and FFmpeg with libvorbis. See Docs/Assets.md for source details.
 
 Build/Wagon.py generates the crossover. Build/Lettering.py uses fontTools and the bundled typeface to make the relief mask. To regenerate the surface maps, run `python3 Build/SurfaceSource.py` then `python3 Build/Materials.py Surfaces` with curl and ImageMagick available. The first command downloads the source maps into Surfaces. Only the optimized set under Art is needed in the game.
+
+## Regenerating the map
+
+The shipped data is ready to run. To edit the district, change Build/Neighborhood.py and follow [the regeneration steps](Docs/District.md). Build/Atlas.py reads the same compiled layout used by the game.
 
 ## Rebuilding indirect lighting
 

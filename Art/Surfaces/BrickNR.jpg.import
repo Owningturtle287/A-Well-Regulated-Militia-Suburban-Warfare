@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7iqgxjpf02u8"
-path="res://.godot/imported/BrickNR.jpg-0639f703404f3f7f582d3dce45be9e43.ctex"
+path.s3tc="res://.godot/imported/BrickNR.jpg-0639f703404f3f7f582d3dce45be9e43.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Art/Surfaces/BrickNR.jpg"
-dest_files=["res://.godot/imported/BrickNR.jpg-0639f703404f3f7f582d3dce45be9e43.ctex"]
+dest_files=["res://.godot/imported/BrickNR.jpg-0639f703404f3f7f582d3dce45be9e43.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

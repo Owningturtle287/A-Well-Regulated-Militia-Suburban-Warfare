@@ -47,13 +47,15 @@ var caption=""
 var caption_time=0.
 var silent=false
 var visits={}
-var starts=[Vector2(-53,4),Vector2(-52,-6),Vector2(-51,7),Vector2(-55,-9),Vector2(53,-2),Vector2(52,-7),Vector2(51,7),Vector2(55,-10)]
-var pads=[Vector2(-48,-7),Vector2(-56,18),Vector2(-36,9),Vector2(-29,21),Vector2(-35,-21),Vector2(-19,-30),Vector2(-7,12),Vector2(-15,26),Vector2(-25,-5),Vector2(-32,2),Vector2(-48,9),Vector2(-51,-28),Vector2(49,-7),Vector2(57,17),Vector2(34,9),Vector2(37,22),Vector2(28,-27),Vector2(13,-25),Vector2(22,10),Vector2(16,28),Vector2(27,-5),Vector2(38,2),Vector2(49,10),Vector2(52,-29),Vector2(4,21),Vector2(4,-21)]
+var starts=[]
+var pads=[]
 var random=RandomNumberGenerator.new()
 
 func setup_match():
 	world=Bend.new(self,true)
 	world.build()
+	for v in world.layout.starts: starts.append(Vector2(v[0],v[1]))
+	for v in world.layout.pads: pads.append(Vector2(v[0],v[1]))
 	for i in 8:
 		var u=Competitor.new()
 		add_child(u)
@@ -162,34 +164,99 @@ func tick_match(d):
 		u.tick(d)
 		if u.ai and int(clock*60)%30==0: visits[Vector2i(floori(u.position.x/10.),floori(u.position.z/10.))]=true
 
-func free_cell(p):
-	var a=Vector2i(roundi(p.x),roundi(p.z))
-	for r in 6:
+func free_cell(p,layer=null):
+	if layer==null: layer=world.grid
+	var a=Vector2i(roundi(p.x*2),roundi(p.z*2))
+	for r in 13:
+		var best=null
+		var score=INF
 		for x in range(-r,r+1):
 			for y in range(-r,r+1):
+				if maxi(abs(x),abs(y))!=r: continue
 				var c=a+Vector2i(x,y)
-				if world.grid.is_in_boundsv(c) and !world.grid.is_point_solid(c): return c
-	return Vector2i.ZERO
+				if layer.is_in_boundsv(c) and !layer.is_point_solid(c):
+					var cost=Vector2(c).distance_squared_to(Vector2(p.x,p.z)*2.)
+					if cost<score:
+						score=cost
+						best=c
+		if best!=null: return best
+	return null
 
 func ground(v):
 	return Vector3(v.x,.07,v.y)
 
-func route(a,b):
-	var points=world.grid.get_id_path(free_cell(a),free_cell(b),true)
+func pad_position(v):
+	return ground(Vector2(free_cell(ground(v)))*.5)
+
+func floor_at(point):
+	if point.y<2.7: return []
+	for a in world.layout.stairs:
+		if abs(point.x-a[3])<8 and abs(point.z-a[4])<7: return a
+	return []
+
+func planar(a,b,level):
+	var grid=world.grid if level.is_empty() else world.upper
+	var start=free_cell(a,grid)
+	var end=free_cell(b,grid)
+	if start==null or end==null: return []
 	var result=[]
-	for j in range(1,mini(14,points.size())):
-		result.append(ground(points[j]))
+	var ids=grid.get_id_path(start,end)
+	for j in ids.size():
+		# Skip collinear samples only. Never cut around a jamb.
+		if j>0 and j+1<ids.size() and ids[j]-ids[j-1]==ids[j+1]-ids[j]: continue
+		var v=ground(Vector2(ids[j])*.5)
+		if !level.is_empty(): v.y+=3.2
+		result.append(v)
+	return result
+
+func landing(s,up):
+	return Vector3(s[0],3.27 if up else .07,s[2] if up else s[1])
+
+func stair_path(s,up):
+	var out=[]
+	for j in 10: out.append(landing(s,!up).lerp(landing(s,up),j/9.))
+	return out
+
+func route(a,b):
+	var lower=floor_at(a)
+	var goal=floor_at(b)
+	var result=[]
+	# Keep a repathing agent on its flight until it reaches a real landing.
+	for s in world.layout.stairs:
+		var along=(a.z-s[1])/(s[2]-s[1])
+		if abs(a.x-s[0])<1.35 and along>.058 and along<.95:
+			var up=goal==s
+			result.append(landing(s,up))
+			a=result.back()
+			lower=s if up else []
+			break
+	if lower!=goal:
+		if lower:
+			var segment=planar(a,landing(lower,true),lower)
+			if !segment: return []
+			result.append_array(segment)
+			result.append_array(stair_path(lower,false))
+			a=result.back()
+		if goal:
+			var segment=planar(a,landing(goal,false),[])
+			if !segment: return []
+			result.append_array(segment)
+			result.append_array(stair_path(goal,true))
+			a=result.back()
+	var last=planar(a,b,goal)
+	if !last: return []
+	result.append_array(last)
 	return result
 
 func start_point(i):
-	return ground(free_cell(ground(starts[i])))
+	return pad_position(starts[i])
 
 func respawn(u):
 	var best=-INF
 	var chosen_point=start_point(u.idx)
 	var contested=true
 	for v in pads:
-		var p=ground(free_cell(ground(v)))
+		var p=pad_position(v)
 		var cost=random.randf_range(0,7)
 		var unsafe=false
 		var near_ally=38.

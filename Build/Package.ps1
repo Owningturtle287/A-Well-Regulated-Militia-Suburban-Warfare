@@ -14,7 +14,7 @@ $Root = (New-Item -ItemType Directory -Force $Output).FullName
 $Scratch = (New-Item -ItemType Directory -Force "$Root/test $([guid]::NewGuid())").FullName
 $Player = (New-Item -ItemType Directory -Force "$Scratch/SuburbanWarfare").FullName
 $Out = (New-Item -ItemType Directory -Force "$Root/out").FullName
-$ZipName = "SuburbanWarfare-Win64-v0.9.1"
+$ZipName = "SuburbanWarfare-Win64-v0.10.0"
 if ($Configuration -eq 'debug') { $ZipName += '-debug' }
 $Zip = "$Out/$ZipName.zip"
 function Assert-Log($File, $Token) {
@@ -59,6 +59,9 @@ Assert-Log "$Scratch/career.log" 'CAREER_CHECKS 21 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/RifleTests.gd 2>&1 | Tee-Object "$Scratch/rig.log"
 if ($LASTEXITCODE) { throw "Rifle preview tests failed" }
 Assert-Log "$Scratch/rig.log" 'RIFLE_CHECKS 34 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/DistrictTests.gd 2>&1 | Tee-Object "$Scratch/district.log"
+if ($LASTEXITCODE) { throw 'District traversal failed' }
+Assert-Log "$Scratch/district.log" 'passed / 0 failed'
 & $Tool --headless --path $ProjectRoot "--export-$Configuration" "Windows Desktop" "$Player/SuburbanWarfare.exe" 2>&1 | Tee-Object "$Scratch/export.log"
 if ($LASTEXITCODE -or !(Test-Path "$Player/SuburbanWarfare.pck")) { throw "Package failed" }
 foreach ($Log in "import","export") {
@@ -78,7 +81,7 @@ if ($RenderTest) {
     # Use the packaged ANGLE driver on the GPU-less runner.
     $env:SW_CAPTURE_DIR = (New-Item -ItemType Directory -Force "$Root/review").FullName
     Test-Game $Dir '--audio-driver Dummy --rendering-driver opengl3_angle' 'captures' 'CAPTURES_DONE'
-    foreach ($Scene in "Main","Career","Selector","Radio","Preview","Lobby","FreeRoam","Camera","Footwork","Running","Slide","Vault","Lake","Roster","Portrait","Sprint","Classes","Materials","Settings","Intro","Street","Inspect","Aim","Feedback","Release","Exchange","Return","Reach","SlideBack","SlideReturn","Kick","Flinch","Critical","Kitchen","Lots","Grove","Sunbreak","Workshop","Porch","Pause","Results") {
+    foreach ($Scene in "Main","Career","Selector","Radio","Preview","Lobby","FreeRoam","Camera","Footwork","Running","Slide","Vault","Lake","Roster","Portrait","Sprint","Classes","Materials","Settings","Intro","Street","Inspect","Aim","Feedback","Release","Exchange","Return","Reach","SlideBack","SlideReturn","Kick","Flinch","Critical","Kitchen","Lots","Grove","Sunbreak","Workshop","Porch","Library","Landing","Pause","Results") {
         if (!(Test-Path "$env:SW_CAPTURE_DIR/$Scene.png")) { throw "Missing review frame $Scene" }
     }
 }

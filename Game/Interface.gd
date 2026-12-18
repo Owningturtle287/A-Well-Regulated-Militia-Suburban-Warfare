@@ -190,7 +190,7 @@ func title():
 func lobby():
 	shade(1.04)
 	header("Local lobby","Offline    /    4 v 4")
-	draw_texture_rect_region(PREVIEW,Rect2(90,210,442,162),Rect2(0,56,656,240))
+	draw_texture_rect_region(PREVIEW,Rect2(90,210,442,162),Rect2(0,PREVIEW.get_height()*.174,PREVIEW.get_width(),PREVIEW.get_height()*.652))
 	bar(90,308,442,64,Color("0a1822c9"))
 	txt(106,354,"MERCER BEND",44,CHALK,true)
 	txt(92,412,"Team Deathmatch",25)

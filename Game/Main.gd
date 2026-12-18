@@ -140,7 +140,8 @@ func explore():
 	feed.clear()
 	player.ai=false
 	player.reset_match()
-	player.spawn(Vector3(-2.,.05,7.2),false)
+	var arrival=world.layout.arrival
+	player.spawn(Vector3(arrival[0],.05,arrival[1]),false)
 	player.rotation.y=-.38
 	view.reset(self)
 	change("Match")

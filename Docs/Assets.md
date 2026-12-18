@@ -32,6 +32,12 @@
 
 The credits apply to character asset data. The game does not bundle the MakeHuman or MPFB application code. The source branch includes the optional art conversion scripts and the game-ready files.
 
+## Mercer Bend 2.0 additions
+
+Build/Neighborhood.py authors the houses, furnishings, yard fixtures, civic building, road strips, pool surrounds and address data. These new project assets, the generated district plan and the glass and water shader are original. The original game supplies the car, tree cards, typography, sky, character, equipment and audio. The before frames use project revision 548fc01. All after frames are engine renders. No commercial level geometry or third-party building kit was imported.
+
+The wall, floor, paving, roof, lawn, wood and brick materials were recompiled from the native 2K Poly Haven source channels listed below. Source acquisition and channel packing are reproducible with Build/SurfaceSource.py and Build/Materials.py. See [the material table](District.md) for projection scale.
+
 ## Poly Haven surfaces and lighting
 
 The following are [CC0 assets](https://polyhaven.com/license). Build/SurfaceSource.py records the download paths. Build/Materials.py packs OpenGL normal X and Y and roughness into the three channels of each NR texture.

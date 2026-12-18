@@ -6,7 +6,7 @@
 #include <iostream>
 #include <vector>
 using namespace std;
-constexpr int W=640, D=480, H=74, S=W*D;
+constexpr int W=960, D=640, H=74, S=W*D;
 struct V {
     float x,y,z;
     float dot(V p)const { return x*p.x+y*p.y+z*p.z; }

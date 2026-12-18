@@ -11,7 +11,7 @@ class Survey:
 		desc.append_array([color.r,color.g,color.b,opacity,emitter])
 		stream.store_buffer(desc.to_byte_array())
 	func primitive(shape,p,s,c,rot=Vector3.ZERO,mat=0):
-		if p.y+s.length()*.5<.07 or s.length()<.24 or mat in [3,5,6,16]: return
+		if p.y+s.length()*.5<.07 or s.length()<.24 or mat in [3,5,6,16,18,19]: return
 		if p.y<.06 and s.y<.15: return
 		var basis=Basis.from_euler(rot) if rot is Vector3 else rot
 		emit(p,s,basis,c,.98 if shape==0 else .93,1. if mat==2 else (.47 if mat==15 else 0.))

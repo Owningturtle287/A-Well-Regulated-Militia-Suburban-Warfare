@@ -27,8 +27,8 @@ func _init(cam,world):
 func exposure_at(p):
 	if !probes: return 1.
 	var plane=clampi(floori(p.y*2.5),0,31)
-	var x=clampi(floori((p.x+64.)*2.5),2,317)+320*(plane%8)
-	var z=clampi(floori((p.z+48.)*2.5),2,237)+240*(plane>>3)
+	var x=clampi(floori((p.x+96.)*2.5),2,477)+480*(plane%8)
+	var z=clampi(floori((p.z+64.)*2.5),2,317)+320*(plane>>3)
 	var ambient=probes.get_pixel(x-2,z).g+probes.get_pixel(x+2,z).g+probes.get_pixel(x,z-2).g+probes.get_pixel(x,z+2).g
 	return lerpf(1.29,1.04,smoothstep(.135,.48,ambient*.25))
 

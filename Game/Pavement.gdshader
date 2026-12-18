@@ -20,14 +20,14 @@ float n(vec2 p){
 void vertex(){pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
 	vec2 p=pos.xz;
-	vec2 uv=p*.137;
+	vec2 uv=p*.236;
 	vec3 t=texture(asphalt,uv).rgb;
 	vec3 a=texture(surface,uv).rgb;
 	float detail=n(p*1.7)+.38*n(p*5.6)+.148*n(p*17.);
 	float m=n(p*.41)+detail*.31+.06*(a.r-.5);
 	float water=smoothstep(.721,.79,m);
 	float gloss=smoothstep(.51,.80,m);
-	vec2 contact=p/vec2(144.,108.)+.5;
+	vec2 contact=p/vec2(192.,128.)+.5;
 	float ao=1.-textureLod(shade_map,contact,1.5).r*.53-textureLod(shade_map,contact,3.8).r*.27;
 	vec2 perturb=(a.rg-.5)*(.084-.079*water)+vec2(n(p*2.4)-.5,n(p*2.1+.27)-.5)*.009;
 	vec3 environment=vec3(.426,.525,.651);

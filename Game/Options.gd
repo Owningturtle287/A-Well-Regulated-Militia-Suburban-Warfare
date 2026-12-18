@@ -104,6 +104,7 @@ func apply_video(display=false):
 	if prev_quality!=cfg.quality:
 		prev_quality=cfg.quality
 		world.sun.shadow_enabled=true
+		RenderingServer.directional_shadow_atlas_set_size(2048 if cfg.quality==0 else 4096,true)
 		world.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if cfg.quality==0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 		world.sun.directional_shadow_max_distance=[36.,56.,78.,98.][cfg.quality]
 		for node in world.decor: node.visible=cfg.quality>0

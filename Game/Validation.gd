@@ -237,12 +237,12 @@ func capture():
 	g.review_camera=true
 	g.arms.prop.visible=false
 	g.view.anchor.visible=false
-	g.frame_camera(Vector3(-10.48,1.66,-1.85),Vector3(19,2.73,3.42),59.)
-	await shot("Sunbreak")
-	g.frame_camera(Vector3(-2.9,1.57,13.67),Vector3(.1,1.32,20.4),64.)
-	await shot("Workshop")
-	g.frame_camera(Vector3(2.42,1.47,-9.06),Vector3(-5.6,2.,-7.45),63.)
-	await shot("Porch")
+	for id in g.world.layout.review:
+		var row=g.world.layout.review[id]
+		var a=row[0]
+		var b=row[1]
+		g.frame_camera(Vector3(a[0],a[1],a[2]),Vector3(b[0],b[1],b[2]),row[2])
+		await shot(id)
 	g.review_camera=false
 	g.arms.prop.visible=true
 	g.show_hud=true

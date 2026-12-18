@@ -1,17 +1,17 @@
-// The 128 x 96 m field packs 32 horizontal slices into an 8 x 4 atlas.
+// The 192 x 128 m field packs 32 horizontal slices into an 8 x 4 atlas.
 // RGB stores diffuse irradiance. Alpha is visibility towards the sun.
 uniform sampler2D field_map : repeat_disable, filter_linear;
 vec2 probe_uv(vec2 point, float layer) {
 	return (point+vec2(mod(layer,8.),floor(layer*.125)))*vec2(.125,.25);
 }
 vec4 light_at(vec3 p){
-	vec3 uvw=vec3((p.x+64.)*2.5,(p.z+48.)*2.5,p.y*2.5-.5);
-	vec2 uv=clamp(uvw.xy,vec2(.5),vec2(319.5,239.5))/vec2(320.,240.);
+	vec3 uvw=vec3((p.x+96.)*2.5,(p.z+64.)*2.5,p.y*2.5-.5);
+	vec2 uv=clamp(uvw.xy,vec2(.5),vec2(479.5,319.5))/vec2(480.,320.);
 	float y=clamp(uvw.z,0.,30.999);
 	float plane=floor(y);
 	vec4 a=textureLod(field_map,probe_uv(uv,plane),0.);
 	vec4 b=textureLod(field_map,probe_uv(uv,plane+1.),0.);
-	float boundary=max(abs(p.x)*.015625,abs(p.z)/48.);
+	float boundary=max(abs(p.x)/96.,abs(p.z)/64.);
 	return mix(mix(a,b,fract(y)),vec4(.465,.55,.656,1.),smoothstep(.948,1.,boundary));
 }
 vec3 indirect(vec3 p, vec3 n) {

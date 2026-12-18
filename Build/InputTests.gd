@@ -127,7 +127,7 @@ func run():
 		if cpu.rig.footholds[0]!=null or cpu.rig.footholds[1]!=null: locked+=1
 	expect(locked>0,"Active bots plant feet on the map")
 	expect(g.world.sun.transform==start_sun and g.world.sun.light_energy>.5,"Sun stays fixed between menus and gameplay")
-	expect(g.world.FIELD.get_size()==Vector2(2560,960),"Baked map dimensions")
+	expect(g.world.FIELD.get_size()==Vector2(3840,1280),"Baked map dimensions")
 	for k in [0,5,6,8,11,12,16]:
 		expect(g.world.mats[k].get_shader_parameter("field_map")==g.world.FIELD,"Shared bounce lighting on material "+str(k))
 	var p=g.player
@@ -213,19 +213,20 @@ func run():
 	key(KEY_W)
 	await frames(128)
 	key(KEY_W,false)
-	expect(p.position.z< -13,"Enter kitchen "+str(p.position))
-	p.spawn(Vector3(-3.55,.1,-21.7),false)
-	p.rotation.y=PI
+	expect(p.position.z< -13,"Enter 1476 "+str(p.position))
+	var stairs=g.world.layout.stairs.filter(func(a):return a[5]==1476)[0]
+	p.spawn(g.landing(stairs,false),false)
+	p.rotation.y=0.
 	key(KEY_W)
 	await frames(140)
 	key(KEY_W,false)
 	expect(p.position.y>3.,"Climb stairs "+str(p.position))
-	p.spawn(Vector3(-3.55,3.27,-12.),false)
-	p.rotation.y=0.
+	p.spawn(g.landing(stairs,true),false)
+	p.rotation.y=PI
 	key(KEY_W)
-	await frames(137)
+	await frames(145)
 	key(KEY_W,false)
-	expect(p.position.y<.13 and p.position.z< -20.,"Descend stairs "+str(p.position))
+	expect(p.position.y<.13 and p.position.z>stairs[1]-.4,"Descend stairs "+str(p.position))
 	p.spawn(Vector3(4,.1,16),false)
 	p.rotation.y=PI
 	key(KEY_W)

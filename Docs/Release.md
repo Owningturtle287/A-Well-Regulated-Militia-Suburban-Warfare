@@ -1,8 +1,14 @@
 # A Well Regulated Militia — Suburban Warfare
 
-Windows x64 preview v0.9.1 · Mercer Bend · Godot 4.7.2
+Windows x64 preview v0.10.0 · Mercer Bend 2.0 · Godot 4.7.2
 
 Extract the entire ZIP and open SuburbanWarfare.exe. Keep its PCK beside it. This build runs offline. It uses your existing display and input settings. The executable is unsigned.
+
+## Walk the new block
+
+Choose Play → Free Roam for the untimed walkthrough. Use the [access map](Mercer-Bend.svg) to find the five open homes, the public library and both stairways. Private addresses have closed doors. Choose Start Match for the original team rules.
+
+See [the verification report](Verification.md) for hardware limits and test coverage. The Windows package is an unsigned preview.
 
 ## Inspect the 10/22
 

@@ -26,12 +26,12 @@ void fragment(){
 	vec3 N=normalize(local_normal);
 	vec3 T=axes.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.);
 	vec3 B=axes.y>.5?vec3(0.,0.,-1.):vec3(0.,1.,0.);
-	if(kind==9){T=vec3(0.,0.,1.);B=vec3(sign(N.x),0.,0.);}
+	if(kind==9){T=vec3(0.,0.,1.);B=vec3(1.,0.,0.);}
 	vec2 coord=vec2(dot(pos,T),-dot(pos,B));
 	vec2 p=coord/tile;
 	if(kind==7) p.x+=pos.z*.33;
 	if(kind==10) p.x*=.83;
-	if(kind==12) p*=vec2(.56,1.8);
+	if(kind==12) p*=vec2(.88,1.31);
 	vec3 albedo=texture(base_tex,p).rgb;
 	vec3 rg=texture(data_tex,p).rgb;
 	float damp=noise(pos.xz*.38)+.3*noise(pos.xz*.96);
@@ -40,7 +40,7 @@ void fragment(){
 	float scale=.68;
 	float light=1.;
 	if(kind==6 || kind==16 || kind==11 || kind==17){
-		vec2 map=pos.xz/vec2(144.,108.)+.5;
+		vec2 map=pos.xz/vec2(192.,128.)+.5;
 		light=1.-.41*textureLod(shade_map,map,1.4).r-.35*textureLod(shade_map,map,3.5).r;
 	}
 	if(kind==6){
@@ -88,6 +88,6 @@ void fragment(){
 	ROUGHNESS=clamp(rough,.19,1.);
 	SPECULAR=.27;
 	vec2 a=(rg.xy*2.-1.)*scale;
-	NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(N+T*a.x+B*a.y));
+	NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(N+normalize(T-N*dot(N,T))*a.x+normalize(B-N*dot(N,B))*a.y));
 	EMISSION=ALBEDO*indirect(pos,N);
 }

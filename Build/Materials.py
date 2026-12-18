@@ -4,7 +4,7 @@ import sys, subprocess
 src=Path(sys.argv[1])
 out=Path("Art/Surfaces")
 out.mkdir(exist_ok=True,parents=True)
-for label,size in [('Oak',2048),('Bark',1024),('Brick',1536),('Road',2048),('Lawn',1024),('Timber',1536),('Walk',1536),('Roof',1024),('Floor',1536),('Wall',1024),('Grain',2048)]:
+for label,size in [('Oak',2048),('Bark',1024),('Brick',2048),('Road',2048),('Lawn',2048),('Timber',2048),('Walk',2048),('Roof',2048),('Floor',2048),('Wall',2048),('Grain',2048)]:
     files=sorted(src.glob(label+'-*.jpg'),key=lambda f:len(f.stem))
     if not files:continue
     diffuse=files[0]
@@ -15,4 +15,4 @@ for label,size in [('Oak',2048),('Bark',1024),('Brick',1536),('Road',2048),('Law
     def encode(args,n,s):
         subprocess.run(['convert',*map(str,args),'-resize',str(s)+'x'+str(s),'-sampling-factor','4:4:4','-quality','89',str(out/(n+'.jpg'))],check=True)
     encode([diffuse],label,size)
-    encode(['(',nd,'-channel','R','-separate','+channel',')','(',nd,'-channel','G','-separate','+channel',')','(',rd,'-channel','R','-separate','+channel',')','-combine'],label+'NR',min(1024,size))
+    encode(['(',nd,'-channel','R','-separate','+channel',')','(',nd,'-channel','G','-separate','+channel',')','(',rd,'-channel','R','-separate','+channel',')','-combine'],label+'NR',size if label in ("Floor","Wall","Brick","Walk","Timber","Lawn","Roof") else min(1024,size))

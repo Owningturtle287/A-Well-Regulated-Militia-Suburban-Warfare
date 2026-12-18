@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.9.1  /  Work in progress
+Windows x64  /  v0.10.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -7,6 +7,11 @@ Windows x64  /  v0.9.1  /  Work in progress
    to play against bots. Space or A skips the match intro.
 3. In a match, join Lake against Grove. First to 40 wins. After six minutes the higher
    score wins and equal scores draw. Esc pauses. Play Again starts a rematch.
+
+Mercer Bend 2.0
+Visit 1472, 1473, 1476, 1477 and 1480 or the library at 22 Linden Court.
+1472 and 1476 have stairs. The north and south greenways connect the lots.
+Open Docs/Mercer-Bend.svg in a browser for the full access map.
 
 The fictional adult teams are competing in a staged exercise on Mercer Bend.
 Blue bands and names mark teammates. Orange bands and triangles mark opponents.
