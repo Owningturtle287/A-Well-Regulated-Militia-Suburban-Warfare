@@ -13,7 +13,7 @@
 | Close, Impact, Rank and Page banks | Build/FieldMix.py | New project-specific synthesis and stereo effects. |
 | Figure.png | User-supplied stock close-up | 843 × 149 pixels of wood sampled at the native resolution. The full photo is excluded. Rights to this sample remain with the image owner. |
 | First-person arms and reload | Game/Cast.gd, Game/Exchange.gd, Game/Chronograph.gd, Game/Dial.gdshader and Build/ReloadAudio.py | Custom fitting of the credited clothing, original watch mesh, motion curves and stereo synthesis. The reference video and its audio are excluded. |
-| 10/22 visual prop | Modeled for the game from the user's reference photographs in Build/Prop.py | Custom render mesh and shader. Brand names describe the requested appearance. See the separate Figure.png entry for the stock surface. No endorsement, manufacturer CAD, instrument recordings or 3D scans are implied. |
+| 10/22 visual prop | Original exterior artwork in Build/Prop.py, using the supplied parts sheets and the [visual references](Carbine.md) | Custom render mesh and shader. Brand names describe the requested appearance. See the separate Figure.png entry for the stock surface. No endorsement, manufacturer CAD, instrument recordings or 3D scans are implied. |
 | Irradiance.png | Generated from the Mercer Bend layout by Build/Survey.gd, Build/Bounce.cpp and Build/PackLight.py | Original diffuse lighting and directional visibility field. |
 | Cars, foliage, grass and material shaders | Build/Wagon.py, Build/Branches.py and Game | Original geometry and procedural details. |
 | Surface textures and sky | Poly Haven contributors, see inventory below | CC0 asset files. Material channels have been resized and repacked for the game. |

@@ -277,10 +277,10 @@ func draw_view(g,fraction):
 	prop.scale=Vector3.ONE*VIEW_SCALE
 	prop.position=(target+a.offset.lerp(b.offset,f))*VIEW_SCALE
 	prop.rotation=a.swing.lerp(b.swing,f)
-	arms.wrist.position=a.hand.lerp(b.hand,f)
+	arms.wrist.position=a.hand.lerp(b.hand,f)+Vector3(0,.018,0)
 	arms.wrist.rotation=a.wrist.lerp(b.wrist,f)
 	arms.forearm.rotation=a.cuff.lerp(b.cuff,f)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
-	Exchange.pose(arms,t,true)
+	Exchange.pose(arms,t,true,u.kick)
 	arms.select_mode(u.single,u.mode_flash)
 	arms.flash.visible=!g.cfg.dim and u.kick>.73

@@ -38,6 +38,7 @@ var receipt={}
 var rank_sting=false
 var demo_flash=0.
 var demo_single=false
+var demo_reload=0.
 
 func record_result():
 	receipt={}
@@ -169,6 +170,7 @@ func change(next):
 		action_time=0.
 		avatar.change_actor(0)
 	if next in ["Classes","Roster"]:
+		demo_reload=0.
 		menu_orig=before
 		angle=0.
 		tilt=0.
@@ -314,6 +316,9 @@ func _input(e):
 		elif joy==JOY_BUTTON_START and mode=="Main": activate("Play")
 		else: back()
 		return
+	if mode=="Classes" and (code==cfg.binds[7] or joy==JOY_BUTTON_X):
+		demo_reload=R.EMPTY
+		return
 	if mode=="Classes" and (code==cfg.binds[15] or joy==JOY_BUTTON_Y):
 		demo_single=!demo_single
 		demo_flash=1.12
@@ -394,6 +399,9 @@ func update_view(d):
 		"Classes":
 			demo_flash=maxf(0.,demo_flash-d)
 			demo.select_mode(demo_single,demo_flash)
+			demo_reload=maxf(0.,demo_reload-d)
+			var phase_r=R.EMPTY-demo_reload if demo_reload>0. else 0.
+			Rig.Exchange.pose(demo,phase_r,false)
 			zoom=lerpf(zoom,zoom_goal,1.-exp(-d*13.))
 			var target=STAGE+Vector3(-2.72-.257*zoom,1.32-.059*zoom,16.89)
 			frame_camera(target+Vector3(0,.23-.177*zoom,-1.82+1.162*zoom),target,43.)

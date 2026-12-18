@@ -114,7 +114,15 @@ static func palm(left):
 	var a=[]
 	a.resize(Mesh.ARRAY_MAX)
 	var pts=stream.get_data(count*12)[1].to_vector3_array()
-	if !left:
+	if left:
+		# Uncurl the fingertips around the slimmer fore-end. Preserve the
+		# wrist seam and the thumb on the camera side of the stock.
+		for i in pts.size():
+			var pt=pts[i]
+			var fingers=smoothstep(-.274,-.251,pt.z)*smoothstep(-.072,-.015,pt.y)
+			fingers*=smoothstep(-.057,-.024,pt.x)
+			pts[i]+=Vector3(.046,-.015,0)*fingers
+	else:
 		for i in pts.size():
 			pts[i]+=Vector3(-.021,-.023,.016)*smoothstep(.041,.076,CAST.WRIST.z-pts[i].z)
 	a[Mesh.ARRAY_VERTEX]=pts

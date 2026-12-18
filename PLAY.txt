@@ -1,5 +1,5 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.8.0  /  Work in progress
+Windows x64  /  v0.9.0  /  Work in progress
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -30,6 +30,8 @@ title screen lets you select your arms and wristwear. Try them in Free
 Roam before joining a match. Rewards are cosmetic and saved locally.
 In Classes, zoom in with the mouse wheel and press V (controller Y)
 to preview the selector without changing your in-match mode.
+Press R (controller X) in Classes to see the BX-25 exchange and bolt travel.
+Drag to rotate during the animation. See Docs/Carbine.md for model notes.
 
 Radio
 Two AI voices call match events and squad actions. Adjust Radio voices

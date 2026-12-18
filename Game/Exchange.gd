@@ -3,8 +3,8 @@ extends RefCounted
 # takes. Only the empty take can reach the extended right-hand gesture.
 const Cast=preload("res://Game/Cast.gd")
 const R=preload("res://Game/Rules.gd")
-const GRIP=Vector3(-.061,-.151,.042)
-const WRAP=Vector3(.083,-.095,.236)
+const GRIP=Vector3(-.058,-.132,.031)
+const WRAP=Vector3(.072,-.065,.207)
 const ARM=Vector3(-.7,-.59,1.)
 const REFLECT=Basis(Vector3.LEFT,Vector3.UP,Vector3.BACK)
 const KEY=[
@@ -65,7 +65,7 @@ static func slide(t):
 	return smoothstep(2.356,2.501,t)*(1.-smoothstep(2.539,2.605,t))
 
 static func right_contact(t):
-	return Vector3(.163,-.092,.019+.066*slide(t))
+	return Vector3(.163,-.088,.015+.066*slide(t))
 
 static func right_pose(rig,t,space):
 	var h=reach(t)
@@ -78,10 +78,26 @@ static func right_pose(rig,t,space):
 	var trail=Vector3(.69,-.72,.68).lerp(Vector3(1.,-.37,.46),h)
 	rig.right_forearm.quaternion=Quaternion(ARM.normalized(),(frame.inverse()*space.inverse()*trail).normalized())
 
-static func pose(rig,t,local):
+# All rotations are sampled absolutely, including on the first frame after
+# a cancelled reload. Both the character and the view model use the same pose.
+static func hinge(part,center,angle):
+	var basis=Basis(Vector3.RIGHT,angle)
+	part.transform=Transform3D(basis,center-basis*center)
+
+static func action(rig,t,kick):
+	var shot=1.-clampf(kick,0.,1.)
+	var cycle=smoothstep(0.,.17,shot)*(1.-smoothstep(.19,.58,shot))
+	var press=1.-smoothstep(.21,.65,shot)
+	var latch=smoothstep(.22,.34,t)*(1.-smoothstep(.49,.62,t))
+	latch+=.45*smoothstep(1.48,1.58,t)*(1.-smoothstep(1.614,1.70,t))
+	hinge(rig.trigger,Vector3(0,-.040,.081),-.211*press)
+	hinge(rig.release,Vector3(0,-.040,.022),.224*latch)
+	rig.slide_detail.position.z=.066*maxf(cycle,slide(t))
+
+static func pose(rig,t,local,kick=0.):
 	var old=rig.insert
 	var fresh=rig.spare
-	rig.slide_detail.position.z=.066*slide(t)
+	action(rig,t,kick)
 	old.visible=t<.975
 	fresh.visible=!old.visible
 	var insert=old if old.visible else fresh
@@ -109,7 +125,7 @@ static func pose(rig,t,local):
 		if h>0.:
 			var grip=Basis(Vector3.FORWARD,Vector3.RIGHT,Vector3.DOWN)
 			var frame=insert.basis*Basis.IDENTITY.slerp(grip,h)
-			var anchor=Cast.WRIST.lerp(contact,h)+glide
+			var anchor=(Cast.WRIST+Vector3(0,.018,0)).lerp(contact,h)+glide
 			rig.wrist.transform=Transform3D(frame,anchor-frame*Cast.WRIST)
 			var trail=Vector3(-.855,-.49-.195*out,.64).normalized()
 			var aim=Quaternion(ARM.normalized(),frame.inverse()*space.inverse()*trail)

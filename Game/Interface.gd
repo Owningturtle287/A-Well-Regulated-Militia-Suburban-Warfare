@@ -238,7 +238,9 @@ func roster():
 
 func classes():
 	shade(1.17)
-	header("Classes","Ruger 10/22     /     Primary")
+	header("Classes","Ruger 10/22     /     BX-25")
+	var reload_key="X" if g.has_pad else g.label(7)
+	txt(1490,87 if g.zoom>=.22 else 64,reload_key+"    PREVIEW RELOAD",22,GOLD,true,1,true)
 	if g.zoom>=.22:
 		var btn="Y" if g.has_pad else g.label(15)
 		txt(1490,121,btn+"    PREVIEW SELECTOR     /     "+("SINGLE" if g.demo_single else "AUTO"),22,GOLD,true,1,true)

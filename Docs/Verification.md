@@ -1,5 +1,11 @@
 # Preview verification
 
+## Carbine checks in 0.9.0
+
+The 18 rifle checks cover the BX-25 silhouette and shared mesh, the keyboard and controller previews, both finishes, shot animation on the two rigs and cancellation at five points in the exchange. Build/Package.ps1 runs them before export. The separate 43 combat feedback checks continue to cover timing, reserve handling and interruptions.
+
+The studio and Free Roam footage uses the Godot 4.7.2 Compatibility renderer with Mesa software rendering at 1280 × 720. The first seven seconds use a review camera and include a slowed shot cycle. The remaining eight seconds show the normal player view. The recording uses a fixed frame step. It does not measure live desktop performance.
+
 ## Simulation
 
 Godot 4.7.2 stable, ed1daf0bf. A local test run used a fixed 60 Hz physics step and a seeded AI stand-in for the human. Objectives included first contact, score and time limits, duplicate eliminations, assists, respawn protection, class persistence, pause and rematches. Three sessions finished without a test failure. Results can vary with platform and scheduling.
@@ -18,7 +24,7 @@ The character checks cover all eight outfits, 20 skeleton joints, normalized joi
 
 ## Windows and rendering
 
-The Windows workflow imports the project, runs the input, movement, feedback and career suites, exports the Windows executable, creates and hashes the ZIP, extracts it to a path with spaces, runs three matches and renders the review scenes with the ANGLE backend. The job log identifies the device and the result for each archive. Test modes use a separate settings file.
+The Windows workflow imports the project, runs the input, movement, feedback, career and rifle suites, exports the Windows executable, creates and hashes the ZIP, extracts it to a path with spaces, runs three matches and renders the review scenes with the ANGLE backend. The job log identifies the device and the result for each archive. Test modes use a separate settings file.
 
 Local v0.8.0 visual checks used Mesa llvmpipe OpenGL 4.5 with the Medium preset at 960 × 540. Review frames include both sides of the magazine exchange and three points in the empty take. The active adapter was reported correctly. The software device cannot change monitor synchronization. VSync uses the native display API and may be overridden by drivers. The 1080p 60 FPS target on a Ryzen 5 5600 and RTX 3060 remains unverified. No measurements of real GPU frame times, hybrid laptop selection or thermals are available.
 

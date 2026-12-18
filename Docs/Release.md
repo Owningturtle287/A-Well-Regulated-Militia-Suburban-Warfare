@@ -1,8 +1,14 @@
 # A Well Regulated Militia — Suburban Warfare
 
-Windows x64 preview v0.8.0 · Mercer Bend · Godot 4.7.2
+Windows x64 preview v0.9.0 · Mercer Bend · Godot 4.7.2
 
 Extract the entire ZIP and open SuburbanWarfare.exe. Keep its PCK beside it. This build runs offline. It uses your existing display and input settings. The executable is unsigned.
+
+## Inspect the 10/22
+
+Open Play → Classes and press R or controller X to preview the BX-25 reload. Drag and zoom to see the moving release, recessed bolt and charging handle. In Free Roam press I or controller Y to see the new walnut profile and hardware. The trigger and bolt also respond to shots on both player and character models.
+
+Both finishes use the 25-round magazine. The projection below the stock is an estimate based on the references in [Carbine.md](Carbine.md). Match timing, ammo counts and progression are unchanged.
 
 ## Hear the neighborhood
 

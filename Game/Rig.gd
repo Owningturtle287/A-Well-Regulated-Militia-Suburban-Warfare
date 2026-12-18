@@ -12,6 +12,8 @@ var forearm
 var right_wrist
 var right_forearm
 var selector
+var trigger
+var release
 var slide_detail
 const Exchange=preload("res://Game/Exchange.gd")
 var spare
@@ -26,9 +28,13 @@ func equip(node,style,arms=false):
 	prop=piece(node)
 	slide_detail=Classic.model(prop,style,false,arms)
 	selector=prop.get_node("Selector")
+	trigger=prop.get_node("Trigger")
+	release=prop.get_node("Release")
 	insert=piece(prop)
+	insert.name="Magazine"
 	Classic.model(insert,style,true,arms)
 	spare=piece(prop)
+	spare.name="Replacement"
 	Classic.model(spare,style,true,arms)
 	spare.visible=false
 	if arms:
@@ -247,7 +253,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	prop.rotation=Vector3(-.13+pitch*.48+kick*.086-reloading*.67-.22*dash-.25*sink,.34+.107*dash+.042*stride+.02*sin(t*.96),-.056+.077*push-.17*reloading)
 	prop.position+=Vector3(recoil.x-.041*twist,recoil.y-.057*brace,recoil.z)
 	prop.rotation+=Vector3(.79*reloading+recoil.y*2.4-.13*brace,.45*reloading-.18*twist,-.21*reloading+.2*twist)
-	var contact=Exchange.pose(self,t_reload,false)
+	var contact=Exchange.pose(self,t_reload,false,kick)
 	flash.visible=kick>.73 and !dead and (!u or !u.game.cfg.dim)
 	for i in 2:
 		var sign_x=i*2.-1.
