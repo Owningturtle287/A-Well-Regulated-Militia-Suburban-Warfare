@@ -1,5 +1,6 @@
 extends SceneTree
 const R=preload("res://Game/Rules.gd")
+const Exchange=preload("res://Game/Exchange.gd")
 const DT=1./60.
 var g
 var p
@@ -163,11 +164,11 @@ func run():
 	expect(p.cue==5 and g.arms.slide_detail.position.is_zero_approx() and p.clip==0,"Shared opening finishes before slide gesture")
 	for i in 8: step()
 	var travel=g.arms.slide_detail.position.z
-	expect(p.cue==6 and travel>.005 and travel<.06,"Slide starts between sound cues")
+	expect(p.cue==6 and travel>.005 and travel<Exchange.TRAVEL,"Slide starts between sound cues")
 	for i in 6: step()
-	expect(g.arms.slide_detail.position.z>.064 and g.view.body.slide_detail.position.z>.064,"Empty gesture reaches both rigs")
+	expect(g.arms.slide_detail.position.z>Exchange.TRAVEL-.001 and g.view.body.slide_detail.position.z>Exchange.TRAVEL-.001,"Empty gesture reaches both rigs")
 	var hand=g.arms.right_wrist.transform*load("res://Game/Cast.gd").WRIST
-	expect(hand.x>.15 and hand.z>.08,"Right hand follows moving detail")
+	expect(hand.distance_to(Exchange.right_contact(p.elapsed()))<.002,"Right hand follows moving detail")
 	for i in 7: step()
 	expect(p.cue==7 and p.clip==0 and g.arms.slide_detail.position.is_zero_approx(),"Slide returns before ammo transfer")
 	for i in ceili(R.EMPTY/DT)+3-158: step()
@@ -176,7 +177,7 @@ func run():
 	p.stock=R.CAP
 	step(false,true)
 	for i in 151: step()
-	expect(g.arms.slide_detail.position.z>.064 and p.cue==6,"Manual empty reload repeats gesture")
+	expect(g.arms.slide_detail.position.z>Exchange.TRAVEL-.001 and p.cue==6,"Manual empty reload repeats gesture")
 	var cancel={"move":Vector3.FORWARD,"sprint":true,"jump":false,"low":false,"fire":false,"aim":false,"reload":false,"inspect":false,"tactical":false,"field":false}
 	p.act(DT,cancel)
 	g.view.tick(g,DT)

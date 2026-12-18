@@ -83,8 +83,29 @@ def block(key, center, size, bevel=.6, axis=2, steps=4):
 def stock_shell(key, knots, steps=3, butt=False):
     rings = []
     for z, top, base, width, power_xy in interpolate(knots, steps):
+        if key == 'Walnut' and -100 < z < 121:
+            # Asymmetric inlet. The ledge on the right slopes away from the
+            # metal seat. Keep a narrow rolled edge where it meets the side.
+            q = np.clip(min((z+100)/31, (121-z)/45), 0, 1)
+            weight = q*q*(3-2*q)
+            ledge = np.array([(26, -10), (25.99, -7.6), (25.89, -6.3),
+                              (25.73, -5.84), (25.44, -5.42), (23, -2.84),
+                              (22.5, -2.39), (22.13, -2.13), (21.74, -2.08),
+                              (21.28, -2.11), (21.1, -2.5), (19.4, -2.5), (0, -2.5)])
+            ledge[0, 0] = width
+            ledge[1:, 0] *= width/26
+            ledge[:, 1] += top
+            # A staggered ramp at either end rounds off the ends of the cut.
+            end = np.clip(np.maximum((-z-43)/11, (z-20)/16), 0, 1)
+            lift = end**2*(3-2*end)
+            ledge[:, 1] += lift*np.array([0, .4, 1.9, 2.3, 2.6, 2.7, 2.7, 2.7, 2.7, 2.7, 2.6, 2.6, 2.6])
         xy = oval(width, .5*(top-base), 48, power_xy)
         ring = section((0, .5*(top+base), z), xy, 2)
+        if key == 'Walnut' and -100 < z < 121:
+            # Move the upper quadrant and blend the lower cheek into it.
+            old_y = ring[0, 1]
+            ring[:13, :2] += weight*(ledge-ring[:13, :2])
+            ring[-11:, 1] += (ring[0, 1]-old_y)*np.linspace(0, 1, 12)[1:]**2
         if butt:
             h = np.clip((ring[:, 1]-base)/(top-base), 0, 1)
             ring[:, 2] -= 14*np.sin(pi*h)*np.clip((z-385)/76, 0, 1)
@@ -120,8 +141,12 @@ def furniture():
         (-372, 13, -22, 19, .60), (-346, 13, -23, 20, .60),
         (-254, 13, -28, 21, .60), (-152, 13, -35, 23, .58),
         (-72, 13, -38, 25, .54), (-65, 12, -38.5, 25, .52),
-        (-58, 6, -39, 25.5, .54), (-49, 3, -39, 26, .54),
-        (34, 3, -39, 26, .54), (47, 6, -39, 26, .53),
+        (-56, 11.7, -39, 25.6, .54), (-53, 10.8, -39, 25.9, .54),
+        (-51, 7.3, -39, 26, .54), (-48, 4.4, -39, 26, .54),
+        (-44, 3, -39, 26, .54), (-40, 2.7, -39, 26, .54),
+        (18, 2.7, -39, 26, .54), (24, 3.1, -39, 26, .54),
+        (29, 4.6, -39, 26, .54), (33, 6.9, -39, 26, .54),
+        (38, 7.3, -39, 26, .54), (47, 7, -39, 26, .53),
         (72, 7, -39, 25, .56), (91, 10, -39, 24.5, .60),
         (109, 16, -39, 24.5, .65), (119, 19, -39.5, 24, .71),
         (129, 17, -41, 23.5, .79), (149, 5, -49, 22.5, .84),
@@ -185,33 +210,104 @@ def barrel():
     fastener((0, 34, -129), 1, 2.4)
 
 
+def receiver_window():
+    # Clockwise outline in side view. The forward end rolls down to a
+    # deeper sill while the rear end is close to square.
+    outline = interpolate([
+        (-50, 16), (-49.6, 19.8), (-48.2, 23), (-46.1, 25.3), (-43.2, 26.3),
+        (-39, 26.5), (-26, 26.5), (-10, 26.5), (6, 26.5), (15.7, 26.5),
+        (17.4, 26.1), (18.1, 25.2), (18.3, 23.5), (18.3, 11.4),
+        (18.1, 10.3), (17.6, 9.95), (16.3, 9.9), (5.3, 9.9),
+        (3.3, 9.7), (1.7, 8.9), (-1.4, 6.8), (-3.2, 6.2), (-5.6, 6.1),
+        (-24, 6.1), (-40.4, 6.1), (-44, 6.4), (-46.8, 7.7),
+        (-48.6, 9.8), (-49.7, 12.7), (-50, 16)], 3)[:-1]
+    normal = np.roll(outline, -1, 0)-np.roll(outline, 1, 0)
+    normal = normal[:, ::-1]*[-1, 1]
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    # Map each quadrant to one side of the outer plate, preserving corners.
+    outer = np.empty_like(outline)
+    corners = [(-63, 29), (70, 29), (70, -8), (-63, -8), (-63, 29)]
+    for i, (a, b) in enumerate([(3, 10), (10, 15), (15, 26), (26, 32)]):
+        idx = np.arange(a*3, b*3) % len(outline)
+        outer[idx] = np.linspace(corners[i], corners[i+1], len(idx), endpoint=False)
+    def ring(x, zy):
+        return section((x, 0, 0), zy[:, ::-1], 0)
+    rim = outline+.47*normal
+    skin('Receiver', [ring(21.2, outer*(1-f)+rim*f) for f in [0, .34, .70, .93, 1]]+
+         [ring(x, outline+normal*w) for x, w in
+          [(21.14, .28), (21.02, .12), (20.83, .03), (20.65, 0), (20.24, 0)]], False)
+    skin('Blue', [ring(20.24, outline), ring(19.9, outline), ring(19.6, outline+.3*normal)], False)
+    block('Dark', (11, 16, 4), (2, 32, 127), .5, 0)
+    block('Dark', (14, 9.6, -16), (5, 1.6, 67), .32, 0)
+    block('Blue', (14, 24.6, -12), (4, 2.4, 63), .45, 0)
+    block('Steel', (13, 15, -48), (6, 21, 4.2), .7, 0)
+    block('Blue', (14.5, 7.95, -15), (6.7, 1.2, 64), .38, 0)
+    block('Nickel', (15.6, 8.37, -28), (1.8, .53, 20), .21, 0)
+    block('Well', (12.1, 17.2, -17), (1, 11.8, 56), .36, 0)
+    for z in (-42, -38, -34, -30, -26, -22, -18, -14, -10, -6):
+        block('Steel', (13, 22, z), (1.25, 1.65, 3.4), .47, 0, 2)
+    # The nearest surfaces just inside the window catch light as it opens.
+    turned('Blue', (8, 16, 0), [(-49, 9), (-46, 9), (-45.3, 8.4),
+                                (-45.25, 6.2), (-46, 5.8)], n=28, caps=False)
+
+
+def receiver_hull():
+    # The crown flows into the sloped heel. Omit the right face over the
+    # port and share the border with the window panel instead.
+    knots = [(-66, 31, 19.5), (-65, 32.8, 20.8), (-63, 33.5, 21.2),
+             (70, 33.5, 21.2), (70.3, 33.5, 21.2), (85, 32.6, 21), (97, 30.5, 20.7),
+             (109, 26.8, 19.8), (118, 22.6, 18.2), (125, 17, 15)]
+    rings = []
+    for z, top, width in interpolate(knots, 5):
+        shoulder = np.array([[1., 0], [.997, .075], [.983, .16], [.952, .24],
+                             [.86, .397], [.68, .64], [.46, .829], [.22, .962], [0, 1]])
+        crown = np.vstack((shoulder, shoulder[-2::-1]*[-1, 1]))
+        xy = np.vstack((crown*[width, 4.5]+[0, top-4.5], [-width, -8], [width, -8], [width, -7.8], [width, top-4.7]))
+        rings.append(section((0, 0, z), xy, 2))
+    skin('Receiver', rings[:11])
+    skin('Receiver', rings[15:])
+    # The central shell is open on the right, including its two end faces.
+    center = np.asarray(rings[10:16])
+    # The sill and top edge meet the flat window panel here.
+    center = center[:, :-2]
+    count = center.shape[1]
+    i = (np.arange(5)[:, None]*count+np.arange(count-1)).ravel()
+    faces = np.vstack(([i, i+1, i+1+count], [i, i+1+count, i+count])).reshape(2, 3, -1)
+    groups['Receiver'].append((center.reshape(-1, 3), faces.transpose(0, 2, 1).reshape(-1, 3)))
+
+
+def bolt():
+    # The brushed face rides behind the rim. The stepped front remains
+    # visible in the dark recess while the handle is drawn back.
+    block('Bolt:Plate', (17.1, 16.15, -12.1), (4.3, 22, 74.5), 1.3, 0)
+    block('Bolt:Blue', (19.1, 25.8, -12), (1., 3.7, 75), .34, 0)
+    block('Bolt:Dark', (19.25, 10.2, -37), (.45, 2.65, 22), .17, 0)
+    block('Bolt:Nickel', (19.46, 10.3, -37.7), (.47, 1.47, 19), .19, 0)
+    block('Bolt:Steel', (18.65, 18.8, -45.85), (1.83, 14.5, 7.3), .56, 0)
+    block('Bolt:Well', (19.3, 19, -36.6), (1.1, 15.5, 15), .44, 0)
+    # Swept paddle. Each cross section controls both the camber of the
+    # two broad faces and the changing thickness at the lip.
+    profiles = [
+        (18, 17.8, -36.5, 6.95, 6.8, .29), (21.6, 17.8, -36.5, 6.95, 6.8, .27),
+        (23, 17.7, -36.6, 6.8, 6.55, .29), (24.3, 17.3, -36.5, 6.65, 6.1, .32),
+        (26, 16.85, -35.85, 6.48, 5.18, .34), (28, 16.65, -35.2, 6.45, 4.16, .37),
+        (30.8, 16.42, -35.1, 6.52, 3.1, .39), (33.8, 16.24, -35.65, 6.61, 2.53, .4),
+        (37, 16.07, -37.12, 6.65, 2.2, .4), (40, 16., -38.48, 6.64, 2.17, .43),
+        (42.6, 16., -39.06, 6.45, 2.38, .45), (43.7, 16., -39.07, 6.16, 2.51, .53),
+        (44.3, 16., -39.05, 5.76, 2.31, .55), (44.72, 16., -39., 5.12, 1.94, .61),
+        (45., 16., -38.96, 4.28, 1.55, .69), (45.14, 16., -38.96, 3.42, 1.24, .73)]
+    rings = []
+    for x, y, z, h, w, p in interpolate(profiles, 3):
+        yz = oval(h, w, 36, p)
+        yz[:, 1] += .58*(yz[:, 0]/h)**2
+        rings.append(section((x, y, z), yz, 0))
+    skin('Bolt:Paddle', rings)
+
+
 def receiver():
-    # Recessed right wall with a dark reveal. Its outer lip masks the moving plate.
-    stock_shell('Steel', [(-67, 29, 1, 17, .3), (-65, 32, 0, 19, .27),
-                         (-62, 33.5, 0, 19, .28), (69, 33.5, 0, 19, .28),
-                         (91, 31.6, 1, 18, .35), (108, 27.7, 5, 16, .53),
-                         (122, 20, 9, 11, .65), (126, 16, 12, 7, .8)])
-    block('Receiver', (-19, 16, 11), (6, 28, 153), 2.5, 0)
-    block('Well', (19.3, 16, 14), (1, 22, 137), .4, 0)
-    # Soft reveal behind the bolt as it runs past the recessed window.
-    block('Dark', (19.92, 10, -13), (.36, 3.8, 65), .14, 0)
-    block('Blue', (19.92, 23.6, -11), (.36, 1.8, 68), .14, 0)
-    block('Dark', (19.92, 15.2, 49), (.36, 4, 63), .14, 0)
-    # Top and bottom rails and the stepped rear of the ejection window.
-    for y, h, z, length in [(28.1, 7.8, 11, 152), (4, 7, 11, 152),
-                            (16, 20, -55, 20), (21.2, 7, 52, 68),
-                            (9, 4.6, 52, 68), (15, 18, 83, 8)]:
-        block('Receiver', (20.2, y, z), (4.5, h, length), 1.0, 0)
-    # Silhouette is maintained on the tapered tail by the underlying crown.
-    block('Bolt:Plate', (20.3, 15.7, -16), (2.9, 18.8, 63), .94, 0)
-    block('Bolt:Dark', (21.85, 10.5, -35), (.35, 2.2, 18), .16, 0)
-    block('Bolt:Nickel', (22, 10.7, -35.8), (.45, 1.6, 14), .19, 0)
-    turned('Bolt:Blue', (0, 14.5, 9), [(20, 3.3), (24, 3.4), (26, 3), (36, 3.5)], 0)
-    turned('Bolt:Steel', (0, 14.5, 9), [(30.5, 4), (32.5, 6.3), (37, 5.8),
-                                         (39, 6.7), (42.4, 7.2), (43.6, 6.4)], 0)
-    for x in (39.5, 40.7, 41.9):
-        turned('Bolt:Dark', (0, 14.5, 9), [(x, 6.96), (x+.48, 7.16)], 0, 20)
-    fastener((43.6, 14.5, 9), 0, 4.1, 1, False, 'Bolt:Blue', 'Bolt:Dark')
+    receiver_hull()
+    receiver_window()
+    bolt()
     # Split top adapter with transverse reliefs and four countersunk heads.
     block('Blue', (0, 34, 9), (25, 3.2, 141), 1.3)
     for side in (-1, 1):

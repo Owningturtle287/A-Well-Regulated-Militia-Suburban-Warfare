@@ -3,6 +3,8 @@ extends RefCounted
 # takes. Only the empty take can reach the extended right-hand gesture.
 const Cast=preload("res://Game/Cast.gd")
 const R=preload("res://Game/Rules.gd")
+# Visual travel between the two ends of the receiver opening.
+const TRAVEL=.045
 const GRIP=Vector3(-.058,-.132,.031)
 const WRAP=Vector3(.072,-.065,.207)
 const ARM=Vector3(-.7,-.59,1.)
@@ -59,13 +61,13 @@ static func hold(t):
 	return smoothstep(.048,.339,t)*(1.-smoothstep(1.756,2.032,t))
 
 static func reach(t):
-	return smoothstep(2.205,2.376,t)*(1.-smoothstep(2.495,2.762,t))
+	return smoothstep(2.205,2.356,t)*(1.-smoothstep(2.539,2.786,t))
 
 static func slide(t):
 	return smoothstep(2.356,2.501,t)*(1.-smoothstep(2.539,2.605,t))
 
 static func right_contact(t):
-	return Vector3(.163,-.088,.015+.066*slide(t))
+	return Vector3(.163,-.087,-.032+TRAVEL*slide(t))
 
 static func right_pose(rig,t,space):
 	var h=reach(t)
@@ -92,7 +94,7 @@ static func action(rig,t,kick):
 	latch+=.45*smoothstep(1.48,1.58,t)*(1.-smoothstep(1.614,1.70,t))
 	hinge(rig.trigger,Vector3(0,-.040,.081),-.211*press)
 	hinge(rig.release,Vector3(0,-.040,.022),.224*latch)
-	rig.slide_detail.position.z=.066*maxf(cycle,slide(t))
+	rig.slide_detail.position.z=TRAVEL*maxf(cycle,slide(t))
 
 static func pose(rig,t,local,kick=0.):
 	var old=rig.insert

@@ -1,6 +1,6 @@
 # 10/22 carbine and BX-25
 
-The 0.9.0 model is shared by Classes, the first-person view and the other players. Both stock finishes use the same silhouette. The only magazine in this asset is the curved 25-round BX-25.
+The 0.9.1 model is shared by Classes, the first-person view and the other players. Both stock finishes use the same silhouette. The only magazine in this asset is the curved 25-round BX-25.
 
 ![Carbine with the curved magazine](Captures/Carbine.jpg)
 
@@ -10,7 +10,13 @@ Open **Play → Classes**. Drag to rotate, scroll to zoom and press **R** to pre
 
 In **Free Roam**, **I** raises the rifle for inspection. The left hand moves the magazine during both reloads. On an empty reload, the right hand also reaches up to the handle. The trigger and bolt now animate during each shot. The selector represents the game's existing fictional fire modes.
 
-![First-person inspection](Captures/Inspect.jpg)
+![Charging handle and stock relief](Captures/Port.jpg)
+
+## Spent cases
+
+A shot queues one empty case. It leaves the opening as the bolt moves back. First-person and character views share a hollow brass mesh. Each case has its own rotation and flight, checks its travel against the level, makes a short impact sound nearby and comes to rest on its side. The game reuses up to 100 cases. A dry trigger and a reload do not create spent brass.
+
+![Slow-motion ejection from the right side](Captures/Ejection.jpg)
 
 ## From the reference sheets to the game
 
@@ -19,8 +25,8 @@ The numbers below follow the supplied sheet with the 51-entry legend. The other 
 | Reference | Visible features | Game animation |
 | --- | --- | --- |
 | 1–3, 23, 36 | Tapered barrel, band, band fastener, front ramp, gold bead and notched rear leaf | Fixed to the body |
-| 6, 10, 17, 35 | Recessed receiver window, brushed metal face, dark edge detail and stepped handle | Bolt and handle move together on shots and the empty reload |
-| 11–12, 16, 45–46 | Shaped fore-end, raised comb, curved buttplate, screw heads and underside hardware | Stock follows the hands |
+| 6, 10, 17, 35 | Stepped window, brushed metal face, shadowed recess and curved handle | Bolt and handle move together on shots and the empty reload |
+| 11–12, 16, 45–46 | Beveled right-side inlet, raised comb, curved buttplate, screw heads and underside hardware | Stock follows the hands |
 | 38, 41–42 | Ringed button, red accent, relieved scope base and four fasteners | The button moves independently |
 | 7, 33–34, 47–49 | Guard, housing, trigger, nearby tab and magazine release | Separate trigger and release pivots |
 | Replacement for 30 | Two-tone moulded shell, shoulder, seam, recessed badge, fastener and silver top | Two instances share one BX-25 mesh per finish |
@@ -39,7 +45,7 @@ Run the following with the pinned Godot editor after importing the project.
 
 ```sh
 godot --headless --fixed-fps 60 --script Build/RifleTests.gd
-godot --fixed-fps 24 --write-movie /tmp/review.avi --script Build/RifleReview.gd
+godot --fixed-fps 30 --write-movie /tmp/port.avi --script Build/PortReview.gd
 ```
 
-The review script moves the camera around the Classes model and slows one firing cycle. It then switches to the live Free Roam camera with three rounds remaining, inspects, aims, fires three times and plays the empty reload at normal speed. It uses the game's 60 Hz simulation and records the sound mix. Movie capture requires a graphics display. Choose a writable output path outside the project.
+The camera moves around the Classes model and slows one firing cycle. Use the first 150 frames for a five-second clip. Movie capture needs a graphics display and a writable output path outside the project.

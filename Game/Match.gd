@@ -19,6 +19,7 @@ var end_count=0
 var history=[]
 var effects=[]
 var flying=[]
+var brass=preload("res://Game/Brass.gd").new()
 class Flight:
 	var owner
 	var start:Vector3
@@ -76,6 +77,7 @@ func change(next):
 
 func hide_roster():
 	flying.clear()
+	brass.clear()
 	if sound: sound.clear_field()
 	for u in units:
 		u.visible=false
@@ -113,6 +115,7 @@ func finish():
 	if mode!="Match": return
 	end_count+=1
 	flying.clear()
+	brass.clear()
 	if sound: sound.clear_field()
 	record_result()
 	change("Results")
@@ -146,6 +149,7 @@ func tick_match(d):
 				if e.next<=0:
 					foot(e.p,e.team,-1,true)
 					e.next=.33
+	brass.step(self,d)
 	update_flights(d)
 	if mode!="Match": return
 	if sound: sound.update_field(d)
@@ -297,6 +301,7 @@ func shoot(u):
 	var spread=spread_for(u)
 	var dir=(u.facing()+Vector3(random.randfn(0,spread),random.randfn(0,spread),random.randfn(0,spread))).normalized()
 	flying.append(Flight.new(u,origin,dir))
+	brass.queue_shot(u)
 	if !silent: sound.report(origin,u.idx==0)
 	noise(origin,u.team,29.)
 

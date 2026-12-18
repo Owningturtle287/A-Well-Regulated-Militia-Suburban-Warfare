@@ -44,7 +44,7 @@ void fragment(){
 		SPECULAR=.38;
 		NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*MODEL_NORMAL_MATRIX*vec3(0.,.28*ridge+.044*fibers,.028*pore));
 	}else{
-		bool metal=surface_type==1 || surface_type==4 || surface_type==5 || surface_type==9;
+		bool metal=surface_type==1 || surface_type==4 || surface_type==5 || surface_type==9 || surface_type==11;
 		float scratch=smoothstep(.26,.42,brush)*smoothstep(.18,.33,pore);
 		vec3 base=tint*(1.+.21*pore);
 		float shine=.48;
@@ -55,6 +55,25 @@ void fragment(){
 			shine=surface_type==4?.266:.324;
 			shine+=.082*brush;
 			fill=tint*.196+highlight*(.066+.22*stripe+.18*edge+.065*sky);
+		}
+		if(surface_type==4){
+			// Long brushed strokes and a soft reflected strip on the sliding face.
+			float stroke=texture(density,q.zy*vec2(.09,15.)).r-.5;
+			base*=1.+.28*stroke;
+			fill+=tint*(.172+.118*stroke+.16*stripe+.10*sky);
+			float bevel=smoothstep(.019,.0244,q.y);
+			float groove=(1.-smoothstep(-.034,-.026,q.z+.64*(q.y-.019)));
+			base*=1.-.32*bevel-.21*groove;
+			fill*=1.-.48*bevel-.25*groove;
+			shine=.33+.09*stroke;
+		}
+		if(surface_type==11){
+			// Let a thin burnished line catch the light along the curved lip.
+			float polish=smoothstep(.0428,.0452,q.x)*smoothstep(.22,.94,abs(N.x));
+			float band=exp(-abs(reflection.x+.45)*9.);
+			base=mix(base,vec3(.49,.50,.52),.47*polish);
+			fill+=vec3(.78,.86,1.)*(.22*polish+.084*band+.051*stripe);
+			shine=.265+.08*brush-.058*polish;
 		}
 		if(surface_type==9 && N.x<-.85){
 			vec2 uv=vec2((q.z+.05)/.112,(.022-q.y)/.0105);

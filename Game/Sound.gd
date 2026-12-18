@@ -47,7 +47,7 @@ func setup(game):
 	score=ambience(preload("res://Audio/AfterTheSirens.ogg"))
 	rain=ambience(preload("res://Audio/Eaves.ogg"))
 	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
-	for key in ["click","hit","confirm","signal","slide","latch","win","loss","draw","breath"]:
+	for key in ["click","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
 		clips[key]=synth(key)
 	for bus in ["Street","Room","Across","Distant","Occluded"]:
 		var i=AudioServer.bus_count
@@ -97,6 +97,10 @@ func synth(id):
 		match id:
 			"click","slide","latch":
 				s=(n*.48+sin(950*w)*.17)*exp(-t*146.)+mid*.45*exp(-absf(t-(.136 if id=="slide" else .027))*82.)
+			"brass":
+				# Short asymmetric impact followed by two inharmonic partials.
+				s=n*.63*exp(-t*645.)+.47*sin(3650*w)*exp(-t*52.)+.28*sin(5791*w)*exp(-t*87.)
+				s+=.21*sin(2280*w)*exp(-t*38.)
 			"breath": s=mid*sin(PI*t/secs)*.42
 			"hit": s=(n*.4+sin(w*1660)*.3)*exp(-t*58.)
 			"signal","confirm":

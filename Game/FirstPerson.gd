@@ -284,3 +284,4 @@ func draw_view(g,fraction):
 	Exchange.pose(arms,t,true,u.kick)
 	arms.select_mode(u.single,u.mode_flash)
 	arms.flash.visible=!g.cfg.dim and u.kick>.73
+	g.brass.draw(g,f)

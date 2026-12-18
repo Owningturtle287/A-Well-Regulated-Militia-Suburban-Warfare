@@ -1,16 +1,16 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.9.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.9.1** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## New in 0.9.0
+## New in 0.9.1
 
-![10/22 carbine with the BX-25](Docs/Captures/Carbine.jpg)
+![Curved charging handle and stock relief](Docs/Captures/Port.jpg)
 
-The 10/22 now has a shaped wood stock, curved buttplate, recessed receiver, adjustable-style rear sight, gold front bead and a new BX-25 silhouette. The bolt and trigger cycle on each shot. The release moves during the magazine exchange. The same model appears in first person, Classes and character views.
+The 10/22 has a curved charging handle, a stepped ejection port and a bevel in the wood under the receiver. Each shot throws a hollow brass case from the open port. The cases spin, bounce off scenery and settle on the ground. The top rail and 25-round BX-25 carry over from 0.9.0.
 
 In **Play → Classes**, press **R** or controller **X** to preview the reload at any viewing angle. In **Free Roam**, press **I** or controller **Y** for the in-hand view. See [carbine artwork and scale](Docs/Carbine.md) for the reference mapping, an estimate of magazine size and instructions for recording the demo.
 
@@ -72,9 +72,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.9.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.9.1.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.9.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.9.1.zip -Algorithm SHA256`.
 
 ## Rendering
 

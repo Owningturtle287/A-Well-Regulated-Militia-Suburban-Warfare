@@ -4,13 +4,13 @@ extends RefCounted
 static var finishes=[{},{}]
 const TONES={
 	"Receiver":"45494f","Housing":"2c2c2e","Signal":"df2919",
-	"Steel":"454951","Plate":"92999b","Blue":"353b43","Nickel":"818388",
+	"Steel":"454951","Plate":"ccd0d2","Paddle":"303238","Blue":"353b43","Nickel":"818388",
 	"Gold":"f2b757","Ivory":"eee8cf","Rubber":"242427","Well":"06080a",
 	"Dark":"16171b","Polymer":"343539","Badge":"424247"
 }
 const TYPES={
 	"Walnut":0,"Steel":1,"Blue":1,"Gold":3,"Ivory":3,"Plate":4,
-	"Nickel":5,"Badge":6,"Well":7,"Signal":8,"Receiver":9,"Polymer":10
+	"Nickel":5,"Badge":6,"Well":7,"Signal":8,"Receiver":9,"Polymer":10,"Paddle":11
 }
 
 static func material(id,style,grain):

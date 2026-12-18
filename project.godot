@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="A Well Regulated Militia: Suburban Warfare"
-config/version="0.9.0"
+config/version="0.9.1"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="SuburbanWarfare"
 run/main_scene="res://Game/Main.tscn"

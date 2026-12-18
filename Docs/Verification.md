@@ -1,10 +1,10 @@
 # Preview verification
 
-## Carbine checks in 0.9.0
+## Carbine checks in 0.9.1
 
-The 18 rifle checks cover the BX-25 silhouette and shared mesh, the keyboard and controller previews, both finishes, shot animation on the two rigs and cancellation at five points in the exchange. Build/Package.ps1 runs them before export. The separate 43 combat feedback checks continue to cover timing, reserve handling and interruptions.
+The 34 rifle checks cover the BX-25, both finishes, the handle silhouette and travel, preview controls, reload cancellation and shot animation. They also cover ejection from the player and bot rigs, movement during a burst, empty triggers, pause, bounce, expiry, reuse and reset. The 43 feedback checks include right-hand contact and wrist continuity during an empty reload. Build/Package.ps1 runs both suites before export.
 
-The studio and Free Roam footage uses the Godot 4.7.2 Compatibility renderer with Mesa software rendering at 1280 × 720. The first seven seconds use a review camera and include a slowed shot cycle. The remaining eight seconds show the normal player view. The recording uses a fixed frame step. It does not measure live desktop performance.
+Build/PortReview.gd shows the Classes model from the right and slows one cycle to show the handle and case. The five-second shot uses the same mesh, travel curve and case motion as the game. Capture at a fixed 30 fps with the Godot 4.7.2 Compatibility renderer. A fixed frame rate in a recorded movie does not measure live desktop performance.
 
 ## Simulation
 
