@@ -73,5 +73,12 @@ func run():
 		Exchange.pose(game.arms,t,true)
 		Exchange.pose(game.arms,0.,true)
 		expect(game.arms.release.transform.is_equal_approx(Transform3D.IDENTITY) and game.arms.insert.transform.is_equal_approx(Transform3D.IDENTITY) and game.arms.insert.visible and !game.arms.spare.visible and game.arms.slide_detail.position.is_zero_approx(),"Rest pose after cancellation at %.2f"%t)
+	# Let Windows retire the startup audio streams and deferred mesh instances
+	# before the SceneTree and the audio server shut down.
+	game.sound.stop_all()
+	game.queue_free()
+	await process_frame
+	OS.delay_msec(300)
+	await process_frame
 	print("RIFLE_CHECKS ",checks," errors=",errors)
 	quit(1 if errors else 0)
