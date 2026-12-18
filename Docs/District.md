@@ -36,7 +36,7 @@ The authoring pass writes flat part records to Art/Bend.bin, with a little-endia
 | --- | --- |
 | Glazing and doors | A thin static pane occupies each glazed opening. The casing overlaps its own jamb. Thresholds and baseboards do not add extra colliders. |
 | Stairs | Visible risers meet a smooth collision ramp. A hole in the upper slab, side walls, guards and two landings keep movement on the flight. The stairwell continues above the ramp. |
-| Seating, tables, cabinets, shelves | Main silhouettes use simple boxes. Books, pulls, cutlery, vents, picture frames, rugs and lamp shades belong to their host. Small details are passable. |
+| Seating, tables, cabinets, shelves | Main silhouettes use simple boxes. Books, pulls, plates, vents, picture frames, rugs and lamp shades belong to their host. Small details are passable. |
 | Mail, bins and signs | Rounded letterboxes use a post, body and conservative crown. Hinge, flag and plaque share their support. Bins and benches use a main volume. Cones have a foot and a narrow core. |
 | Pool | A 3.65 m radius cylinder matches the side wall. Rail segments overlap at their joins. Thin rim and supports have no separate collision. No swimming simulation. |
 | Garden and street | Tree trunks, poles, planters, fences and posts block movement. Leaves and soft planting can be brushed through. A planted median uses one box beneath the foliage. Cars use lower body and cabin volumes. Mirrors and wheels share those volumes. |
@@ -89,7 +89,7 @@ mkdir -p review
 "$GODOT" --fixed-fps 24 --write-movie "$PWD/walk.avi" --script Build/Walkthrough.gd
 ```
 
-Set VIEWS_ONLY=1 to skip timing. Set DIAGNOSTICS=1 with the extra views to overlay the collision wires and show a 32-cell texture checker. These two passes are separate from the gameplay recording. The tour script replays movement and look commands in Free Roam from a single initial placement. It uses the normal physics ticks, lens, arms, HUD and sound. It needs a working display. The AV clip can be encoded with FFmpeg.
+Set VIEWS_ONLY=1 to skip timing. Set DIAGNOSTICS=1 with the extra views to overlay collision shapes and show a 32-cell texture checker. These two passes are separate from the gameplay recording. The tour script replays movement and look commands in Free Roam from a single initial placement. It uses the normal physics ticks, lens, arms, HUD and sound. It needs a working display. The AV clip can be encoded with FFmpeg.
 
 ```sh
 ffmpeg -i walk.avi -t 45 -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart tour.mp4
