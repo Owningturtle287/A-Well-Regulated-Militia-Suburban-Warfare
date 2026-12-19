@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Bark width 1024 format 5 DXT5=false mips 10 L3 means XY roughness (0.499449, 0.495833, 0.903279) mean deviations (0.092525, 0.033762, 0.028094)
+Brick width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.501654, 0.505101, 0.766147) mean deviations (0.075705, 0.084697, 0.039828)
+Floor width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.498269, 0.499403, 0.439553) mean deviations (0.021032, 0.036106, 0.052543)
+Grain width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.498468, 0.500169, 0.72163) mean deviations (0.019424, 0.012669, 0.019271)
+Lawn width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.499433, 0.494562, 0.963986) mean deviations (0.04784, 0.043827, 0.028447)
+Oak width 2048 format 5 DXT5=false mips 11 L3 means XY roughness (0.500551, 0.499403, 0.630025) mean deviations (0.001532, 0.003661, 0.027665)
+Road width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.498591, 0.498958, 0.767894) mean deviations (0.023621, 0.019945, 0.029841)
+Roof width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.500153, 0.501731, 0.840964) mean deviations (0.038266, 0.056694, 0.034161)
+Timber width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.501471, 0.50049, 0.734207) mean deviations (0.027175, 0.011979, 0.007767)
+Walk width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.49833, 0.499893, 0.516636) mean deviations (0.021247, 0.01368, 0.020466)
+Wall width 2048 format 19 DXT5=true mips 11 L3 means XY roughness (0.500245, 0.501425, 0.917112) mean deviations (0.01875, 0.011382, 0.004611)
+MASK_ERRORS 0

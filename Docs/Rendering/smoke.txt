@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 3901 ms | Headless test |
+PASS startup, map and roster
+PASS Anchor selection
+PASS custom persistence and lobby return
+PASS dormant intro
+PASS skip intro once, Runner
+PASS pause and queued changes
+PASS friendly fire disabled
+PASS single award, assist and elimination
+PASS field cooldown persists, new class applies
+PASS Veil blocks perception
+PASS Echo queued
+PASS score cap and end guard
+PASS clean rematch
+PASS timeout draw
+PASS movement and first contact
+CHECKS_DONE errors=0 elapsed_ms=606

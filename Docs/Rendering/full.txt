@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Mercer Bend ready in 5056 ms | llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1
+DEVICE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1
+VIEW Rear 6412
+VIEW Kitchen 6689
+VIEW Workshop 7074
+VIEW Mail 7497
+VIEW Pool 7904
+VIEW North 8203
+VIEW South 8548
+VIEW Sun 8924
+VIEW Street 9278
+VIEW 1472 9730
+VIEW 1472-Up 10126
+VIEW 1473 10526
+VIEW 1476 10934
+VIEW 1476-Galley 11333
+VIEW 1476-Up 11758
+VIEW 1476-Stairs 12134
+VIEW 1477 12441
+VIEW 1480 13042
+VIEW Library 13411
+VIEW Library-Court 13842
+VIEW Wren 14216
+VIEW Linden 14584
+VIEW Mailbox-Front 14934
+VIEW Pool-South 15388
+VIEW West 15786
+VIEW East 16134
+VIEW Greenway 16710
+VIEW Shade 17142
+VIEW Bath 17572
+VIEW Junction 17872

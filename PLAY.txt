@@ -1,6 +1,8 @@
 A Well Regulated Militia: Suburban Warfare
 Windows x64  /  v0.11.0  /  Work in progress
 
+See Docs/Rendering.md for visual comparisons and test results.
+
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
 2. Choose Play, then Free Roam to explore on your own. Select Start Match

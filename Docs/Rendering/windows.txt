@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+INTEGRATION_ERRORS 0
+MOTION_CHECKS 27 errors=0
+FEEDBACK_CHECKS 47 errors=0
+VIEW_SAMPLES 17800 errors=0
+CAREER_CHECKS 21 errors=0
+RIFLE_CHECKS 34 errors=0
+DISTRICT full lots 24 links 40
+CHECKS 1232 passed / 0 failed
+SHA256 8690a332cecf9a9ea25a06310d5961bdd1994c39f98d194f726cdd5b5b196acb
+FULL 0 [35, 40] time 111.749999999912 contact 6.58333333333332 early 2 visits 47 kills [6, 10, 9, 10, 7, 10, 10, 13]
+FULL 1 [40, 34] time 106.216666666574 contact 6.18333333333332 early 1 visits 46 kills [11, 12, 8, 9, 9, 10, 6, 9]
+FULL 2 [40, 33] time 114.933333333247 contact 6.44999999999998 early 2 visits 55 kills [9, 14, 10, 7, 9, 5, 9, 10]
+CHECKS_DONE errors=0 elapsed_ms=23268
+OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.20348.5756)
+CAPTURE Main (1024, 720) 0
+CAPTURE Career (1024, 720) 0
+EXPOSURE Preview 0.985
+CAPTURE Preview (1024, 720) 0
+CAPTURE Lobby (1024, 720) 0
+CAPTURE FreeRoam (1024, 720) 0
+CAPTURE Camera (1024, 720) 0
+CAPTURE Footwork (1024, 720) 0
+CAPTURE Running (1024, 720) 0
+CAPTURE Slide (1024, 720) 0
+CAPTURE Vault (1024, 720) 0
+CAPTURE Lake (1024, 720) 0
+CAPTURE Roster (1024, 720) 0
+CAPTURE Portrait (1024, 720) 0
+CAPTURE Sprint (1024, 720) 0
+CAPTURE Classes (1024, 720) 0
+CAPTURE Materials (1024, 720) 0
+CAPTURE Selector (1024, 720) 0
+CAPTURE Settings (1024, 720) 0
+CAPTURE Radio (1024, 720) 0
+CAPTURE Feedback (1024, 720) 0
+CAPTURE Intro (1024, 720) 0
+EXPOSURE Street 1.15066352268146
+CAPTURE Street (1024, 720) 0
+CAPTURE Release (1024, 720) 0
+CAPTURE Exchange (1024, 720) 0
+CAPTURE Return (1024, 720) 0
+CAPTURE Reach (1024, 720) 0
+CAPTURE SlideBack (1024, 720) 0
+CAPTURE SlideReturn (1024, 720) 0
+CAPTURE Kick (1024, 720) 0
+CAPTURE Flinch (1024, 720) 0
+CAPTURE Critical (1024, 720) 0
+CAPTURE Inspect (1024, 720) 0
+CAPTURE Aim (1024, 720) 0
+EXPOSURE Kitchen 1.29557791896763
+CAPTURE Kitchen (1024, 720) 0
+CAPTURE Lots (1024, 720) 0
+CAPTURE Grove (1024, 720) 0
+EXPOSURE Sunbreak 0.985
+CAPTURE Sunbreak (1024, 720) 0
+EXPOSURE Workshop 1.29819522864204
+CAPTURE Workshop (1024, 720) 0
+EXPOSURE Porch 1.07646404633705
+CAPTURE Porch (1024, 720) 0
+CAPTURE Library (1024, 720) 0
+CAPTURE Landing (1024, 720) 0
+CAPTURE Pause (1024, 720) 0
+CAPTURE Results (1024, 720) 0
+CAPTURES_DONE
+SHA256 digest of uploaded artifact zip is 9838df28b51e96bc903b9f4fda57a9852cb55eccba5b84989016565b8be4ba3c
+SHA256 digest of uploaded artifact zip is ec602d2919e95ef155b1ba8c5ae1afa350b12278cac5ebc95e104cf0a28a21a2

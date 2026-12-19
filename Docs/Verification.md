@@ -1,5 +1,7 @@
 # Mercer Bend 2.0 verification
 
+[Current rendering and animation checks for 0.11.0](Rendering.md) cover the new build. The map report below describes the 0.10.0 layout milestone.
+
 The implementation starts at 548fc01916b8d9d1f05a1d6529601ffeed375c88 on build/mercer-bend. The Unreal project is separate. [Map and inventory](District.md) · [Overhead](Mercer-Bend.svg) · [Review gallery](Comparison.md) · [Earlier build](Verification-0.9.1.md).
 
 ## What ran

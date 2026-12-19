@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 7164 ms | Headless test |
+MAX 0/seam_mm 0.0001 @ 2/0/3.16/57/0.75
+MAX 0/length_mm 0.0015 @ move/4/151/1.0
+MAX 0/det_error 0.0001 @ 4/0/2.2/98/0.0
+MAX 0/bend 59.3365 @ move/4/151/1.0
+MAX 0/twist 72.911 @ cut/4/1.2/8/0.75
+MAX 0/socket_mm 0.0001 @ 0/0/3.16/54/0.0
+MAX 0/angle 0.056 @ 0/0/3.16/29/0.25
+MAX 1/seam_mm 0.0001 @ 0/0/2.2/113/0.25
+MAX 1/length_mm 0.0001 @ move/0/72/0.75
+MAX 1/det_error 0.0 @ 0/0/3.16/133/1.0
+MAX 1/bend 59.172 @ 2/0/3.16/160/0.5
+MAX 1/twist 73.8782 @ cut/4/2.51/11/0.5
+MAX 1/socket_mm 0.0 @ 0/0/3.16/145/0.25
+MAX 1/angle 0.0 @ 0/0/3.16/0/0.0
+MAX 0/step 9.4052 @ cut/0/1.2/8/1.0
+MAX 0/cuff 8.0549 @ cut/0/1.2/10/1.0
+MAX 0/step_mm 32.9169 @ cut/3/1.2/8/1.0
+MAX 1/step 6.9871 @ 0/0/3.16/160/0.75
+MAX 1/cuff 6.7583 @ cut/2/2.51/8/0.75
+MAX 1/step_mm 27.0827 @ cut/3/2.51/5/0.75
+VIEW_SAMPLES 17800 errors=0

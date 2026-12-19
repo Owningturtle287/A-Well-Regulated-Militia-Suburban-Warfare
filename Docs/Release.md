@@ -4,6 +4,10 @@ Windows x64 preview v0.11.0 · Mercer Bend 2.0 · Godot 4.7.2
 
 Extract the entire ZIP and open SuburbanWarfare.exe. Keep its PCK beside it. This build runs offline. It uses your existing display and input settings. The executable is unsigned.
 
+## Lighting and first-person motion
+
+Version 0.11.0 adds a wall-aware lighting bake, separate wet and dry surface response, fixture and shelf detail, and an articulated arm rig for the existing prop. The off-line [visual review](Rendering.md) includes original and revised frames, short clips, test results and recovery instructions. The game uses Compatibility with the included Windows ANGLE fallback.
+
 ## Walk the new block
 
 Choose Play → Free Roam for the untimed walkthrough. Use the [access map](Mercer-Bend.svg) to find the five open homes, the public library and both stairways. Private addresses have closed doors. Choose Start Match for the original team rules.
@@ -34,6 +38,6 @@ Finish a match to earn 150 XP plus 100 per elimination, 50 per assist and 200 fo
 
 Use **Classes** to rotate the model and zoom in. Press **V** or controller **Y** there to preview the selector. In play use **V** or **D-pad right**. Auto cycles faster with less camera and hand motion. Short streets have a flatter flight path. Flight, falloff and automatic fire use fictional match settings.
 
-The visible guard, trigger, selector and magazine surround have new contours. The walnut uses a native-resolution sample from the supplied photograph. The bare hands use the character skin atlas. The first-person forearms have independent wrist motion, rolled cloth and watch straps. A partial reload takes 2.20 seconds. The 3.16-second empty take adds bolt travel and two synchronized metallic sounds.
+The visible guard, trigger, selector and magazine surround have new contours. The walnut uses a native-resolution sample from the supplied photograph. The bare hands use the character skin atlas. The first-person hands and sleeves share an articulated arm chain with forearm twist, rolled cloth and watch straps. A partial reload takes 2.20 seconds. The 3.16-second empty take adds bolt travel and two synchronized metallic sounds.
 
 Mercer Bend uses one sky with two baked diffuse bounces. Improvements include light near walls and the edge of the map, pavement reflections, tree edges, post-process filtering, utility wire ends, debris height, planter details, parked props and carport supports. The map still uses stylized geometry. See Docs/Verification.md for test coverage and limitations.

@@ -12,6 +12,8 @@
 | Marshal and Vale | Original AI voice performances with new dialogue | 18 edited radio clips, processed by Build/FieldMix.py. |
 | Close, Impact, Rank and Page banks | Build/FieldMix.py | New project-specific synthesis and stereo effects. |
 | Figure.png | User-supplied stock close-up | 843 × 149 pixels of wood sampled at the native resolution. The full photo is excluded. Rights to this sample remain with the image owner. |
+| ContactPoses.bin | Build/Contacts.py, from the credited Palms.bin hand | Original joint weights, paired poses and mesh fitting. Uses the previous MakeHuman UV layout. |
+| Veil, practical fixtures and trim | Game/Veil.gdshaderinc, Game/Fringe.gdshader and Build/Neighborhood.py | Original procedural materials and geometry. |
 | First-person arms and reload | Game/Cast.gd, Game/Exchange.gd, Game/Chronograph.gd, Game/Dial.gdshader and Build/ReloadAudio.py | Custom fitting of the credited clothing, original watch mesh, motion curves and stereo synthesis. The reference video and its audio are excluded. |
 | 10/22 visual prop | Original exterior artwork in Build/Prop.py, using the supplied parts sheets and the [visual references](Carbine.md) | Custom render mesh and shader. Brand names describe the requested appearance. See the separate Figure.png entry for the stock surface. No endorsement, manufacturer CAD, instrument recordings or 3D scans are implied. |
 | Irradiance.png | Generated from the Mercer Bend layout by Build/Survey.gd, Build/Bounce.cpp and Build/PackLight.py | Original diffuse lighting and directional visibility field. |
@@ -40,7 +42,7 @@ The wall, floor, paving, roof, lawn, wood and brick materials were recompiled fr
 
 ## Poly Haven surfaces and lighting
 
-The following are [CC0 assets](https://polyhaven.com/license). Build/SurfaceSource.py records the download paths. Build/Materials.py packs OpenGL normal X and Y and roughness into the three channels of each NR texture.
+The following are [CC0 assets](https://polyhaven.com/license). Build/SurfaceSource.py records the download paths. Build/Materials.py packs OpenGL normal X and Y and roughness into R, G and A respectively. B is constant. The input is the provider’s 2K JPEG set. Storing the combined channels as lossless PNG avoids another JPEG generation. Runtime S3TC is lossy. The older third-person clothing maps remain separate.
 
 - Bark · [bark_brown_02](https://polyhaven.com/a/bark_brown_02)
 - Brick · [brick_wall_04](https://polyhaven.com/a/brick_wall_04)

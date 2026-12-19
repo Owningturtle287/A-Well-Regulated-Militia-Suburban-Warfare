@@ -6,6 +6,14 @@
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
+## Rendering and arm animation in 0.11.0
+
+Walk from Mercer Drive into the kitchen at 1476, look up at the bench lights in 1477, then try an inspection and a reload in Free Roam. The new bake respects wall boundaries. The road separates rain-darkened asphalt from standing water. Both hands follow the displayed prop between physics ticks, with elbow, wrist and finger motion driven by the same pose.
+
+[Render settings, rig tests and remaining limits](Docs/Rendering.md) · [Street pan](Docs/Rendering/pan.mp4) · [Hand sequence](Docs/Rendering/motion.mp4)
+
+![Workshop before on the left and after on the right](Docs/Rendering/Workshop.jpg)
+
 ## Mercer Bend 2.0
 
 The neighbourhood now covers 180 × 120 m. Start in **Play → Free Roam**, cross Mercer Drive to the yellow house at 1476 and take the stairs on the right. Leave by the kitchen. Follow Linden Court north to the library under the water tower. The paths behind the houses lead west to the second pool and south to Wren Court.
@@ -78,19 +86,19 @@ Play → Roster lets you view the eight fitted characters and movement cycles. D
 
 Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, interiors, the street, characters and first-person surfaces draw light from the same baked volume. Reduced Motion holds exposure steady and Reduce Flashes reduces bloom and light scatter. High and Epic add live reflections on wet roads, contact shading and light shafts.
 
-![Sun across the street after rain](Docs/District/Sun.jpg)
+![Low sun before and after the wet road pass](Docs/Rendering/Sun.jpg)
 
 ## Get the build
 
 The player archive is named `SuburbanWarfare-Win64-v0.11.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.11.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-rendering-rig) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.11.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
 Settings shows the graphics device selected by the OS and driver, OpenGL version, display resolution and frame rate. Integrated Intel and detected software devices default to Low, others to Medium. Presets change shadow distance, multisampling, reflections, decoration and impact budgets. VSync and FPS limiting are independent. Fullscreen uses desktop resolution. A 12-second confirmation protects mode and resolution changes.
 
-![The rebuilt workshop](Docs/District/Workshop.jpg)
+![1476 kitchen before and after](Docs/Rendering/Kitchen.jpg)
 
 ## Build from source
 
@@ -114,6 +122,7 @@ godot --headless --fixed-fps 60 --script Build/DistrictTests.gd
 godot --headless --fixed-fps 60 --script Build/InputTests.gd
 godot --headless --fixed-fps 60 --script Build/MotionTests.gd
 godot --headless --fixed-fps 60 --script Build/FeedbackTests.gd
+godot --headless --fixed-fps 60 --script Build/ViewTests.gd
 godot --headless --fixed-fps 60 --script Build/CareerTests.gd
 godot --headless --fixed-fps 60 --script Build/RifleTests.gd
 godot --headless --fixed-fps 60 -- --smoke
@@ -152,4 +161,4 @@ The checked-in `Art/Irradiance.png` is ready for gameplay and export. Rebuild it
 GODOT=/absolute/path/to/godot sh Build/Bake.sh
 ```
 
-Build/Survey.gd follows the deterministic map generation pass and emits simplified opaque surfaces, foliage, vehicles and light sources. Build/Bounce.cpp traces a 20 cm voxel grid, then samples 112 directions per probe at 40 cm intervals. The RGB channels represent diffuse sky and two approximate bounces, including a 38-direction secondary pass. Alpha records visibility toward the sun. Build/PackLight.py denoises the result and tiles 32 height slices into one lossless atlas. Keep alpha-border repair, sRGB conversion, mipmaps and lossy compression disabled for this data texture. Changing the sun vector requires updating Game/Bend.gd, Game/SkyLight.gdshaderinc, Game/Grove.gdshader and the visibility march in Build/Bounce.cpp together.
+Build/Survey.gd follows the deterministic map generation pass and emits simplified opaque surfaces, foliage, vehicles and light sources. Build/Bounce.cpp traces a 20 cm voxel grid, then samples 144 directions per probe at 40 cm intervals. The RGB channels represent diffuse sky and two approximate bounces, including a 38-direction secondary pass. Alpha records visibility toward the sun. Build/PackLight.py filters between connected cells and tiles 32 height slices into one lossless atlas. Keep alpha-border repair, sRGB conversion, mipmaps and lossy compression disabled for this data texture. Changing the sun vector requires updating Game/Bend.gd, Game/SkyLight.gdshaderinc, Game/Grove.gdshader and the visibility march in Build/Bounce.cpp together.
