@@ -27,22 +27,30 @@ func step(fire=false,reload_now=false):
 	g.view.tick(g,DT)
 	g.view.draw_view(g,1.)
 func check_continuity():
-	# Measure the final camera-relative rotations, including the mirrored
+	# Measure the final camera-relative rotations, including the right
 	# wrist and the cuff twist. Mid-gesture flips can hide at the endpoints.
 	var joints=[g.arms.wrist,g.arms.forearm,g.arms.right_wrist,g.arms.right_forearm]
 	for duration in [R.PARTIAL,R.EMPTY]:
 		var last=[]
 		var jump=0.
+		var gap=0.
+		var handed=true
 		p.duration=duration
 		p.clip=0 if duration==R.EMPTY else 6
 		for i in ceili(duration*120.)+1:
 			p.loading=maxf(0.,duration-i/120.)
 			g.view.still(g)
 			g.view.draw_view(g,1.)
+			for chain in g.arms.chains:
+				var w=chain.wrist
+				handed=handed and w.basis.determinant()>.999 and chain.arm.basis.determinant()>.999
+				gap=maxf(gap,(w.transform*chain.arm.position).distance_to(chain.socket.origin))
 			var cur=joints.map(func(j):return j.global_basis.orthonormalized().get_rotation_quaternion())
 			if !last.is_empty():
 				for j in cur.size(): jump=maxf(jump,last[j].angle_to(cur[j]))
 			last=cur
+		expect(handed,"Proper joint frames on both sides")
+		expect(gap<.002,"Wrist and forearm anchors coincide throughout playback")
 		expect(jump<deg_to_rad(19.),"Continuous wrists and cuffs over %.2f seconds, max %.2f degrees per sample"%[duration,rad_to_deg(jump)])
 
 func run():

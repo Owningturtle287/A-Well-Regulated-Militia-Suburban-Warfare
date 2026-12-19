@@ -14,13 +14,22 @@ vec4 light_at(vec3 p){
 	float boundary=max(abs(p.x)/96.,abs(p.z)/64.);
 	return mix(mix(a,b,fract(y)),vec4(.465,.55,.656,1.),smoothstep(.948,1.,boundary));
 }
+// Stay on the visible side of a boundary. Blend toward the next connected
+// sample only if its luminance is consistent. Subtract the engine sky floor once.
 vec3 indirect(vec3 p, vec3 n) {
-	vec4 light=light_at(p+n*.249);
-	// Blend the normal-offset sample with the local upper hemisphere,
-	// reducing the bright fringe on walls near dark interiors.
-	vec3 sky=light_at(p+n*.14+vec3(0.,.235,0.)).rgb;
-	light.rgb=mix(light.rgb,min(sky,light.rgb+.083),.235);
-	float hemi=.88+.12*n.y;
-	vec3 spill=max(light.rgb-vec3(.153,.176,.187),vec3(.018));
-	return spill*hemi*.825 + vec3(.038,.024,.013)*light.a;
+	vec4 local=light_at(p+n*.228);
+	vec4 inward=light_at(p+n*.396);
+	vec3 luma=vec3(.2126,.7152,.0722);
+	float diff=dot(local.rgb-inward.rgb,luma);
+	float edge=smoothstep(.045,.21,diff);
+	vec3 source=mix(local.rgb,inward.rgb,.27+.64*edge);
+	float hemi=.87+.13*n.y;
+	vec3 room=vec3(.079,.068,.054)*(1.-smoothstep(.16,.398,source.g));
+	return (max(source-vec3(.12,.14,.163),vec3(.022))+room)*hemi*.93;
+}
+// Near-camera geometry occupies just the first few centimetres of world
+// depth. Keep its probe on the player's side even beside a window reveal.
+vec3 local_fill(vec3 p,vec3 eye,vec3 n) {
+	vec3 room=light_at(mix(eye,p,.46)).rgb;
+	return max(room-vec3(.12,.14,.163),vec3(.094,.087,.081))*(.76+.12*n.y);
 }

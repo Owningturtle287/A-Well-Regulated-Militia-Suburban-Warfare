@@ -176,12 +176,18 @@ func block_nav(layer,p,s,round_body=false):
 			if layer.is_in_bounds(i,j): layer.set_point_solid(Vector2i(i,j))
 
 func lamp(p,c,range_m,power):
-	var l=OmniLight3D.new()
+	var l=SpotLight3D.new() if world else OmniLight3D.new()
 	owner_node.add_child(l)
 	l.position=p
 	l.light_color=Color(c)
-	l.omni_range=range_m
+	if !world: l.omni_range=range_m
 	if world:
+		l.rotation.x=-PI*.5
+		l.spot_range=range_m
+		l.spot_angle=66. if range_m<5. else 55.
+		l.spot_angle_attenuation=.54
+		l.spot_attenuation=.98
+		l.light_specular=.48
 		l.distance_fade_enabled=true
 		l.distance_fade_begin=18.
 		l.distance_fade_length=9.

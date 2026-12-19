@@ -18,6 +18,7 @@ var slide_detail
 const Exchange=preload("res://Game/Exchange.gd")
 var spare
 var insert
+var chains=[]
 var phase=0.
 var lean=0.
 var finish=-1
@@ -45,6 +46,7 @@ func equip(node,style,arms=false):
 		right_forearm=Cast.attach(right_wrist,0,true,true)
 		Wardrobe.attach(wrist,forearm,true)
 		Wardrobe.attach(right_wrist,right_forearm,false)
+		chains=[preload("res://Game/ViewChain.gd").new(wrist,forearm,-1),preload("res://Game/ViewChain.gd").new(right_wrist,right_forearm,1)]
 		dress(0,0)
 	flash=piece(prop,Vector3(0,.018,-.625))
 	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
@@ -283,7 +285,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 			var hold=Exchange.hold(t_reload)
 			goal=goal.lerp(prop.transform*contact,hold)
 		if i==1 and t_reload>0.:
-			goal=goal.lerp(prop.transform*Exchange.right_contact(t_reload),Exchange.reach(t_reload))
+			goal=goal.lerp(prop.transform*(Vector3(.163,-.087,-.032)+Vector3.BACK*Exchange.TRAVEL*Exchange.slide(t_reload)),Exchange.reach(t_reload))
 		goal=goal.lerp(Vector3(.281*sign_x,1.042,-.301),sink)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())

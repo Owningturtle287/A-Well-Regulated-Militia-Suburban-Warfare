@@ -112,7 +112,12 @@ void fragment(){
 		}
 	}
 	vec3 p_world=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
-	EMISSION+=ALBEDO*indirect(p_world,mat3(INV_VIEW_MATRIX)*NORMAL);
+	vec3 norm=mat3(INV_VIEW_MATRIX)*NORMAL;
+	if(length(VERTEX)<.42){
+		vec3 ambient=local_fill(p_world,CAMERA_POSITION_WORLD,norm);
+		EMISSION*=clamp(.36+ambient.g*1.36,.42,.89);
+		EMISSION+=ALBEDO*ambient;
+	}else EMISSION+=ALBEDO*indirect(p_world,norm);
 	ALBEDO*=ao;
 	EMISSION*=ao;
 }

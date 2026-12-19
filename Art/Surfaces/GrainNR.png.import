@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://s0x7ari6uu6q"
-path.s3tc="res://.godot/imported/RoofNR.jpg-e2e3840303fdfb099dc8b5fe7e80f444.s3tc.ctex"
+uid="uid://5tvss2p8c0ht"
+path.s3tc="res://.godot/imported/GrainNR.png-7720268029b38d423770f1fe0ee5c2e5.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Art/Surfaces/RoofNR.jpg"
-dest_files=["res://.godot/imported/RoofNR.jpg-e2e3840303fdfb099dc8b5fe7e80f444.s3tc.ctex"]
+source_file="res://Art/Surfaces/GrainNR.png"
+dest_files=["res://.godot/imported/GrainNR.png-7720268029b38d423770f1fe0ee5c2e5.s3tc.ctex"]
 
 [params]
 
@@ -22,7 +22,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -32,7 +32,7 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

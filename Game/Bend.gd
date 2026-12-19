@@ -53,13 +53,13 @@ func attic(x,y,z,side):
 		box(center+Vector3(0,v,.17*side),Vector3(w*2.,.044,.067),"c5c0af",false,Vector3(.29*side,0,0))
 
 func surface_materials():
-	for spec in [[6,"Lawn",3.7],[7,"Bark",1.35],[8,"Brick",2.7],[9,"Roof",4.0],[10,"Timber",2.4],[11,"Floor",3.6],[12,"Wall",2.8],[13,"Wall",2.05],[16,"Walk",3.5],[17,"Grain",1.4]]:
+	for spec in [[6,"Lawn",3.7],[7,"Bark",1.35],[8,"Brick",2.7],[9,"Roof",4.0],[10,"Timber",2.4],[11,"Floor",3.6],[12,"Wall",2.8],[13,"Wall",2.05],[16,"Walk",3.5],[17,"Grain",1.4],[20,"Wall",1.68],[21,"Walk",1.8],[22,"Wall",1.84]]:
 		var m=ShaderMaterial.new()
 		m.shader=preload("res://Game/Surfaces.gdshader")
 		m.set_shader_parameter("kind",spec[0])
 		m.set_shader_parameter("tile",spec[2])
 		m.set_shader_parameter("base_tex",load("res://Art/Surfaces/"+spec[1]+".jpg"))
-		m.set_shader_parameter("data_tex",load("res://Art/Surfaces/"+spec[1]+"NR.jpg"))
+		m.set_shader_parameter("data_tex",load("res://Art/Surfaces/"+spec[1]+"NR.png"))
 		mats[spec[0]]=m
 	for i in [14,15]:
 		var m=ShaderMaterial.new()
@@ -68,11 +68,24 @@ func surface_materials():
 		m.set_shader_parameter("horizon",SKY_MAP)
 		mats[i]=m
 	mats[5].set_shader_parameter("asphalt",preload("res://Art/Surfaces/Road.jpg"))
-	mats[5].set_shader_parameter("surface",preload("res://Art/Surfaces/RoadNR.jpg"))
+	mats[5].set_shader_parameter("surface",preload("res://Art/Surfaces/RoadNR.png"))
 
 func mirror_view(camera,level,active):
 	if DisplayServer.get_name()=="headless": return
-	var reflecting=level>=2 and active and camera.position.y>.08
+	var reflecting=false
+	if level>=2 and active and camera.position.y>.08 and camera.basis.z.y>-.45:
+		# Five ground samples across each cross-section of the view frustum.
+		# The reflection camera sees only layer 1, never the road, arms or lens.
+		var f=tan(deg_to_rad(camera.fov*.5))*owner_node.get_window().size.aspect()
+		for d in [2.,6.,11.,19.,27.]:
+			for offset in [-.95,-.5,0.,.5,.95]:
+				var p=camera.position+d*(camera.basis.x*f*offset-camera.basis.z)
+				if absf(p.z-1.92*sin(p.x/16.))<5. or (absf(p.z)<36. and absf(p.x-(21. if p.z<0 else -15.))<4.):
+					var hit=owner_node.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(camera.position,Vector3(p.x,.09,p.z),1))
+					if hit.is_empty():
+						reflecting=true
+						break
+			if reflecting: break
 	mats[5].set_shader_parameter("mirror",reflecting)
 	if !reflecting:
 		if reflection: reflection.render_target_update_mode=SubViewport.UPDATE_DISABLED
@@ -86,11 +99,11 @@ func mirror_view(camera,level,active):
 		reflection.add_child(inverted)
 		inverted.cull_mask=1
 		inverted.near=.06
-		inverted.far=110.
+		inverted.far=74.
 		inverted.current=true
 		mats[5].set_shader_parameter("wet_view",reflection.get_texture())
 	var screen=owner_node.get_window().size
-	var fraction=minf(.5 if level==3 else .32,(1024. if level==3 else 640.)/screen.x)
+	var fraction=minf(.45 if level==3 else .31,(896. if level==3 else 576.)/screen.x)
 	reflection.size=Vector2i(Vector2(screen)*fraction)
 	reflection.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	inverted.fov=camera.fov
@@ -117,10 +130,10 @@ func build():
 	sky.sky_material=sm
 	env.sky=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("b2c8ed")
-	env.ambient_light_energy=.307
+	env.ambient_light_color=Color("b6cbea")
+	env.ambient_light_energy=.251
 	env.tonemap_mode=Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure=.88
+	env.tonemap_exposure=.905
 	env.tonemap_white=4.0
 	env.fog_enabled=true
 	env.fog_light_color=Color("9cabbf")
@@ -132,16 +145,16 @@ func build():
 	owner_node.add_child(sun)
 	sun.position=SUN*40.
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ffd1a0")
-	sun.light_energy=.64
+	sun.light_color=Color("ffd3ac")
+	sun.light_energy=.606
 	sun.directional_shadow_blend_splits=true
-	sun.directional_shadow_split_1=.078
-	sun.directional_shadow_split_2=.232
-	sun.directional_shadow_split_3=.53
+	sun.directional_shadow_split_1=.068
+	sun.directional_shadow_split_2=.214
+	sun.directional_shadow_split_3=.497
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=82.
-	sun.shadow_bias=.035
-	sun.shadow_normal_bias=.67
+	sun.shadow_bias=.028
+	sun.shadow_normal_bias=.52
 	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true,Vector3.ZERO,6)
 	load_district()
 	if layout.phase!="gray":
@@ -158,9 +171,9 @@ func build():
 	clumps.clear()
 	footprints.generate_mipmaps()
 	var contacts=ImageTexture.create_from_image(footprints)
-	for i in [5,6,7,8,9,10,11,12,13,16,17]: mats[i].set_shader_parameter("shade_map",contacts)
+	for i in [5,6,7,8,9,10,11,12,13,16,17,20,21,22]: mats[i].set_shader_parameter("shade_map",contacts)
 	footprints=null
-	for i in [0,5,6,7,8,9,10,11,12,13,16,17]: mats[i].set_shader_parameter("field_map",FIELD)
+	for i in [0,5,6,7,8,9,10,11,12,13,16,17,20,21,22]: mats[i].set_shader_parameter("field_map",FIELD)
 	for mat in [fronds,grass_mat]:
 		if mat: mat.set_shader_parameter("field_map",FIELD)
 

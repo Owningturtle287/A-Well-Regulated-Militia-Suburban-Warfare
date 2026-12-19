@@ -355,8 +355,15 @@ def dress_house(n,plan,p,txt,light,col,storeys,front,back,X,Z,S):
     def leg(u,y,v,h,w=.06,c=iron):prop(u,y+h/2,v,w,h,w,c,1)
     def book(u,y,v,index,face=1):
         h=.17+.034*(index%5)
-        prop(u,y+h*.5,v,.084,h,.184,['ce9c48','d8cbb1','47777a','994a38','254364'][index%5])
-        prop(u,y+.061,v+face*.096,.065,.017,.01,white)
+        h+=.016*sin(index*3.6+v)
+        width=.072+.011*sin(2.13*index+u)
+        v+=.008*cos(index+v)
+        cover=['b6863a','cdb995','44716c','86382e','254364','753e51','2b534b'][int(index+abs(v*113))%7]
+        prop(u,y+h*.5,v,width-.009,h-.008,.178,'d7caae')
+        prop(u,y+h*.5,v+face*.092,width,h,.014,cover,20)
+        for t in (-1,1):prop(u+t*(width/2-.002),y+h*.5,v,.004,h,.184,cover,20)
+        prop(u,y+.039,v+face*.100,width*.76,.019,.004,white)
+        for d in [.028,.04]:prop(u,y+h-d,v+face*.100,width*.67,.004,.004,brass,1)
     def shelf(u,v,y=0,face=1):
         prop(u,y+.995,v,1.84,1.99,.385,wood,17,True)
         for j in range(5):
@@ -410,15 +417,20 @@ def dress_house(n,plan,p,txt,light,col,storeys,front,back,X,Z,S):
             k(6.888,y,-2.53,.117,h,1.095,'c5c7bf',1)
             k(6.79,y,-2.15,.064,.42,.059,iron,1)
         k(7.445,.446,.415,.806,.841,4.741,accent,0,True)
-        k(7.43,.924,.415,.926,.117,4.81,white,4)
+        k(7.43,.924,.415,.926,.117,4.81,white,21)
+        k(6.963,.966,.415,.016,.024,4.81,'d6c8b4',21)
+        k(6.975,.868,.415,.018,.012,4.81,iron,20)
         for j in range(6):
             a=-1.552+.786*j
-            k(7.013,.487,a,.079,.71,.751,accent if j!=1 else iron)
+            k(7.013,.487,a,.079,.71,.751,accent if j!=1 else iron,20)
+            for edge in (-1,1):
+                k(6.97,.487,a+.341*edge,.015,.68,.044,accent,20)
+                k(6.97,.487+.316*edge,a,.015,.048,.638,accent,20)
             k(6.954,.747,a,.043,.046,.337,brass,1)
             k(7.568,2.15,a,.562,.823,.766,trim,0,True)
-            k(7.266,2.15,a,.063,.738,.682,'d4cab3')
+            k(7.266,2.15,a,.063,.738,.682,'d4cab3',20)
             k(7.21,1.916,a,.07,.064,.074,iron,1)
-            for z in range(4): k(7.853,1.066+.181*z,a,.048,.17,.774,accent,4)
+            for z in range(4): k(7.853,1.066+.181*z,a,.048,.17,.774,accent,22)
         k(7.39,.999,-.769,.72,.035,.75,iron,1)
         for i in [-1,1]:
             for j in [-1,1]:k(7.39+.161*i,1.039,-.769+.18*j,.249,.051,.249,'4c5358',1,False,2)
@@ -472,12 +484,17 @@ def dress_house(n,plan,p,txt,light,col,storeys,front,back,X,Z,S):
             if floor and v>8 and n==1476 and u<0:u=-5.235
             if garage or hall:
                 prop(u,y+2.971,v,2.24,.104,.419,iron)
-                prop(u,y+2.89,v,2.13,.06,.319,'ffebc9',2)
+                prop(u,y+2.917,v,2.13,.04,.354,'adb1b1',1)
+                for tube in [-.104,.104]:
+                    prop(u,y+2.871,v+tube,2.041,.057,.058,'f5f3e4',2)
+                for a in [-1,1]:
+                    prop(u+a*1.04,y+2.882,v,.076,.09,.363,trim,20)
+                    prop(u,y+2.916,v+a*.19,2.19,.119,.024,trim,20)
             else:
                 leg(u,y+2.608,v,.5,.032)
                 prop(u,y+2.575,v,.623,.27,.623,accent,0,False,3)
                 prop(u,y+2.436,v,.562,.046,.562,'ffecca',2,False,2)
-            light(u,y+2.304,v,'f0eddd' if garage or hall else 'ffd297',5.62,1.98 if garage else 1.67)
+            light(u,y+(2.704 if garage or hall else 2.304),v,'ecefff' if garage or hall else 'ffdaac',4.96 if garage or hall else 4.38,2.53 if garage or hall else 2.01)
         vent=-2.24 if garage else 0
         prop(vent,y+3.033,4.66,1.18,.044,.486,iron)
         for i in range(9):prop(vent,y+3.006,4.47+i*.046,1.12,.022,.022,trim)
@@ -564,12 +581,12 @@ def dress_house(n,plan,p,txt,light,col,storeys,front,back,X,Z,S):
         picture(-2.59,8,1.74)
 def workshop(p,leg,txt,light):
     # Rear tool wall and a work-in-progress repaint. Rolling chest along the right wall.
-    p(-4.25,1.51,13.73,5.86,2.91,.196,'525c61',1,True)
+    p(-4.25,1.51,13.73,5.86,2.91,.196,'525c61',20,True)
     p(-4.25,.504,13.16,5.76,.955,.91,'793929',0,True)
     p(-4.25,1.04,13.11,5.92,.111,1.08,wood,17)
     for j in range(4):
         for i in range(5):
-            p(-6.37+j*1.41,.222+i*.17,12.675,1.39,.159,.08,'a8382c',4)
+            p(-6.37+j*1.41,.222+i*.17,12.675,1.39,.159,.08,'95392e',20)
             p(-6.37+j*1.41,.253+i*.17,12.621,1.17,.036,.038,'acb4b3',1)
     for j in range(10):
         p(-4.29,1.248+j*.142,13.606,5.76,.023,.045,'354449')
@@ -582,7 +599,7 @@ def workshop(p,leg,txt,light):
         p(-2.93+.33*j,1.49,13,.272,.035,.272,iron,1,False,2)
     p(-4.25,2.58,13.337,5.88,.083,.6,iron)
     p(-4.25,2.517,13.293,5.4,.046,.27,'fff3ce',2)
-    light(-4.4,2.389,12.985,'fff3cb',3.4,1.53)
+    light(-4.4,2.389,12.985,'fff3cb',2.62,1.51)
     for i in range(2):
         v=6.35+i*1.37
         p(-.916,.608,v,.897,1.13,1.351,'842f29',4,True)

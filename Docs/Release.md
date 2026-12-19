@@ -1,6 +1,6 @@
 # A Well Regulated Militia — Suburban Warfare
 
-Windows x64 preview v0.10.0 · Mercer Bend 2.0 · Godot 4.7.2
+Windows x64 preview v0.11.0 · Mercer Bend 2.0 · Godot 4.7.2
 
 Extract the entire ZIP and open SuburbanWarfare.exe. Keep its PCK beside it. This build runs offline. It uses your existing display and input settings. The executable is unsigned.
 

@@ -18,7 +18,7 @@ void fragment(){
 	ALBEDO=color*(.54+.41*smoothstep(.32,1.36,pos.y));
 	float rim=glass?.38:.17;
 	EMISSION=reflectance*(rim+f*.16)+.046*color;
-	METALLIC=glass?.44:.29;
+	METALLIC=glass?0.:.13;
 	ROUGHNESS=glass?.272:.39;
 	SPECULAR=glass?.34:.245;
 	vec3 p_world=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;

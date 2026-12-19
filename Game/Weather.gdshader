@@ -17,11 +17,12 @@ void fragment(){
 	float grit=noise(p*123.);
 	float stain=noise(p*vec2(5.,.8));
 	float paint=noise(p*vec2(2.3,48.));
-	float age=.71+stain*.11+.085*paint+grit*.15;
+	float near=1.-smoothstep(.002,.017,length(fwidth(p)));
+	float age=.762+stain*.097+.069*paint+mix(.5,grit,near)*.124;
 	float damp=mix(.70,1.,smoothstep(.0,.46,world.y+stain*.14));
 	vec3 base=COLOR.rgb*age*damp;
 	ALBEDO=mix(base,vec3(dot(base,vec3(.21,.71,.08))),.09);
-	ROUGHNESS=.66+grit*.19;
+	ROUGHNESS=.584+.142*mix(.5,grit,near)-.11*(1.-damp);
 	SPECULAR=.17;
 	EMISSION=ALBEDO*indirect(world,mat3(INV_VIEW_MATRIX)*NORMAL);
 }

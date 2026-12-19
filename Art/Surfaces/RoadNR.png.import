@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djdcr51kujm14"
-path.s3tc="res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.s3tc.ctex"
+path.s3tc="res://.godot/imported/RoadNR.png-d3933d69bc031a59b0719c552d661e3b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Art/Surfaces/RoadNR.jpg"
-dest_files=["res://.godot/imported/RoadNR.jpg-38ee9e0a303eaf45b1d5cf994d682384.s3tc.ctex"]
+source_file="res://Art/Surfaces/RoadNR.png"
+dest_files=["res://.godot/imported/RoadNR.png-d3933d69bc031a59b0719c552d661e3b.s3tc.ctex"]
 
 [params]
 
@@ -22,7 +22,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -32,7 +32,7 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

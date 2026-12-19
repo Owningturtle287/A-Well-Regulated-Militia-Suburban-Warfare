@@ -21,5 +21,6 @@ void fragment(){
 	ALBEDO=inside*.27;
 	EMISSION=mix(inside*.79,glass,clamp((lit?.22:.59)+f,.0,1.));
 	ROUGHNESS=.125;
-	METALLIC=.46;
+	METALLIC=0.;
+	SPECULAR=.46;
 }

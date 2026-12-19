@@ -1,6 +1,6 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.10.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.11.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
@@ -82,9 +82,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.10.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.11.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.10.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Abuild%2Fmercer-bend) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.11.0.zip -Algorithm SHA256`.
 
 ## Rendering
 

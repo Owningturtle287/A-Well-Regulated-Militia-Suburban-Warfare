@@ -22,15 +22,22 @@ void fragment(){
 	vec2 p=pos.xz;
 	vec2 uv=p*.236;
 	vec3 t=texture(asphalt,uv).rgb;
-	vec3 a=texture(surface,uv).rgb;
+	vec3 a=texture(surface,uv).rga;
 	float detail=n(p*1.7)+.38*n(p*5.6)+.148*n(p*17.);
 	float m=n(p*.41)+detail*.31+.06*(a.r-.5);
-	float water=smoothstep(.721,.79,m);
-	float gloss=smoothstep(.51,.80,m);
+	float center=abs(p.y-1.92*sin(p.x/16.));
+	float side=abs(p.x-(p.y<0.?21.:-15.));
+	float shoulder=mix(center/4.72,side/4.,smoothstep(4.8,7.1,center));
+	float rut=1.-smoothstep(.0,.17,abs(shoulder-.62));
+	float drain=smoothstep(.72,.94,shoulder)*(1.-smoothstep(.91,1.,shoulder));
+	float pool=m+.088*rut+.162*drain-.116*(1.-smoothstep(.12,.46,shoulder));
+	float aa=min(.064,fwidth(pool)*.42);
+	float water=smoothstep(.884-aa,.96+aa,pool);
+	float gloss=smoothstep(.41,.91,pool);
 	vec2 contact=p/vec2(192.,128.)+.5;
 	float ao=1.-textureLod(shade_map,contact,1.5).r*.53-textureLod(shade_map,contact,3.8).r*.27;
 	vec2 perturb=(a.rg-.5)*(.084-.079*water)+vec2(n(p*2.4)-.5,n(p*2.1+.27)-.5)*.009;
-	vec3 environment=vec3(.426,.525,.651);
+	vec3 environment=mix(vec3(.132,.174,.196),vec3(.51,.619,.731),smoothstep(.22,.57,light_at(pos+vec3(0.,.48,0.)).g));
 	if(mirror){
 		vec2 st=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+perturb;
 		vec2 border=min(st,1.-st);
@@ -38,12 +45,12 @@ void fragment(){
 		environment=mix(environment,texture(wet_view,clamp(st,vec2(.002),vec2(.998))).rgb,usable);
 	}
 	vec3 v=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
-	float f=pow(1.-clamp(v.y,0.,1.),4.);
-	float reflectivity=wetness*(.066+.11*gloss+.39*water)*(.36+.64*f);
+	float f=.0204+.9796*pow(1.-clamp(v.y,0.,1.),5.);
+	float reflectivity=wetness*(.014+.056*gloss+.71*water)*f;
 	ALBEDO=t*vec3(.73,.76,.81)*ao*(1.-.39*gloss)*(1.-reflectivity);
 	EMISSION=environment*reflectivity*ao;
-	NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(perturb.x,0.,perturb.y)*4.);
-	ROUGHNESS=mix(.72,.145,gloss);
+	NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(perturb.x,0.,perturb.y)*2.5);
+	ROUGHNESS=mix(.59+.199*a.b-.22*gloss,.115,water);
 	SPECULAR=.24;
 	EMISSION+=ALBEDO*indirect(pos,vec3(0.,1.,0.));
 }

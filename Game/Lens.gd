@@ -29,14 +29,17 @@ func exposure_at(p):
 	var plane=clampi(floori(p.y*2.5),0,31)
 	var x=clampi(floori((p.x+96.)*2.5),2,477)+480*(plane%8)
 	var z=clampi(floori((p.z+64.)*2.5),2,317)+320*(plane>>3)
-	var ambient=probes.get_pixel(x-2,z).g+probes.get_pixel(x+2,z).g+probes.get_pixel(x,z-2).g+probes.get_pixel(x,z+2).g
-	return lerpf(1.29,1.04,smoothstep(.135,.48,ambient*.25))
+	var center=probes.get_pixel(x,z).g
+	var ambient=center*2.
+	for off in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+		ambient+=clampf(probes.get_pixel(x+off.x,z+off.y).g,center-.073,center+.073)
+	return lerpf(1.32,.985,smoothstep(.118,.456,ambient/6.))
 
 func update(cam,show,options,delta,snap):
 	panel.visible=show
 	if !show: return
 	var target=1.08 if options.reduce else exposure_at(cam.position)
-	lift=target if snap or options.reduce else lerpf(lift,target,1.-exp(-delta*3.))
+	lift=target if snap or options.reduce else lerpf(lift,target,1.-exp(-delta*(2.1 if target>lift else 3.7)))
 	material.set_shader_parameter("lift",lift)
 	material.set_shader_parameter("quality",options.quality)
 	material.set_shader_parameter("optics",.26 if options.dim else 1.)

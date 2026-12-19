@@ -29,9 +29,9 @@ class Pose:
 	var angles=Vector3.ZERO
 	var offset=Vector3.ZERO
 	var swing=Vector3.ZERO
-	var cuff=Vector3.ZERO
-	var hand=Vector3.ZERO
-	var wrist=Vector3.ZERO
+	var cancel_time=0.
+	var returning=0.
+	var duration=0.
 	var insert=0.
 	var fov=0.
 	var focus=0.
@@ -44,7 +44,8 @@ var current
 var tilt
 var inertia
 var landing
-var flex
+var exit_pose
+var exit_age=0.
 var posture
 var action
 var turn=Vector2.ZERO
@@ -76,7 +77,7 @@ func reset(g):
 	inertia=Spring.new()
 	landing=Spring.new()
 	posture=Spring.new()
-	flex=Spring.new()
+	exit_pose=null
 	action=Spring.new()
 	last_velocity=Vector3.ZERO
 	turn=Vector2.ZERO
@@ -219,8 +220,8 @@ func compose(g,d,snap):
 	var reach=reload_arc
 	var over=act.z
 	var low=smoothstep(.76,1.39,-u.pitch)*free*(1.-check)
-	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.14*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.016*u.kick*cfg.recoil*.01-.192*check+.084*tuck+.044*over)
-	pose.swing=Vector3(.082*free+u.kick*.014*cfg.recoil*.01+shock.x*.65-.257*run-.19*over-.18*tuck,.15*free+run*.61+check*1.33+.29*tuck+.28*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
+	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.064*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.016*u.kick*cfg.recoil*.01-.123*check+.084*tuck+.044*over)
+	pose.swing=Vector3(.082*free+u.kick*.014*cfg.recoil*.01+shock.x*.65-.257*run-.19*over-.18*tuck,.15*free+run*.395+check*.96+.29*tuck+.198*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
 	pose.swing+=Vector3(.031*hand_bob,.037*hand_swing,.047*hand_swing)+Vector3(-.012*lag.y-.033*v_speed*air,-.013*lag.x,.021*lag.x-.069*dip.z)*hand_weight*(1.-.87*focus)
 	# Separate fast hand displacement, delayed tilt and camera recovery.
 	pose.offset+=Vector3(jolt.x-.051*side_hit,jolt.y-.059*hit,jolt.z)
@@ -230,24 +231,44 @@ func compose(g,d,snap):
 		var press=smoothstep(0.,.155,t)*(1.-smoothstep(.20,.45,t))*free*(1.-check)
 		pose.swing+=Vector3(.104,.20,-.44)*press
 		pose.offset+=Vector3(.011,.046,-.04)*press
+	if check>0.:
+		# Face the side of the prop toward the camera without trapping the
+		# sleeve between the rear of the prop and the player's shoulder.
+		var screen=g.get_viewport().get_visible_rect().size.aspect()
+		var spread=tan(deg_to_rad(pose.fov*.5))
+		var base=Vector3(.176*spread,-.147*spread*(16./9.)/screen,-.46)
+		pose.offset=pose.offset.lerp(Vector3(.041,.015,-.634)-base+carry*.16,check)
+		pose.swing=pose.swing.lerp(Vector3(-.035,1.065,-.134),check)
 	var phase_r=u.elapsed()
 	if reach>0.:
 		# Frame the gesture consistently at different zooms, FOVs and aspect ratios.
 		var aspect=g.get_viewport().get_visible_rect().size.aspect()
 		var h=tan(deg_to_rad(pose.fov*.5))
-		var pad=maxf(.79,maxf(1.,aspect/1.79)/h)
+		var pad=clampf(maxf(1.,aspect/1.79)/h,.90,1.08)
 		var frame=Exchange.framing(phase_r,u.duration)
 		var aim_at=frame[0]
 		aim_at.z*=pad
 		aim_at-=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
 		pose.offset=pose.offset.lerp(aim_at+carry*.18,reach)
 		pose.swing=pose.swing.lerp(frame[1],reach)
-	pose.hand=Vector3(-.077,-.096,-.057)*over
-	pose.wrist=Vector3(-.18,.14,-.25)*over
-	var follow=Vector3(.061*hand_swing-.11*run+impact.y,.053*hand_swing-bank_roll*1.8,-.259*run+.18*slide+.07*dip.x)
-	follow+=Vector3(-.17,.13,.22)*check+Vector3(.24,-.11,-.28)*reach+Vector3(.32,-.16,.35)*over
-	pose.cuff=flex.follow(follow*hand_weight,21.,d)
+	# Keep the rig inside its comfortable working volume at wide fields.
+	var view_h=tan(deg_to_rad(pose.fov*.5))
+	var framing=view_h-clampf(view_h,.79,1.105)
+	pose.offset+=Vector3(-.176,.147*(16./9.)/g.get_viewport().get_visible_rect().size.aspect(),0.)*framing*free*(1.-reach)*(1.-check)
 	pose.insert=phase_r
+	pose.duration=u.duration
+	if !snap:
+		if previous.insert>0. and phase_r==0. and previous.duration-previous.insert>.032:
+			exit_pose=previous
+			exit_age=0.
+		if exit_pose:
+			exit_age+=d
+			var progress=smoothstep(0.,.296,exit_age)
+			pose.offset=exit_pose.offset.lerp(pose.offset,progress)
+			pose.swing=Basis.from_euler(exit_pose.swing).slerp(Basis.from_euler(pose.swing),progress).get_euler()
+			pose.cancel_time=exit_pose.insert
+			pose.returning=progress
+			if progress>=1.: exit_pose=null
 	return pose
 
 func draw_view(g,fraction):
@@ -274,14 +295,11 @@ func draw_view(g,fraction):
 	prop.visible=u.hp>0.
 	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
 	var target=normal.lerp(Vector3(0,-.0505,-.515),focus)
-	prop.scale=Vector3.ONE*VIEW_SCALE
-	prop.position=(target+a.offset.lerp(b.offset,f))*VIEW_SCALE
-	prop.rotation=a.swing.lerp(b.swing,f)
-	arms.wrist.position=a.hand.lerp(b.hand,f)+Vector3(0,.018,0)
-	arms.wrist.rotation=a.wrist.lerp(b.wrist,f)
-	arms.forearm.rotation=a.cuff.lerp(b.cuff,f)
+	var rotation=Basis.from_euler(a.swing).slerp(Basis.from_euler(b.swing),f)
+	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+a.offset.lerp(b.offset,f))*VIEW_SCALE)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
-	Exchange.pose(arms,t,true,u.kick)
+	var returning=lerpf(a.returning if a.cancel_time==b.cancel_time else 0.,b.returning,f)
+	Exchange.pose(arms,t,true,u.kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL)
 	arms.select_mode(u.single,u.mode_flash)
 	arms.flash.visible=!g.cfg.dim and u.kick>.73
 	g.brass.draw(g,f)

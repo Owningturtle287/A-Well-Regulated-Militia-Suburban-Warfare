@@ -11,7 +11,7 @@ void vertex(){
 	VERTEX.y+=amp*breeze*sin(pos.y*.94+TIME*.93+pos.z*.73)*UV.y;
 }
 void fragment(){
-	vec4 leaf=texture(leaves,UV);
+	vec4 leaf=texture(leaves,UV,.32);
 	ALPHA=leaf.a;
 	ALPHA_SCISSOR_THRESHOLD=mix(.39,.268,smoothstep(9.,47.,length(VERTEX)));
 	vec3 light=COLOR.rgb*(.34+leaf.r*1.28);
@@ -20,6 +20,6 @@ void fragment(){
 	vec4 sky=light_at(pos);
 	float rim=pow(max(0.,dot(-VIEW,mat3(VIEW_MATRIX)*vec3(.904,.344,.253))),2.);
 	EMISSION=light*(.051+.711*sky.rgb+sky.a*rim*vec3(.572,.40,.146));
-	ROUGHNESS=.91;
+	ROUGHNESS=.72+.14*leaf.g;
 	SPECULAR=.12;
 }

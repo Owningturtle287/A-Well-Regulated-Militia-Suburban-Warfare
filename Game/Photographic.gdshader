@@ -6,6 +6,8 @@ uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_neare
 uniform int quality;
 uniform vec3 to_sun;
 uniform float lift=1.;
+uniform bool grade=true;
+uniform bool scatter=true;
 uniform float optics=1.;
 uniform vec3 trauma=vec3(0.);
 uniform float blood_level=0.;
@@ -105,20 +107,21 @@ void fragment(){
 	vec3 medium=textureLod(scene_color,uv,1.45).rgb;
 	vec3 bright=textureLod(scene_color,uv,3.42).rgb;
 	vec3 wide=textureLod(scene_color,uv,5.24).rgb;
-	vec3 glow=max(bright-.59,vec3(0.))*.17+max(wide-.49,vec3(0.))*.108;
-	vec3 c=src+clamp(src-medium,vec3(-.073),vec3(.073))*.083;
-	c=clamp(c,vec3(.0),vec3(1.));
-	c*=lift/(vec3(1.)+(lift-1.)*c);
-	float lum=dot(c,vec3(.2126,.7152,.0722));
-	c=mix(vec3(lum),c,.944);
-	c+=c*(1.-c)*(c-.38)*.194;
-	// Preserve shadow separation on the final display transform, especially against the sky.
-	c+=vec3(.036,.038,.042)*(1.-smoothstep(.12,.43,lum));
-	c=mix(c,sqrt(max(vec3(0.),c)),.165*(1.-smoothstep(.14,.47,lum)));
-	c+=vec3(.006,.013,.019)*(1.-smoothstep(.1,.54,lum));
-	c+=glow*optics*(1.-.89*c);
+	vec3 glow=max(bright-.71,vec3(0.))*.136+max(wide-.64,vec3(0.))*.081;
+	// ACES is owned by the environment. Only one adaptive display gain.
+	vec3 c=clamp(src,vec3(0.),vec3(1.));
+	c+=c*(1.-c)*(lift-1.);
+	if(grade){
+		c*=vec3(.988,1.,1.019);
+		float lum=dot(c,vec3(.2126,.7152,.0722));
+		c=mix(vec3(lum),c,.958);
+		c+=.118*sqrt(max(vec3(0.),c))*(1.-smoothstep(.07,.43,lum));
+		c+=c*(1.-c)*(c-.48)*.146;
+		c+=clamp(src-medium,vec3(-.042),vec3(.042))*.043;
+	}
+	if(scatter) c+=glow*optics*(1.-.93*c);
 	vec2 offset=uv-.5;
-	c*=1.-.11*smoothstep(.11,.57,dot(offset,offset));
+	if(grade) c*=1.-.069*smoothstep(.11,.57,dot(offset,offset));
 	if(trauma.x>0.) c=injury(c,uv,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y);
 	ALBEDO=clamp(c+vec3(.0013*(seed-.5)),vec3(.0),vec3(1.));
 	ALPHA=1.;

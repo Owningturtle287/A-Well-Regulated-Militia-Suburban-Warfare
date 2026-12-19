@@ -2,27 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdc7q7dvv5m8g"
-path.s3tc="res://.godot/imported/WalkNR.jpg-1dec560c751704b714389c8ef4ab3b9b.s3tc.ctex"
+uid="uid://bqxnmnemhxb0l"
+path="res://.godot/imported/BarkNR.png-2c4de10698d0eb194bd30047d9bb9ec3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://Art/Surfaces/WalkNR.jpg"
-dest_files=["res://.godot/imported/WalkNR.jpg-1dec560c751704b714389c8ef4ab3b9b.s3tc.ctex"]
+source_file="res://Art/Surfaces/BarkNR.png"
+dest_files=["res://.godot/imported/BarkNR.png-2c4de10698d0eb194bd30047d9bb9ec3.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -32,7 +31,7 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

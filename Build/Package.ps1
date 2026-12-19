@@ -14,7 +14,7 @@ $Root = (New-Item -ItemType Directory -Force $Output).FullName
 $Scratch = (New-Item -ItemType Directory -Force "$Root/test $([guid]::NewGuid())").FullName
 $Player = (New-Item -ItemType Directory -Force "$Scratch/SuburbanWarfare").FullName
 $Out = (New-Item -ItemType Directory -Force "$Root/out").FullName
-$ZipName = "SuburbanWarfare-Win64-v0.10.0"
+$ZipName = "SuburbanWarfare-Win64-v0.11.0"
 if ($Configuration -eq 'debug') { $ZipName += '-debug' }
 $Zip = "$Out/$ZipName.zip"
 function Assert-Log($File, $Token) {
@@ -52,7 +52,10 @@ if ($LASTEXITCODE) { throw 'Movement tests failed' }
 Assert-Log "$Scratch/motion.log" 'MOTION_CHECKS 27 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/FeedbackTests.gd 2>&1 | Tee-Object "$Scratch/feedback.log"
 if ($LASTEXITCODE) { throw 'Combat feedback tests failed' }
-Assert-Log "$Scratch/feedback.log" 'FEEDBACK_CHECKS 43 errors=0'
+Assert-Log "$Scratch/feedback.log" 'FEEDBACK_CHECKS 47 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/ViewTests.gd 2>&1 | Tee-Object "$Scratch/view.log"
+if ($LASTEXITCODE) { throw 'First person pose tests failed' }
+Assert-Log "$Scratch/view.log" 'VIEW_SAMPLES 17800 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/CareerTests.gd 2>&1 | Tee-Object "$Scratch/career.log"
 if ($LASTEXITCODE -ne 0) { throw "Career tests failed" }
 Assert-Log "$Scratch/career.log" 'CAREER_CHECKS 21 errors=0'

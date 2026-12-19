@@ -7,8 +7,8 @@ const R=preload("res://Game/Rules.gd")
 const TRAVEL=.045
 const GRIP=Vector3(-.058,-.132,.031)
 const WRAP=Vector3(.072,-.065,.207)
-const ARM=Vector3(-.7,-.59,1.)
-const REFLECT=Basis(Vector3.LEFT,Vector3.UP,Vector3.BACK)
+const Chain=preload("res://Game/ViewChain.gd")
+const Hands=preload("res://Game/Arms.gd")
 const KEY=[
 	[.00,Vector3(.17,-.15,-.47),Vector3(.09,.15,-.055)],
 	[.11,Vector3(.14,-.124,-.48),Vector3(.16,.18,-.24)],
@@ -52,7 +52,12 @@ static func curve(rows,t,col):
 
 static func framing(t,duration):
 	var keys=SHORT if duration==R.PARTIAL and t>=1.84 else KEY
-	return [curve(keys,t,1),curve(keys,t,2)]
+	var swing=curve(keys,t,2)
+	# Leave a channel for the right cuff alongside the rear silhouette.
+	var opening=smoothstep(.106,.306,t)*(1.-smoothstep(1.81,2.034,t))
+	swing.x=lerpf(swing.x,.406+.16*(swing.x-.68),opening)
+	swing.y=lerpf(swing.y,.465+.45*(swing.y-.42),opening)
+	return [curve(keys,t,1),swing]
 
 static func arc(t,duration):
 	return smoothstep(.0,.245,t)*(1.-smoothstep(duration-.212,duration,t))
@@ -63,22 +68,72 @@ static func hold(t):
 static func reach(t):
 	return smoothstep(2.205,2.356,t)*(1.-smoothstep(2.539,2.786,t))
 
+static func view_reach(t):
+	return smoothstep(2.076,2.356,t)*(1.-smoothstep(2.539,2.818,t))
+
 static func slide(t):
 	return smoothstep(2.356,2.501,t)*(1.-smoothstep(2.539,2.605,t))
 
 static func right_contact(t):
-	return Vector3(.163,-.087,-.032+TRAVEL*slide(t))
+	return Hands.sockets[3].origin+Vector3.BACK*(TRAVEL*slide(t))
 
-static func right_pose(rig,t,space):
-	var h=reach(t)
-	var grip=Basis(Vector3(.52,.24,.817),Vector3(-.78,.33,.41),Vector3(-.17,-.85,.37)).orthonormalized()
-	var touch=Basis(Vector3(.635,-.748,-.307),Vector3(-.6,-.2,-.77),Vector3(.514,.67,-.575)).orthonormalized()*Basis(Vector3.RIGHT,-.36)
-	var frame=grip.slerp(touch,h)*REFLECT
-	var drift=sin(PI*h)
-	var anchor=WRAP.lerp(right_contact(t),h)+Vector3(.132,-.014,.008)*drift
-	rig.right_wrist.transform=Transform3D(frame,anchor-frame*Cast.WRIST)
-	var trail=Vector3(.69,-.72,.68).lerp(Vector3(1.,-.37,.46),h)
-	rig.right_forearm.quaternion=Quaternion(ARM.normalized(),(frame.inverse()*space.inverse()*trail).normalized())
+static func hand_target(side,t,insert,returning):
+	var left=side==0
+	var weight=hold(t) if left else view_reach(t)
+	var start=Hands.sockets[side*2]
+	var end=insert*Hands.sockets[1] if left else Transform3D(Hands.sockets[3].basis,right_contact(t))
+	# Retract first, carry the relaxed hand clear of the silhouette, then
+	# approach along the receiving surface normal. Cancellation traverses
+	# the same clearance corridor towards the primary grip.
+	weight*=1.-returning
+	var loose=sin(PI*weight)
+	var swing=smoothstep(.21,.79,weight)
+	var s=smoothstep(.21,.79,weight)
+	var pose=Transform3D(start.basis.slerp(end.basis,swing),start.origin.lerp(end.origin,s))
+	var away=Vector3(.0,-.162,0.) if left else Vector3(.0,-.205,0.)
+	var side_clearance=Vector3(.0,-.211,-.117) if left else Vector3(.141,.0,.0)
+	pose.origin+=away.lerp(side_clearance,s)*loose
+	pose.origin+=Vector3(-.119 if left else .145,0.,0.)*smoothstep(.48,.97,loose)
+	var release=smoothstep(.46,.9,loose)
+	return [pose,s,release]
+
+static func solve_view(rig,t,insert,out,returning,partial):
+	var space=Chain.presentation(rig.prop)
+	var base=Hands.sockets[1]
+	if out>0.:
+		var w=space*(insert*base.origin)
+		var limit=Vector3(-.216,-.533,-.262)
+		var slide_out=smoothstep(.0,1.,out)
+		var here=space*base.origin
+		var normal=space.basis*Vector3.DOWN
+		var destination=here.lerp(limit,slide_out)+normal*(.128*sin(PI*out))
+		insert.origin+=space.basis.inverse()*(destination-w)
+	var held=insert
+	if returning>0.:
+		var old=t<.975
+		var lifted=smoothstep(.458,.845,t) if old else 1.-smoothstep(1.178,1.645,t)
+		var change=smoothstep(.834,1.164,t)
+		var angle=Vector3(-.31,-.33,.58).lerp(Vector3(.38,.355,-.62),change)*lifted
+		angle+=Vector3(-.28,.04,.18)*sin(PI*lifted)
+		held.basis=Basis.from_euler(angle)
+		var here=space*base.origin
+		var normal=space.basis*Vector3.DOWN
+		var destination=here.lerp(Vector3(-.216,-.533,-.262),smoothstep(0.,1.,lifted))+normal*(.128*sin(PI*lifted))
+		held.origin=space.affine_inverse()*destination-held.basis*base.origin
+	var goals=[hand_target(0,t,held,returning),hand_target(1,0. if partial else t,held,returning)]
+	var before=space.origin
+	var show_side=smoothstep(.64,.92,space.basis.z.x)
+	for chain in rig.chains:
+		chain.rest=Vector3(.177*chain.side,-.191+.042*show_side,-.006-.113*show_side)
+	for k in 4:
+		space.origin+=rig.chains[1].room_offset(space,goals[1][0],goals[1][1])
+		for i in 2:
+			space.origin+=rig.chains[i].reach_offset(space*goals[i][0].origin)
+	rig.prop.position+=Chain.SCALE*(space.origin-before)
+	for i in 2:
+		var q=goals[i]
+		rig.chains[i].solve(space,q[0],q[1],q[2])
+	return insert
 
 # All rotations are sampled absolutely, including on the first frame after
 # a cancelled reload. Both the character and the view model use the same pose.
@@ -96,7 +151,7 @@ static func action(rig,t,kick):
 	hinge(rig.release,Vector3(0,-.040,.022),.224*latch)
 	rig.slide_detail.position.z=TRAVEL*maxf(cycle,slide(t))
 
-static func pose(rig,t,local,kick=0.):
+static func pose(rig,t,local,kick=0.,cancel_time=0.,returning=0.,partial=false):
 	var old=rig.insert
 	var fresh=rig.spare
 	action(rig,t,kick)
@@ -105,15 +160,12 @@ static func pose(rig,t,local,kick=0.):
 	var insert=old if old.visible else fresh
 	var path=Vector3.ZERO
 	var angle=Vector3.ZERO
-	var space=rig.prop.basis.orthonormalized()
 	var leave=old.visible
 	var out=smoothstep(.458,.845,t) if leave else 1.-smoothstep(1.178,1.645,t)
 	var sway=sin(PI*out)
 	if out>0.:
-		var departure=Vector3(-.825,-.597,-.068)*out+Vector3(-.056,.203,.133)*sway
-		var arrival=Vector3(-.766,-.676,-.09)*out+Vector3(-.067,.016,.113)*sway
 		var change=smoothstep(.834,1.164,t)
-		path=space.inverse()*departure.lerp(arrival,change) if local else Vector3(-.27,-.32,.09)*out
+		path=Vector3.ZERO if local else Vector3(-.27,-.32,.09)*out
 		angle=Vector3(-.31,-.33,.58).lerp(Vector3(.38,.355,-.62),change)*out
 		angle+=Vector3(-.28,.04,.18)*sway
 	path.y+=.006*sin(PI*clampf((t-1.644)/.068,0.,1.))
@@ -123,23 +175,6 @@ static func pose(rig,t,local,kick=0.):
 	var contact=insert.transform*GRIP
 	var glide=Vector3(-.081,-.096,.024)*sin(PI*h)
 	if local:
-		right_pose(rig,t,space)
-		if h>0.:
-			var grip=Basis(Vector3.FORWARD,Vector3.RIGHT,Vector3.DOWN)
-			var frame=insert.basis*Basis.IDENTITY.slerp(grip,h)
-			var anchor=(Cast.WRIST+Vector3(0,.018,0)).lerp(contact,h)+glide
-			rig.wrist.transform=Transform3D(frame,anchor-frame*Cast.WRIST)
-			var trail=Vector3(-.855,-.49-.195*out,.64).normalized()
-			var aim=Quaternion(ARM.normalized(),frame.inverse()*space.inverse()*trail)
-			# Roll the sleeve along its own axis without translating the wrist.
-			var axis=ARM.normalized()
-			var watch=(space*frame*(aim*Vector3(.28,.85,.65).slide(axis))).normalized()
-			var sky=Vector3(.03,.63,1.).slide(trail).normalized()
-			var twist=watch.signed_angle_to(sky,trail)
-			aim=aim*Quaternion(axis,twist)
-			# Blend in camera space. In a twisting wrist frame the shortest
-			# quaternion path can change sign mid-gesture.
-			var start=space*rig.forearm.basis
-			var goal=space*frame*Basis(aim)
-			rig.forearm.basis=(space*frame).inverse()*start.slerp(goal,h)
+		var adjusted=solve_view(rig,cancel_time if returning>0. else t,insert.transform,out,returning,partial)
+		insert.transform=adjusted
 	return contact+glide

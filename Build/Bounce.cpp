@@ -58,6 +58,18 @@ float visibility(int x,int y,int z){
     }
     return transmission;
 }
+// Visibility to three samples across the diffuser. Ignore the first and last
+// occupied cells so a worktop does not occlude its own reflected contribution.
+float clear_to(V p,V light){
+    V v=light-p;
+    int n=ceil(sqrt(v.dot(v))*7.5f);
+    for(int i=2;i<n-1;++i){
+        V q=(p+v*(float(i)/n))*5+V{W/2,0,D/2};
+        if(q.y<0||q.y>=H||q.x<0||q.x>=W||q.z<0||q.z>=D)return 0;
+        if(cells[idx(q.x,q.y,q.z)].a>200)return 0;
+    }
+    return 1;
+}
 int main(int argc,char** argv){
     if(argc!=3)return 2;
     ifstream file(argv[1],ios::binary);
@@ -76,8 +88,14 @@ int main(int argc,char** argv){
         L=L+c.value()*.094f+V{.81f*c.r,.57f*c.g,.345f*c.b}*(sky/255.f);
         for(auto& l:lights){
             V d=p-l.p;
-            float r=1-d.dot(d)/(l.size.x*l.size.x*.51f);
-            if(r>0)L=L+l.rgb*(min(2.f,l.size.y)*.133f*r*r);
+            float d2=d.dot(d), r=1-d2/(l.size.x*l.size.x);
+            if(r<=0)continue;
+            float cone=clamp(.45f-d.y/sqrt(.02f+d2),.22f,1.f);
+            float width=l.rgb.z>.8f?.51f:.14f;
+            float visible=clear_to(p,l.p)*.5f+.25f*(clear_to(p,l.p+V{width,0,0})+clear_to(p,l.p-V{width,0,0}));
+            V paint=c.value();
+            V diffuse={paint.x*l.rgb.x,paint.y*l.rgb.y,paint.z*l.rgb.z};
+            L=L+diffuse*(min(2.f,l.size.y)*.74f*r*r*cone*visible/(1.f+d2*.19f));
         }
         lit[j]=pixel(L,1);
     }
@@ -111,7 +129,7 @@ int main(int argc,char** argv){
     }
     lit.swap(bounced);
     cerr<<"Secondary diffuse pass complete\n";
-    constexpr int samples=112;
+    constexpr int samples=144;
     V dirs[samples];
     for(int i=0;i<samples;i++){
         float t=(2.f*i+1)/samples-1;
@@ -119,6 +137,7 @@ int main(int argc,char** argv){
         dirs[i]={cos(i*2.3999632f)*r,t,sin(i*2.3999632f)*r};
     }
     vector<Cell> probes(S/4*32);
+    vector<uint8_t> edges(probes.size());
     #pragma omp parallel for schedule(dynamic)
     for(int yz=0;yz<32*D/2;yz++){
         int y=yz/(D/2)*2,z=yz%(D/2)*2;
@@ -141,11 +160,29 @@ int main(int argc,char** argv){
                 V ambient=d.y>0?V{.57f,.727f,.878f}*(.72f+.42f*d.y):V{.13f,.117f,.093f};
                 sum=sum+L+ambient*remain;
             }
+            // Soft spill just above the diffuser, with occluded room boundaries.
+            V p=world(x,y,z)+V{.1f,.1f,.1f};
+            if(y<34)for(auto &l:lights){
+                V d=p-l.p; float r2=d.dot(d);
+                if(r2>6.25f||d.y>.68f||d.y< -1.5f)continue;
+                float k=1-r2*.16f;
+                sum=sum+l.rgb*(samples*.117f*k*k*clear_to(p,l.p)/(1+1.86f*r2));
+            }
             float vis=(visibility(x,y,z)+visibility(x+1,y,z)+visibility(x,y,z+1)+visibility(x+1,y,z+1))*.25f;
-            probes[yz*(W/2)+x/2]=pixel(sum*(1.64f/samples),vis);
+            int at=yz*(W/2)+x/2;
+            probes[at]=pixel(sum*(1.56f/samples),vis);
+            // A per-edge visibility stencil prevents separable filtering through walls.
+            int j=idx(x+1,y+1,z+1);
+            int stride[]={S,W,1};
+            for(int i=0;i<3;i++){
+                int k=stride[i];
+                if((i==1&&z+2>=D)||(i==2&&x+2>=W))continue;
+                if(cells[j].a>200||cells[j+k].a>200)edges[at]|=1<<i;
+            }
         }
     }
     ofstream out(argv[2],ios::binary);
     out.write((char*)probes.data(),probes.size()*sizeof(Cell));
+    out.write((char*)edges.data(),edges.size());
     return out?0:4;
 }
