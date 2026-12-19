@@ -129,6 +129,7 @@ void fragment(){
 	vec3 perturbed=normalize(N+tx*a.x+ty*a.y);
 	NORMAL=mat3(VIEW_MATRIX)*perturbed;
 	EMISSION=ALBEDO*indirect(pos,N);
+	if(kind==6) EMISSION+=ALBEDO*vec3(.09,.108,.14)*(1.-light_at(pos+N*.35).a);
 	if(diagnostic!=0){
 		EMISSION=diagnostic==1?perturbed*.5+.5:(diagnostic==2?vec3(ROUGHNESS):light_at(pos+N*.25).rgb);
 		ALBEDO=vec3(0.);

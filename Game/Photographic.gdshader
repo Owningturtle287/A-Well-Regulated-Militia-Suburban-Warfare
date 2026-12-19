@@ -115,7 +115,7 @@ void fragment(){
 		c*=vec3(.988,1.,1.019);
 		float lum=dot(c,vec3(.2126,.7152,.0722));
 		c=mix(vec3(lum),c,.958);
-		c+=.118*sqrt(max(vec3(0.),c))*(1.-smoothstep(.07,.43,lum));
+		c+=(.118+.159*(1.-smoothstep(.03,.28,lum)))*sqrt(max(vec3(0.),c))*(1.-smoothstep(.07,.43,lum));
 		c+=c*(1.-c)*(c-.48)*.146;
 		c+=clamp(src-medium,vec3(-.042),vec3(.042))*.043;
 	}

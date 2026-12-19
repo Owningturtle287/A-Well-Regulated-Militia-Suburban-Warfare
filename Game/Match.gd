@@ -332,7 +332,7 @@ func tactical(u):
 			m.shader=preload("res://Game/Veil.gdshader") if layer==n else preload("res://Game/Fringe.gdshader")
 			m.set_shader_parameter("motion",0. if cfg.reduce else 1.)
 			m.set_shader_parameter("field_map",Bend.FIELD)
-			if layer==fringe: m.render_priority=-115
+			if layer==fringe: m.render_priority=-105
 			layer.material_override=m
 		clouds.append({"p":end,"t":R.VEIL,"node":n})
 	else: echoes.append({"p":end-Vector3.UP*.72,"t":R.ECHO,"team":u.team,"next":0.})

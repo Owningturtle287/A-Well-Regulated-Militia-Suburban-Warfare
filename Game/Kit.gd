@@ -64,7 +64,7 @@ func flush():
 			if key is String:
 				mi.visibility_range_end=43.
 				mi.visibility_range_end_margin=5.
-			if pair[1]==18: mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if pair[1] in [5,18]: mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.material_override=mats[pair[1]]
 		if pair[1] in [5,6,16,11]: mi.layers=2
 		if pair[1]==3:

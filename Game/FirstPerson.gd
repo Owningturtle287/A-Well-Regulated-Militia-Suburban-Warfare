@@ -244,7 +244,7 @@ func compose(g,d,snap):
 		# Frame the gesture consistently at different zooms, FOVs and aspect ratios.
 		var aspect=g.get_viewport().get_visible_rect().size.aspect()
 		var h=tan(deg_to_rad(pose.fov*.5))
-		var pad=clampf(maxf(1.,aspect/1.79)/h,.90,1.08)
+		var pad=clampf(maxf(1.,aspect/1.79)/h,.90,1.)
 		var frame=Exchange.framing(phase_r,u.duration)
 		var aim_at=frame[0]
 		aim_at.z*=pad

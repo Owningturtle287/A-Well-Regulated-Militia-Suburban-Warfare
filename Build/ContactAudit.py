@@ -6,8 +6,9 @@ import json, sys, zlib, struct
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
-from Contacts import n, faces, sdf, smooth, poses, walnut
-wood=walnut()
+from Contacts import n, faces, sdf, smooth, poses, surface_distance
+wood=surface_distance()
+insert=surface_distance('Polymer','BX25')
 def read(name):
     return zlib.decompress(Path('Art/'+name+'.bin').read_bytes()[4:])
 def vec(s):
@@ -45,18 +46,26 @@ def assess(rows,side):
     hand=[]
     flank=[]
     ids=[]
+    gloves=[]
     span=0
     longest=0
     for row in rows:
         name,_,t,w,f,_,local,held,e,sh,axis=row
-        if not name.startswith(('0/0/3.16/','0/0/2.2/','cut/0/','move/0/')):continue
+        profile=name.split('/')
+        outfit=int(profile[1] if profile[0] in ('cut','move') else profile[0])
+        covered=outfit in (1,3)
+        gloves.append(covered)
         ids.append(name)
         m,pos=transform(local)
         r,off=transform(held)
         delta=np.array([0,0,45*smooth((t-2.356)/.145)*(1-smooth((t-2.539)/.066))])
-        key=(local,held,round(float(delta[2]),4),round(w,6),round(f,6))
+        key=(covered,local,held,round(float(delta[2]),4),round(w,6),round(f,6))
         if key not in cache:
             p=((1-w-f)*points[side,0]+w*points[side,1]+f*points[side,2])@m.T+pos
+            if covered:
+                normals=shape[side,:,1]
+                direction=(1-w-f)*normals[0]+w*normals[1]+f*normals[2]
+                p+=1.1*(direction/np.maximum(.001,np.linalg.norm(direction,axis=1,keepdims=True)))@m.T
             # Homogeneous triangle interiors can bridge an edge even if each
             # end is outside. Test midpoints on long edges independently.
             a,b=faces[:,0],faces[:,1]
@@ -69,10 +78,20 @@ def assess(rows,side):
                     # The square envelope includes air around radiused stock
                     # edges. Resolve these candidates on the actual triangles.
                     idx=d<0.
-                    ident=(local,round(w,6),round(f,6),j)
+                    ident=(covered,local,round(w,6),round(f,6),j)
                     if ident not in refined:
                         refined[ident]=min(wood.EvaluateFunction(pt) for pt in p[idx])
                         ncheck+=int(idx.sum())
+                    results.append(min(refined[ident],d[~idx].min()))
+                elif j==6 and d.min() < 1.5:
+                    # Test both faces even when the envelope is shallower
+                    # than the curved lip. Cache identical held transforms.
+                    q=(p-off)@r
+                    idx=(abs(q[:,0])<18.5)&(d<12.)
+                    ident=(covered,round(w,5),round(f,5),np.round((pos-off)@r,2).tobytes(),np.round(m.T@r,4).tobytes())
+                    if ident not in refined:
+                        ncheck+=int(idx.sum())
+                        refined[ident]=min((insert.EvaluateFunction(pt) for pt in q[idx]),default=50.)
                     results.append(min(refined[ident],d[~idx].min()))
                 else:
                     results.append(d.min())
@@ -85,14 +104,18 @@ def assess(rows,side):
         across/=np.linalg.norm(across)
         phi=np.arange(16)*np.pi/8
         disc=np.cos(phi)[:,None]*across+np.sin(phi)[:,None]*np.cross(fore,across)
-        p=np.vstack([pos+fore*u+disc*radius for u,radius in [(0,32),(40,39),(85,53),(106,56),(124,56),(170,57),(218,86),(254,89),(289,87)]])
+        rings=[(0,38),(40,48),(85,55),(106,56),(124,57),(170,74),(190,76)] if outfit==1 else [(0,34),(40,39),(85,55),(106,56),(124,57),(170,59),(190,64)]
+        p=np.vstack([pos+fore*u+disc*radius for u,radius in rings+[(218,86),(254,91),(289,90)]])
         flank.append([sdf(p if j<5 else (p-delta if j==5 else (p-off)@r),j).min() for j in range(7)])
     print('side',side,'samples',len(hand),'unique hand frames',len(cache),'detail probes',ncheck)
-    for label,values in [('skin',hand),('cuff',flank)]:
+    for flag in (True,False):
+        select=np.array(gloves)==flag
+        print('gloved' if flag else 'bare',select.sum(),'minima',np.array(hand)[select].min(0).round(2))
+    for label,values in [('hand',hand),('cuff',flank)]:
         v=np.array(values)
         i,j=np.unravel_index(v.argmin(),v.shape)
         print(label,'minima mm',v.min(0).round(2),'worst',ids[i], 'block',j,'below -2 mm',int(np.sum(v.min(1)<-2)))
-    print('longest consecutive skin outliers',longest)
+    print('longest consecutive hand outliers',longest)
     return longest>=3 or np.min(flank)<-2.
 rows=[json.loads(x) for x in open(sys.argv[1])]
 assert len(rows)>20000

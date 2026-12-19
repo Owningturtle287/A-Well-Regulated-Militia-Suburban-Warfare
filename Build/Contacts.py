@@ -184,7 +184,7 @@ def normals(q,right):
     for idx in [a,b,c]:np.add.at(norm,idx,tri)
     norm+=weights@norm*.38
     return norm/np.maximum(1.e-8,np.linalg.norm(norm,axis=1)[:,None])
-def walnut():
+def surface_distance(surface='Walnut',piece='Body'):
     # Closest-point corrections on the actual display mesh. Its UV splits
     # and openings make a global inside/outside classification inappropriate.
     import vtk
@@ -195,7 +195,7 @@ def walnut():
         points=np.frombuffer(blob,'<f4',num*3,off).reshape(-1,3)*1000
         tri=np.frombuffer(blob,'<i4',ni,off+25*num).reshape(-1,3)
         off+=25*num+4*ni
-        if name!='Walnut':continue
+        if name!=surface or part!=piece:continue
         mesh=vtk.vtkPolyData()
         vx=vtk.vtkPoints()
         vx.SetData(numpy_to_vtk(points,deep=1))
@@ -224,8 +224,28 @@ def seat(q,r,t,k,field):
     for _ in range(4):shift=.56*shift+.44*(weights@shift)
     return (v+shift-t)@r
 
+def cup(q,r,t,field):
+    # Resolve the concave shoulder of the curved insert on its display mesh.
+    # Fit across knuckles before projecting the pad tips. Leave room for
+    # the 1.1 mm fabric over the skin. Keep the wrist socket unchanged.
+    v=q@r.T+t
+    for iteration in range(12):
+        delta=np.zeros_like(v)
+        for i in np.where(abs(v[:,0])<20)[0]:
+            closest=[0.,0.,0.]
+            d=field.EvaluateFunctionAndGetClosestPoint(v[i],closest)
+            if d>.94 or abs(d)<1e-6: continue
+            delta[i]=(v[i]-closest)*((.94-d)/d)
+        v+=delta
+        if iteration<10:
+            v+=.43*(weights@delta-delta)
+            residual=weights@v-v
+            v+=residual*smooth((np.linalg.norm(residual,axis=1)-.86)/1.6)[:,None]*.65
+    return (v-t)@r
+
 def compile_hands():
-    field=walnut()
+    field=surface_distance()
+    polymer=surface_distance('Polymer','BX25')
     head=dict(poses=[[r.T.tolist(),(t*.001).tolist()] for r,t in poses],boxes=blocks,n=n,ni=ni)
     body=bytearray()
     for side in range(2):
@@ -237,6 +257,7 @@ def compile_hands():
                 keys=[[0,1,6],[6,2,1],[1,2,3,4],[1,5]][k]
                 q=fit(q,r,t,keys)
                 if k in [0,2]: q=seat(q,r,t,k,field)
+                if k==1: q=cup(q,r,t,polymer)
                 ds=[sdf(q@r.T+t,i).min() for i in keys]
                 print('socket',k,'closest mm',np.round(ds,2))
             norm=normals(q,side)
