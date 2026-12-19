@@ -254,7 +254,11 @@ func activate(action,dir=1):
 			cfg.selection=posmod(cfg.selection+dir,3)
 			refresh_style()
 			save()
+		"Color":
+			cfg.colors[cfg.selection]=posmod(cfg.colors[cfg.selection]+dir,R.TINT.size())
+			save()
 		"Copy","Reset":
+			cfg.colors[2]=cfg.colors[cfg.selection] if action=="Copy" else 0
 			cfg.custom=R.PRESETS[cfg.selection if cfg.selection<2 and action=="Copy" else 0].duplicate()
 			cfg.selection=2
 			refresh_style()
@@ -271,8 +275,9 @@ func activate(action,dir=1):
 		_:
 			if action.begins_with("Slot"):
 				var j=int(action.right(1))
+				cfg.colors[2]=cfg.colors[cfg.selection]
 				cfg.custom=chosen()
-				cfg.custom[j]=1-cfg.custom[j]
+				cfg.custom[j]=posmod(cfg.custom[j]+dir,R.ITEMS[j].size())
 				cfg.selection=2
 				refresh_style()
 				save()
@@ -330,7 +335,7 @@ func _input(e):
 		return
 	if mode=="Match":
 		var i=cfg.binds.find(code)
-		if pad_button: i={JOY_BUTTON_DPAD_RIGHT:15,JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
+		if pad_button: i={JOY_BUTTON_RIGHT_STICK:16,JOY_BUTTON_DPAD_RIGHT:15,JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
 		if i>=0:
 			pressed[i]=true
 			toggles[i]=!toggles.get(i,false)

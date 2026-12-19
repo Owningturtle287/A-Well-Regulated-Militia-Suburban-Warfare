@@ -1,7 +1,7 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.11.0  /  Work in progress
+Windows x64  /  v0.12.0  /  Work in progress
 
-See Docs/Rendering.md for visual comparisons and test results.
+See Docs/Gameplay.md for controls, gameplay settings and test notes.
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -20,18 +20,19 @@ Blue bands and names mark teammates. Orange bands and triangles mark opponents.
 
 WASD move    Mouse look    Left click fire    Right click aim    R reload
 V switches Auto and Single in the game. The counter holds 25 per reload.
-Shift sprint    Ctrl crouch or slide    Space jump or vault    I inspect
-Q tactical    E field upgrade    Tab scores    H toggle HUD    Esc pause/back
+Shift sprint    Ctrl crouch or slide    Space jump    I inspect
+G pocket knife    Q tactical    E field upgrade    Tab scores    H toggle HUD    Esc pause/back
 Menus use mouse, arrows and Enter. Click either half of a setting to adjust.
 
 Gamepad
 Left and right sticks move and look. A jumps, B crouches, X reloads, Y inspects.
+R3 uses the pocket knife. Double tap A to climb or B to go prone.
 Use LT to aim, RT to fire, LB for tactical, RB for field, L3 for sprint,
 View for scores and Menu to pause. D-pad right switches the in-game mode.
 D-pad, A and B navigate menus.
 
 Career and wardrobe
-Finish a match for 150 XP, plus 100 per elimination, 50 per assist and
+Finish a match for 150 XP, plus 100 per kill, 50 per assist and
 200 for a win. Leaving early and Free Roam earn no XP. Career on the
 title screen lets you select your arms and wristwear. Try them in Free
 Roam before joining a match. Rewards are cosmetic and saved locally.
@@ -49,14 +50,16 @@ for left and right direction cues.
 Free Roam and movement
 No bots or timer. Watch the speed and stance display or press H to hide it.
 Hold Shift to sprint, press Ctrl while moving at speed to slide, then steer
-or press back to brake. Jump to exit a slide. Press Space near a low planter
-to vault when there is room above it. Look down to see your legs.
+or press back to brake. Jump to exit a slide. Double tap Space at a low planter,
+car or pool rim to climb. Double tap Ctrl to lie down. Ctrl or Space
+gets you up when there is room. Adjust Double tap (ms) in Controls.
 In Free Roam press Esc or Menu for Camera, Reset Position or Return to Lobby.
 
 Reload animation
 R or controller X starts a reload. A partial reload takes 2.20 seconds.
 At zero, the longer 3.16-second animation includes a visible bolt movement
-and its own stereo effects. Sprint to cancel. Ammo updates at the end.
+and its own stereo effects. Sprint during either reload. Firing with
+rounds in the magazine interrupts the exchange. Ammo updates at the end.
 
 Combat feedback
 Press V or D-pad right to switch between Auto and Single. The HUD displays
@@ -85,7 +88,11 @@ Classes
 Drag the 3D model to turn it and scroll to zoom in or out.
 On a controller use the right stick to rotate and the triggers to zoom.
 Runner gets decoy footsteps, squad stamina and a quicker return from sprint.
-Anchor gets vision cover, tactical resupply and reduced visual flinch.
+Anchor gets a Smoke Bomb, reserve ammo support and reduced visual flinch.
+Choose Smoke Bomb and Salvager in Custom to recover spare charges.
+Hold Q or LB to prepare smoke, then release to throw. Inspect cancels a hold.
+Color is cosmetic. Smoke starts two seconds after first ground contact.
+The north-up map shows your own position. A long red X confirms a kill.
 Choose a preset, copy to Custom and change a slot. Choices save automatically.
 During a match, changes apply on your next spawn.
 

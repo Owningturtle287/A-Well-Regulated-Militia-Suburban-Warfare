@@ -23,7 +23,17 @@ const TRAVEL=270.
 const WEIGHT=7.6
 const DECAY=.17
 const HEALTH=100.
-const DAMAGE=PROFILE["Damage"]*.5
+const ZONES={"HEAD":34,"TORSO":20,"LIMBS":17,"MELEE":55}
+const DAMAGE=ZONES.TORSO
+const RECOIL={"classic":{"first":.0036,"ramp":.00104,"side":.00245,"rise":.084,"drift":.012,"decay":Vector2(8.6,12.8),"delay":.106}}
+const MELEE_TIME=.78
+const STRIKE=.39
+const SMOKE_DELAY=2.
+const REMAINS=20.
+const LOOT=40.
+const MARK=10.
+const COLORS=["Pearl","Apricot","Glacier","Iris"]
+const TINT=["f6f4ed","ff9b5e","6ad9ed","c099ff"]
 const INTERVAL=.24-PROFILE["Fire rate"]*.002
 const CAP=25
 const STOCK=100
@@ -36,12 +46,12 @@ const DIFFICULTY=["Practice","Regular","Veteran"]
 const CLASSES=["Runner","Anchor","Custom"]
 const PRESETS=[[0,0,0,0],[1,1,1,1]]
 const SLOTS=["Tactical","Field upgrade","Perk","Finish"]
-const ITEMS=[["Echo","Veil"],["Rally","Reserve"],["Quickstep","Composure"],["Walnut","Smoked oak"]]
-const KEYS=["Forward","Back","Left","Right","Sprint","Crouch","Jump","Reload","Tactical","Field","Scoreboard","Inspect","Toggle HUD","Fire","Aim","Fire mode"]
-const BINDS=[KEY_W,KEY_S,KEY_A,KEY_D,KEY_SHIFT,KEY_CTRL,KEY_SPACE,KEY_R,KEY_Q,KEY_E,KEY_TAB,KEY_I,KEY_H,-1,-2,KEY_V]
+const ITEMS=[["Echo","Smoke Bomb"],["Rally","Reserve"],["Quickstep","Composure","Salvager"],["Walnut","Smoked oak"]]
+const KEYS=["Forward","Back","Left","Right","Sprint","Crouch","Jump","Reload","Tactical","Field","Scoreboard","Inspect","Toggle HUD","Fire","Aim","Fire mode","Pocket knife"]
+const BINDS=[KEY_W,KEY_S,KEY_A,KEY_D,KEY_SHIFT,KEY_CTRL,KEY_SPACE,KEY_R,KEY_Q,KEY_E,KEY_TAB,KEY_I,KEY_H,-1,-2,KEY_V,KEY_G]
 static func notes(i,v):
 	return [
 		["Decoy footsteps for %d s. Leaves sightlines clear."%ECHO,"Blocks vision for both teams for %d s."%VEIL],
-		["Restore squad stamina within %d m. %d s cooldown."%[RALLY,COOLDOWN],"Restock a spent tactical. %d s cooldown."%COOLDOWN],
-		["Ready after sprint in %d ms instead of %d ms."%[QUICK*1000,READY*1000],"Reduce visible flinch by %d%%. Normal sprint recovery."%roundi((1.-FLINCH)*100)],
+		["Restore squad stamina within %d m. %d s cooldown."%[RALLY,COOLDOWN],"Refill Echo or add reserve with Smoke Bomb. %d s."%COOLDOWN],
+		["Ready after sprint in %d ms instead of %d ms."%[QUICK*1000,READY*1000],"Reduce visible flinch by %d%%. Normal sprint recovery."%roundi((1.-FLINCH)*100),"Collect spare ammo and smoke from fallen players."],
 		["Oiled walnut. Cosmetic only.","Dark stained wood. Cosmetic only."]][i][v]

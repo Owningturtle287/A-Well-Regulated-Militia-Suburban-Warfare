@@ -36,6 +36,7 @@ class Pose:
 	var fov=0.
 	var focus=0.
 
+var map_position=Vector3.ZERO
 var anchor=Node3D.new()
 var body
 var legs
@@ -67,6 +68,7 @@ func setup(game):
 	anchor.visible=false
 	body=Rig.new(anchor)
 	body.person(0,0)
+	game.player.hit_rig=body
 	for mesh in anchor.find_children("*","MeshInstance3D",true,false):
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	legs=Cast.legs(body.skeleton)
@@ -140,7 +142,7 @@ func compose(g,d,snap):
 	var target_air=1. if !m.last_ground and m.flight>0. else 0.
 	var state=Vector3(target_run,target_slide,target_air)
 	var blend=state if snap else posture.follow(state,27.,d)
-	var run=blend.x*free
+	var run=blend.x*free*(1.-.84*Exchange.arc(u.elapsed(),u.duration))
 	var slide=blend.y
 	var air=blend.z
 	var grounded=live and m.last_ground and u.sliding<=0.
@@ -285,7 +287,8 @@ func draw_view(g,fraction):
 	var field=lerpf(a.fov,b.fov,f)
 	var h=tan(deg_to_rad(field*.5))
 	g.cam.position=pos+u.basis*eye
-	g.cam.rotation=Vector3(u.pitch,u.rotation.y,0.)+extra
+	map_position=pos
+	g.cam.rotation=Vector3(u.pitch+u.offset.x,u.rotation.y+u.offset.y,0.)+extra*Vector3(1.-focus,1.-focus,1.)
 	g.cam.fov=rad_to_deg(2.*atan(h/aspect))*(1.-focus*.22)
 	anchor.transform=Transform3D(u.basis,pos+u.basis.z*rear(u))
 	anchor.visible=u.hp>0.
@@ -296,10 +299,13 @@ func draw_view(g,fraction):
 	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
 	var target=normal.lerp(Vector3(0,-.0505,-.515),focus)
 	var rotation=Basis.from_euler(a.swing).slerp(Basis.from_euler(b.swing),f)
-	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+a.offset.lerp(b.offset,f))*VIEW_SCALE)
+	rotation=rotation.slerp(Basis.IDENTITY,focus)
+	var shift=a.offset.lerp(b.offset,f)*Vector3(1.-focus,1.-focus,1.)
+	shift+=Vector3(-.013,-.025,.029)*u.prone_amount*(1.-focus)
+	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+shift)*VIEW_SCALE)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
 	var returning=lerpf(a.returning if a.cancel_time==b.cancel_time else 0.,b.returning,f)
 	Exchange.pose(arms,t,true,u.kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL)
 	arms.select_mode(u.single,u.mode_flash)
-	arms.flash.visible=!g.cfg.dim and u.kick>.73
+	u.action.draw_local(u,arms)
 	g.brass.draw(g,f)

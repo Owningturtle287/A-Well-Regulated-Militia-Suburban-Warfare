@@ -49,7 +49,7 @@ func equip(node,style,arms=false):
 		chains=[preload("res://Game/ViewChain.gd").new(wrist,forearm,-1),preload("res://Game/ViewChain.gd").new(right_wrist,right_forearm,1)]
 		dress(0,0)
 	flash=piece(prop,Vector3(0,.018,-.625))
-	ball(Vector3.ZERO,Vector3(.057,.051,.104),"fff1b8",2)
+	flash.name="ReportSocket"
 	flash.visible=false
 	flush()
 	if arms:
@@ -145,7 +145,7 @@ func drive(u,d):
 	floor_last=ground
 	last_vy=v.y
 	v.y=0.
-	pose(u.age,d,v,u.crouching,u.pitch,u.kick,Exchange.arc(u.elapsed(),u.duration),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
+	pose(u.age,d,v,u.crouching,u.pitch+u.offset.x,u.kick,Exchange.arc(u.elapsed(),u.duration),false,ground,u.sprinting,yaw,u.flinch,u.sliding,u.vault,u)
 
 func animate(t,d,speed,crouch,pitch,kick,reloading,dead):
 	pose(t,d,Vector3.FORWARD*speed,crouch,pitch,kick,reloading,dead)
@@ -234,16 +234,23 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	drop=lerpf(drop,.48,sink)
 	root.rotation=Vector3(0.,0.,side*roll*1.51)
 	root.position=Vector3(-shift*.039+side*roll*.06,lerpf(-drop+.003*pulse,.175,roll),.052*lean+.068*impact)
+	var crawl=u.prone_amount if u else 0.
+	# Rotate around the hips rather than swinging the head through the ground.
+	if crawl>0.:
+		root.rotation.x=-1.44*crawl
+		var pivot_point=Vector3(0,.98,0)
+		root.position=(root.position+pivot_point).lerp(Vector3(0,.238,.36+.04*shift),crawl)-root.basis*pivot_point
 	var pelvis=Quaternion.from_euler(Vector3(-.045*lean,-.134*push-.19*turn+.14*dir.x*stride,.047*shift))
 	skeleton.set_bone_pose_rotation(0,pelvis)
 	var hip=pivot(0,pelvis)
 	var pitch_body=clampf(pitch,-1.,1.)*.45-.065-.095*stride-.151*dash-.25*lean+kick*.014+.214*brace+recoil.y-.17*impact-.12*vault
+	pitch_body=lerpf(pitch_body,.25+.17*pitch,crawl)
 	var torso=Quaternion.from_euler(Vector3(pitch_body+.008*pulse,.063*push+.095*turn-.125*reloading+.19*twist,-.036*shift-.12*dir.x*stride-.08*turn+.172*twist))
 	var waist=pelvis.inverse()*torso
 	skeleton.set_bone_pose_rotation(1,waist)
 	chest.transform=hip*pivot(1,waist)
 	var glance=(.122*sin(.78*t+identity)+.067*sin(1.41*t))*(1.-stride*.8)
-	var lift=.048+.16*lean+.05*stride+.085*dash
+	var lift=.86*crawl+.048+.16*lean+.05*stride+.085*dash
 	skeleton.set_bone_pose_rotation(2,Quaternion.from_euler(Vector3(lift+pitch*.29-.18*sink,glance*.58+.088*turn,.029*shift)))
 	skeleton.set_bone_pose_rotation(3,Quaternion.from_euler(Vector3(.022+pitch*.21+.014*pulse-.19*reloading-.31*brace,glance*.61+.075*turn-.12*twist-.123*sink*side+.15*twist,.025*sin(t*.89+identity))))
 	var beat=fposmod(t+1.12*identity,3.63+.154*identity)
@@ -256,7 +263,9 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	prop.position+=Vector3(recoil.x-.041*twist,recoil.y-.057*brace,recoil.z)
 	prop.rotation+=Vector3(.79*reloading+recoil.y*2.4-.13*brace,.45*reloading-.18*twist,-.21*reloading+.2*twist)
 	var contact=Exchange.pose(self,t_reload,false,kick)
-	flash.visible=kick>.73 and !dead and (!u or !u.game.cfg.dim)
+	prop.rotation.x+=crawl*1.17
+	prop.position+=Vector3(0,.21,.31)*crawl
+	if u: prop.position.y-=.48*u.action.blend()
 	for i in 2:
 		var sign_x=i*2.-1.
 		var b=4+6*i
@@ -279,7 +288,9 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		soles[i]=foot
 		var toe=(.235*(swing-.56)-.324*dash)*swing_arc*stride-.32*airborne-.4*sink
 		var shoe=Quaternion.from_euler(Vector3(toe,-.119*sign_x-.22*dir.x*stride,0))
-		pose_limb(b+3,hip.affine_inverse()*(foot-root.position),pelvis.inverse()*Vector3((.157+.16*lean)*sign_x,0,-1),pelvis.inverse()*shoe)
+		var trail=Vector3(sign_x*.224,.112+.044*stride,1.12+.095*shift*sign_x)
+		var local_foot=root.transform.affine_inverse()*foot.lerp(trail,crawl) if crawl>0. else foot-root.position
+		pose_limb(b+3,hip.affine_inverse()*local_foot,pelvis.inverse()*Vector3((.157+.16*lean+1.3*crawl)*sign_x,0,-1.+1.24*crawl),pelvis.inverse()*shoe)
 		var goal=prop.transform*(Vector3(-.072,-.076,-.126) if i==0 else Vector3(.065,-.113,.224))
 		if i==0 and t_reload>0.:
 			var hold=Exchange.hold(t_reload)
@@ -287,6 +298,7 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		if i==1 and t_reload>0.:
 			goal=goal.lerp(prop.transform*(Vector3(.163,-.087,-.032)+Vector3.BACK*Exchange.TRAVEL*Exchange.slide(t_reload)),Exchange.reach(t_reload))
 		goal=goal.lerp(Vector3(.281*sign_x,1.042,-.301),sink)
+		if u: goal=u.action.world_goal(u,self,i,goal)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())
 		pose_limb(b,goal,Vector3(sign_x*.43,-1.,.34),hand)

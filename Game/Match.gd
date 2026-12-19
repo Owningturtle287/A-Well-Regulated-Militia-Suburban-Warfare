@@ -22,6 +22,7 @@ var flying=[]
 var brass=preload("res://Game/Brass.gd").new()
 class Flight:
 	var owner
+	var panes=[]
 	var start:Vector3
 	var at:Vector3
 	var momentum:Vector3
@@ -41,6 +42,10 @@ var clouds=[]
 var echoes=[]
 var feed=[]
 var marker=0.
+var marker_kill=false
+const Trace=preload("res://Game/Trace.gd")
+var fx=preload("res://Game/Effects.gd").new()
+var field_items=preload("res://Game/FieldItems.gd").new()
 var award=""
 var award_time=0.
 var caption=""
@@ -80,13 +85,15 @@ func change(next):
 func hide_roster():
 	flying.clear()
 	brass.clear()
+	fx.clear(self)
+	field_items.clear()
+	for u in units: u.action.reset()
+	for cloud in clouds: cloud.node.queue_free()
+	clouds.clear()
 	if sound: sound.clear_field()
 	for u in units:
 		u.visible=false
 		u.collision_layer=0
-	for arr in [effects,clouds]:
-		for e in arr: e.node.queue_free()
-		arr.clear()
 	echoes.clear()
 
 func begin():
@@ -118,6 +125,11 @@ func finish():
 	end_count+=1
 	flying.clear()
 	brass.clear()
+	fx.clear(self)
+	field_items.clear()
+	for u in units: u.action.reset()
+	for cloud in clouds: cloud.node.queue_free()
+	clouds.clear()
 	if sound: sound.clear_field()
 	record_result()
 	change("Results")
@@ -136,16 +148,18 @@ func tick_match(d):
 	award_time-=d
 	for item in feed: item.t-=d
 	while feed.size() and feed[0].t<0.: feed.pop_front()
-	for arr in [effects,clouds,echoes]:
+	fx.step(self,d)
+	field_items.step(self,d)
+	for arr in [clouds,echoes]:
 		for j in range(arr.size()-1,-1,-1):
 			var e=arr[j]
 			e.t-=d
 			if e.t<=0:
 				if e.has("node"): e.node.queue_free()
 				arr.remove_at(j)
-			elif e.has("life"):
-				e.node.position+=e.drift*d
-				e.node.material_override.set_shader_parameter("elapsed",e.life-e.t)
+			elif e.has("p") and e.has("node"):
+				e.radius=2.5*maxf(.01,minf(smoothstep(0.,.38,R.VEIL-e.t),smoothstep(0.,.84,e.t)))
+				e.node.scale=Vector3.ONE*e.radius/2.5
 			elif e.has("next"):
 				e.next-=d
 				if e.next<=0:
@@ -289,11 +303,11 @@ func ray(a,b,mask,except=[]):
 func in_veil(a,b):
 	for cloud in clouds:
 		var nearest=Geometry3D.get_closest_point_to_segment(cloud.p,a,b)
-		if cloud.p.distance_squared_to(nearest)<6.25: return true
+		if cloud.p.distance_squared_to(nearest)<cloud.radius*cloud.radius: return true
 	return false
 
 func sight(a,b):
-	return !in_veil(a,b) and ray(a,b,1).is_empty()
+	return Trace.clear(self,a,b)
 
 func noise(p,team,loud):
 	for u in units: u.hear(p,team,loud)
@@ -309,12 +323,22 @@ func foot(p,team,idx,run):
 		else: sound.spatial(surface,p+Vector3.UP*.5,-7)
 
 func tactical(u):
+	if u.kit[0]==1:
+		u.action.start(u,"light")
+		return
 	var p=u.eye()
 	var end=p+u.facing()*8.2
 	var hit=ray(p,end,1)
 	if hit: end=hit.position-u.facing()*.42
 	end.y=maxf(.99,minf(end.y,u.position.y+1.51))
-	if u.kit[0]==1:
+	echoes.append({"p":end-Vector3.UP*.72,"t":R.ECHO,"team":u.team,"next":0.})
+	if !u.idx:
+		callout("Echo active")
+		sound.say("Echo")
+		if !silent: sound.play("slide")
+
+func bloom(end,color):
+	if clouds.size()<16:
 		var n=MeshInstance3D.new()
 		add_child(n)
 		n.mesh=SphereMesh.new()
@@ -324,47 +348,22 @@ func tactical(u):
 		var fringe=MeshInstance3D.new()
 		n.add_child(fringe)
 		fringe.mesh=SphereMesh.new()
-		fringe.mesh.radius=2.98
-		fringe.mesh.height=5.96
+		fringe.mesh.radius=3.58
+		fringe.mesh.height=7.16
 		fringe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for layer in [n,fringe]:
 			var m=ShaderMaterial.new()
 			m.shader=preload("res://Game/Veil.gdshader") if layer==n else preload("res://Game/Fringe.gdshader")
+			m.set_shader_parameter("tint",Color(R.TINT[color]))
 			m.set_shader_parameter("motion",0. if cfg.reduce else 1.)
 			m.set_shader_parameter("field_map",Bend.FIELD)
 			if layer==fringe: m.render_priority=-105
 			layer.material_override=m
-		clouds.append({"p":end,"t":R.VEIL,"node":n})
-	else: echoes.append({"p":end-Vector3.UP*.72,"t":R.ECHO,"team":u.team,"next":0.})
-	if !u.idx:
-		callout(R.ITEMS[0][u.kit[0]]+" active")
-		sound.say("Veil" if u.kit[0] else "Echo")
-		if !silent: sound.play("slide")
+		n.scale=Vector3.ONE*.01
+		clouds.append({"p":end,"t":R.VEIL,"node":n,"radius":.025})
 
-func contact_fx(at,normal):
-	if silent or normal.length_squared()<.5: return
-	var max_pairs=[6,12,18,24][cfg.quality]
-	while effects.size()+2>2*max_pairs: effects.pop_front().node.queue_free()
-	var surface=normal.normalized()
-	var spin=randf()*TAU
-	for puff in [false,true]:
-		var n=MeshInstance3D.new()
-		n.mesh=QuadMesh.new()
-		n.mesh.size=Vector2.ONE*(.59 if puff else .142)
-		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var m=ShaderMaterial.new()
-		m.shader=preload("res://Game/ContactFX.gdshader")
-		m.set_shader_parameter("variation",spin*13.)
-		m.set_shader_parameter("cloud",puff)
-		m.set_shader_parameter("bright",!cfg.dim)
-		n.material_override=m
-		add_child(n)
-		n.position=at+surface*(.039 if puff else .005)
-		if !puff:
-			n.basis=Basis(Quaternion(Vector3.BACK,surface))*Basis(Vector3.BACK,spin)
-		var duration=.46 if puff else 2.15
-		var drift=surface*.36+Vector3(.083,.16,.037) if puff else Vector3.ZERO
-		effects.append({"node":n,"life":duration,"t":duration,"drift":drift})
+func contact_fx(at,normal,surface="stone",host=null):
+	fx.contact(self,at,normal,surface,host)
 
 func spread_for(u):
 	var movement=Vector2(u.velocity.x,u.velocity.z).length()/R.RUN
@@ -375,7 +374,10 @@ func shoot(u):
 	if mode!="Match" or u.hp<=0.: return
 	var origin=u.eye()
 	var spread=spread_for(u)
-	var dir=(u.facing()+Vector3(random.randfn(0,spread),random.randfn(0,spread),random.randfn(0,spread))).normalized()
+	var noise_rng=u.shot_rng
+	var dir=(u.resolved()+Vector3(noise_rng.randfn(0,spread),noise_rng.randfn(0,spread),noise_rng.randfn(0,spread))).normalized()
+	u.rise()
+	if !silent: fx.pulse(self,u)
 	flying.append(Flight.new(u,origin,dir))
 	brass.queue_shot(u)
 	if !silent: sound.report(origin,u.idx==0)
@@ -388,7 +390,17 @@ func update_flights(d):
 	for i in range(flying.size()-1,-1,-1):
 		var f=flying[i]
 		var to=f.advance(d)
-		var hit=ray(f.at,to,3,[f.owner.get_rid()])
+		var hit={}
+		for crossing in 12:
+			hit=Trace.world(self,f.at,to,f.panes)
+			var actor=Trace.body_hit(self,f.at,hit.position if hit else to,f.owner)
+			if actor:
+				hit=actor
+				break
+			if !hit or hit.surface not in ["glass","water"]: break
+			contact_fx(hit.position,hit.normal,hit.surface,hit.collider)
+			f.panes.append(hit.rid)
+			hit={}
 		var dest=to if hit.is_empty() else hit.position
 		f.distance+=f.at.distance_to(dest)
 		f.at=dest
@@ -396,22 +408,22 @@ func update_flights(d):
 		flying.remove_at(i)
 		if hit.is_empty(): continue
 		if hit.collider is Competitor:
-			damage(f.owner,hit.collider,f.distance,f.start)
+			damage(f.owner,hit.collider,f.distance,f.start,hit.zone)
 			if mode!="Match": return
 		else:
-			contact_fx(dest,hit.normal)
+			contact_fx(dest,hit.normal,hit.surface,hit.collider)
 			if !silent and player.eye().distance_squared_to(dest)<185.:
 				sound.spatial("debris",dest+hit.normal*.045,-12.)
 
-func damage_at(distance):
-	return R.DAMAGE*lerpf(1.,.58,smoothstep(R.FLAT_ZONE,R.REACH*.75,distance))
+func damage_at(_distance,zone="TORSO"):
+	return R.ZONES[zone]
 
-func damage(u,v,distance=0.,source=null):
+func damage(u,v,distance=0.,source=null,zone="TORSO"):
 	if mode!="Match" or u.team==v.team or v.hp<=0 or v.invulnerable>0: return
-	v.hp=maxf(0.,v.hp-damage_at(distance))
+	v.hp=maxf(0.,v.hp-damage_at(distance,zone))
 	v.contributors[u.idx]=true
 	v.last_hurt=0.
-	v.flinch=R.FLINCH if v.kit[2] else 1.
+	v.flinch=R.FLINCH if v.kit[2]==1 else 1.
 	var from=(u.position if source==null else source)-v.position
 	v.hit_from=atan2(from.x,-from.z)
 	v.reaction=clampf(sin(v.hit_from+v.rotation.y),-1.,1.)
@@ -419,9 +431,13 @@ func damage(u,v,distance=0.,source=null):
 	if !v.idx and !silent: sound.play("shock",-5.)
 	if !u.idx:
 		marker=.14
-		if !silent: sound.play("hit",-4)
+		marker_kill=v.hp<=0.
+		if !silent: sound.play("head" if zone=="HEAD" else "hit",-9 if cfg.quiet else -3)
 	if v.hp>0: return
 	if v.life<=3: spawn_deaths+=1
+	field_items.drop(self,v)
+	v.action.reset()
+	v.visible=false
 	v.collision_layer=0
 	v.restart=R.DELAY
 	v.deaths+=1
@@ -441,10 +457,9 @@ func damage(u,v,distance=0.,source=null):
 				award="ASSIST    + 50"
 				award_time=1.5
 	if !u.idx:
-		award="ELIMINATED    "+R.NAMES[v.idx].to_upper()+"    + 100"
+		award="KILL    "+R.NAMES[v.idx].to_upper()+"    + 100"
 		award_time=1.65
 		marker=.26
-		if !silent: sound.play("confirm")
 	if !v.idx: callout("Tagged by "+R.NAMES[u.idx])
 	history.append(v.position)
 	if history.size()>8: history.pop_front()

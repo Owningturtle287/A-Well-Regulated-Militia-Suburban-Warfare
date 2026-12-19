@@ -38,7 +38,7 @@ func run():
 	g.page=5
 	await frames(6)
 	var actions=g.ui.rows.map(func(item):return item.action)
-	expect(actions.size()==11 and actions.count("Restore")==1 and actions[8]=="Key15","Unique binding targets")
+	expect(actions.size()==12 and actions[9]=="Key16" and actions.count("Restore")==1 and actions[8]=="Key15","Unique binding targets")
 	g.back()
 	await frames(6)
 	tap(KEY_ENTER)
@@ -250,11 +250,11 @@ func run():
 	g._input(btn)
 	expect(g.mode=="Lobby","Pointer selection")
 	g.change("Main")
-	g.cfg.binds.pop_back()
+	g.cfg.binds.resize(15)
 	g.cfg.binds[8]=KEY_V
 	g.save()
 	g.load_options()
-	expect(g.cfg.binds.size()==16 and g.cfg.binds[8]==KEY_V and g.cfg.binds[15]!=KEY_V,"v0.2 binding migration")
+	expect(g.cfg.binds.size()==17 and g.cfg.binds[16]==KEY_G and g.cfg.binds[8]==KEY_V and g.cfg.binds[15]!=KEY_V,"v0.2 binding migration")
 	g.activate("Restore")
 	g.cfg.custom=[3,3,3,3]
 	g.cfg.lighting=77

@@ -41,6 +41,36 @@ var slide_vec=Vector3.ZERO
 var sprinting=false
 var ready_in=0.
 var pitch=0.
+var weapon="classic"
+var offset=Vector2.ZERO
+var shot_rng=RandomNumberGenerator.new()
+var burst=0
+var idle_time=1.
+var prone=false
+var prone_amount=0.
+var ads_request=false
+var smoke_color=0
+var action=preload("res://Game/Action.gd").new()
+var hit_rig
+
+func resolved():
+	return -Basis.from_euler(Vector3(pitch+offset.x,rotation.y+offset.y,0.)).z
+
+func rise():
+	var profile=R.RECOIL[weapon]
+	offset.x=minf(profile.rise,offset.x+profile.first+minf(burst,6.)*profile.ramp)
+	offset.y=clampf(offset.y+shot_rng.randf_range(-profile.side,profile.side),-profile.drift,profile.drift)
+	burst+=1
+	idle_time=0.
+
+func recover(d):
+	var profile=R.RECOIL[weapon]
+	idle_time+=d
+	if idle_time<=profile.delay: return
+	burst=0
+	offset*=Vector2(exp(-profile.decay.x*d),exp(-profile.decay.y*d))
+	if offset.length_squared()<1.e-10: offset=Vector2.ZERO
+
 var eyes=1.59
 var aim=0.
 var kick=0.
@@ -102,6 +132,7 @@ func setup(g,i):
 	if ai:
 		rig=Rig.new(self)
 		rig.person(idx,i%2)
+		hit_rig=rig
 	visible=false
 
 func reset_match():
@@ -125,6 +156,18 @@ func spawn(p,safety):
 	rotation.y=-PI*.5 if team==0 else PI*.5
 	pitch=0.
 	kit=R.PRESETS[idx%2] if idx else game.chosen()
+	smoke_color=idx%4 if idx else game.cfg.colors[game.cfg.selection]
+	action.reset()
+	prone=false
+	prone_amount=0.
+	ads_request=false
+	crouching=false
+	shape.shape.height=1.81
+	shape.position.y=.905
+	offset=Vector2.ZERO
+	idle_time=1.
+	burst=0
+	shot_rng.seed=game.match_seed+idx*787
 	hp=R.HEALTH
 	life=0.
 	invulnerable=1.0 if safety else 0.
@@ -188,20 +231,22 @@ func facing():
 	return -transform.basis.z*cos(pitch)+Vector3.UP*sin(pitch)
 
 func stance(low):
-	if crouching==low: return
-	if !low:
-		if !idx and !ai and test_move(global_transform,Vector3.UP*.68): return
-		if !game.ray(position+Vector3.UP,position+Vector3.UP*1.87,1).is_empty(): return
-	crouching=low
-	shape.shape.height=1.14 if low else 1.81
-	shape.position.y=shape.shape.height*.5
+	var height=.71 if prone else (1.14 if low else 1.81)
+	var extra=height-shape.shape.height
+	if extra>.001 and test_move(global_transform,Vector3.UP*(extra+.008)):
+		if shape.shape.height<1.: prone=true
+		return
+	crouching=low or prone
+	if absf(extra)>.001:
+		shape.shape.height=height
+		shape.position.y=height*.5
 
 func tick(d):
 	age+=d
 	field=maxf(0.,field-d)
 	if hp<=0:
 		restart-=d
-		if idx: rig.animate(age,d,0.,false,0.,0.,0.,true)
+		visible=false
 		if restart<=0: game.respawn(self)
 		return
 	life+=d
@@ -235,6 +280,13 @@ func reload_cues():
 		cue+=1
 
 func act(d,c):
+	recover(d)
+	action.step(self,c,d)
+	if action.state!="idle":
+		c=c.duplicate()
+		for key in ["fire","aim","reload","inspect","sprint"]: c[key]=false
+		inspect=0.
+	ads_request=c.aim
 	flinch=move_toward(flinch,0.,d*3.35)
 	mode_flash=maxf(0.,mode_flash-d)
 	heat=move_toward(heat,0.,d*1.3)
@@ -269,7 +321,7 @@ func act(d,c):
 		energy=minf(R.ENDURANCE,energy+d*1.18)
 		if energy>1.55: exhausted=false
 	if loading>0.:
-		if (c.fire and clip>0) or run:
+		if c.fire and clip>0:
 			loading=0.
 		else:
 			loading=maxf(0.,loading-d)
@@ -278,7 +330,7 @@ func act(d,c):
 				var amount=mini(R.CAP-clip,stock)
 				stock-=amount
 				clip+=amount
-	if (c.reload or (clip==0 and c.fire)) and stock>0 and clip<R.CAP and loading<=0 and !run:
+	if (c.reload or (clip==0 and c.fire)) and stock>0 and clip<R.CAP and loading<=0:
 		duration=R.EMPTY if clip==0 else R.PARTIAL
 		loading=duration
 		inspect=0.
@@ -286,9 +338,9 @@ func act(d,c):
 		if !idx and !game.silent: game.sound.play("cloth",-8.)
 	aim=move_toward(aim,1. if c.aim and !run and loading<=0 else 0.,d/R.ADS)
 	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,R.STRAFE,aim))
-	if !ai: motor.move(self,d,c,speed)
+	if !ai: motor.move(self,d,c,1.24 if prone else speed)
 	else: move_bot(d,c,wish,run,speed)
-	if c.tactical and charges:
+	if c.tactical and charges and !kit[0] and action.state=="idle":
 		charges-=1
 		game.tactical(self)
 	if c.field and field<=0:
@@ -298,14 +350,17 @@ func act(d,c):
 					friend.energy=R.ENDURANCE
 					friend.exhausted=false
 			field=R.COOLDOWN
-		elif charges==0:
+		elif kit[0] and stock<R.STOCK:
+			stock=mini(R.STOCK,stock+R.CAP)
+			field=R.COOLDOWN
+		elif charges==0 and !kit[0]:
 			charges=1
 			field=R.COOLDOWN
 		if !idx:
 			if field>0. and !game.silent: game.sound.play("signal")
 			if field>0. and !kit[1]: game.sound.say("Rally")
-			game.callout(R.ITEMS[1][kit[1]]+" active" if field>0 else "Tactical already charged")
-	if c.fire and !run and ready_in<=0 and loading<=0 and clip>0 and cool<=0:
+			game.callout(R.ITEMS[1][kit[1]]+" active" if field>0 else "Reserve full" if kit[0] else "Tactical already charged")
+	if c.fire and vault<=0. and !run and ready_in<=0 and loading<=0 and clip>0 and cool<=0:
 		invulnerable=0.
 		clip-=1
 		cool=R.INTERVAL+maxf(-d,cool)
@@ -362,7 +417,7 @@ func sense():
 	var forward=facing()
 	for other in game.units:
 		if other.team==team or other.hp<=0: continue
-		var point=other.eye()-Vector3.UP*.25
+		var point=other.eye()-Vector3.UP*(.08 if other.prone else .25)
 		var delta=point-eye()
 		if delta.length()>best_dist: continue
 		if delta.normalized().dot(forward)<.23 and delta.length()>3.4: continue
@@ -380,7 +435,7 @@ func sense():
 		var err=(.1+best_dist*[.042,.023,.012][level])
 		ai_error=Vector3(rng.randfn(0,err),rng.randfn(0,err*.83),rng.randfn(0,err))
 	elif prev>=0: repath=0.
-	if field<=0 and (charges==0 or (kit[1]==0 and energy<2.)): ai_field=true
+	if field<=0 and ((charges==0 and !kit[0]) or (kit[1]==0 and energy<2.) or (kit[1] and kit[0] and stock<=R.STOCK-R.CAP)): ai_field=true
 	if charges>0 and kit[0]==0 and target<0 and memory<=0 and life>3. and rng.randf()<.044: ai_tactical=true
 
 func next_goal():
@@ -439,10 +494,12 @@ func decide(d):
 	ai_motion.y=0
 	ai_motion=ai_motion.limit_length()
 	var gaze=(last_seen+ai_error-eye()) if target>=0 else ai_motion
+	# Bot input counters a fraction of climb with the ordinary turn rate.
+	if target>=0: gaze.y-=gaze.length()*minf(.045,offset.x*.67)
 	if !gaze.is_zero_approx():
 		rotation.y=rotate_toward(rotation.y,atan2(-gaze.x,-gaze.z),d*(3.8+level*.89))
 		pitch=rotate_toward(pitch,asin(clampf(gaze.normalized().y,-1.,1.)),d*3.)
-	if target>=0: ai_fire=delay<=0 and facing().dot(gaze.normalized())>.997 and game.sight(eye(),last_seen)
+	if target>=0: ai_fire=delay<=0 and burst<6 and facing().dot(gaze.normalized())>.997 and game.sight(eye(),last_seen)
 	var cmd={"move":ai_motion,"sprint":ai_sprint,"low":false,"jump":ai_jump,"fire":ai_fire,"aim":target>=0,"reload":clip==0 or (target<0 and clip<8),"inspect":false,"tactical":ai_tactical,"field":ai_field}
 	ai_jump=false
 	ai_tactical=false

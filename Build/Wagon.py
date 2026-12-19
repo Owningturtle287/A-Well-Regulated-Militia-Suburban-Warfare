@@ -42,9 +42,16 @@ for sign in [-1,1]:
         y,z=belt(x)
         grid.append([(x,y+.012,sign*.92*z),(x,y+.048,sign*.92*z),(x,y+(h-y)*.89,sign*w),(x,h,sign*(w-.03)),(x,h+.025,sign*(w-.076)),(x,h+.046,sign*w*.59),(x,h+.057,0.)])
     draw('glass',grid,sign<0)
-    draw('paint',[[[x,y+.008,z*1.003] for x,y,z in row[3:]] for row in grid if -1.88<x<.19],sign<0)
-    for start,end in [(-2.23,-1.84),(-1.34,-1.26),(-.484,-.345),(.17,1.04)]:
-        draw('paint' if start<-2 or start>0 else 'rubber',[[[x,y+.004,z*1.012] for x,y,z in row[:5]] for row in grid if start<=x<=end],sign<0)
+    draw('paint',[[[x,y+.008,z*1.003] for x,y,z in row[3:]] for row in grid if -1.88<row[0][0]<.19],sign<0)
+    for start,end in [(-2.23,-1.84),(-1.43,-1.18),(-.55,-.29),(.17,1.04)]:
+        draw('paint' if start<-2 or start>0 else 'rubber',[[[x,y+.004,z*1.012] for x,y,z in row[:5]] for row in grid if start<=row[0][0]<=end],sign<0)
+    # Seat backs and headrests are visible through the newly clear panes.
+    for x0 in [-1.23,-.19]:
+        for y0,h,r,w in [(1.11,.43,.091,.264),(1.389,.19,.068,.147)]:
+            grid=[]
+            for u in np.linspace(-pi/2,pi/2,9):
+                grid.append([(x0+r*cos(u)*cos(a)-.036*sin(u),y0+h*.5*sin(u),.442*sign+w*cos(u)*sin(a)) for a in np.linspace(0,2*pi,17)])
+            draw('plastic',grid)
     draw('chrome',[[[x,y+.004,z*1.018] for x,y,z in row[:2]] for row in grid],sign<0)
     for x0 in [-1.30,-.425,.81]:
         h,w=belt(x0)

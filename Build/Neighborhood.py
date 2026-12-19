@@ -75,10 +75,20 @@ def streets():
                 quad(0,pt(a,3,.009),pt(b,3,.009),pt(b,3,.016),pt(a,3,.016))
             for u,v,h,H,m in [(4,4.16,.016,.016,0),(4.16,5.8,.016,.018,16)]:
                 quad(m,at(t*u,8,h),at(t*v,8,H),(k+t*v,s*36,H),(k+t*u,s*36,h))
-            add('street.post',k+t*6.3,1.8,s*9,.096,3.6,.096,iron,1,True,2)
+            sx,sz=k+t*6.3,s*9
+            add('street.post',sx,1.34,sz,.064,2.68,.064,iron,1,True,2)
+            for y,w,h in [(.05,.28,.1),(.14,.13,.1),(2.63,.085,.055)]:
+                add('street.base',sx,y,sz,w,h,w,'9caaa7',1,False,2)
             for j,st in enumerate(['MERCER DR','LINDEN CT' if s<0 else 'WREN LN']):
-                add('street.sign',k+t*6.3,3.3-.45*j,s*9,2.35,.415,.085,'1b6258',4)
-                for v in [-1,1]:label(st,k+t*6.3,3.3-.45*j,s*9-v*.05,.28,v)
+                y=2.77-.274*j
+                for pad,dep,c in [(0,.033,'d6eee0'),(.011,.037,'15594c')]:
+                    for o in range(-4,5):
+                        h=.115-pad
+                        w=.595-pad
+                        W=w if abs(o)<4 else w-.019
+                        add('street.sign',sx,y+o*h/4.5,sz,W*2,h/4.5,dep,c,4,ry=j*pi/2)
+                for v in [-1,1]:
+                    scene['labels'].append([st,sx+v*j*.023,y,sz+v*(1-j)*.023,.151,j*pi/2+(pi if v<0 else 0),white])
         walk(k,37*s,11.6,2)
     for x,z,angle in [(-88,drive(-88),1),(88,drive(88),1),(21,-35,0),(-15,35,0)]:
         for a in [-2.25,2.25]:
@@ -107,7 +117,10 @@ def streets():
     for x,z in [(-22,-32),(42,33)]:
         scene['pools'].append([x,z,3.65])
         exclude(x,z,8,8)
-        add('pool',x,.61,z,7.3,1.22,7.3,'3c7493',4,1,5)
+        for j in range(56):
+            a=(j+.5)*pi/28
+            add('pool',x+3.6*sin(a),.678,z+3.6*cos(a),.421,1.356,.138,'5598af',4,True,ry=a)
+        add('pool.floor',x,.098,z,7.16,.196,7.16,'82bdbd',4,True,5)
     route("Mercer west",[-85,drive(-85)],[-60,0],[-45,-2],[-33,-2.8],[-26,-3])
     route("Linden",[21,2],[21,-31])
     route("Wren",[-15,1],[-15,31])
@@ -167,9 +180,10 @@ def building(n,X,Z,col,plan):
             leaf(a,L,0,3.11)
             if l:leaf(L,H,0,l)
             leaf(L,H,h,3.11)
-            if l:
+            open_front=base>0 and not axis and v==0 and u==0
+            if l and not open_front:
                 part(u,(l+h)/2,0,w,h-l,.025,'a9cbd2',18,True,'glass')
-            else:
+            elif not l:
                 if axis:opening(v,u,w-.1,1,base,kind)
                 else:opening(u,v,w-.1,0,base,kind)
             if finish:
@@ -178,7 +192,7 @@ def building(n,X,Z,col,plan):
                     for f in [-1,1]:part(u+j*(w/2+.042),(h+l)/2,f*.146,.105,h-l+.14,.034,trim,0,False,'casing')
                 part(u,h,0,w+.22,.094,.323,trim,0,False,'header')
                 part(u,l+.017,0,w+.17,.064 if l else .022,.36,trim if l else '81776a',0,False,'sill')
-                if l:
+                if l and not open_front:
                     part(u,1.67,0,w,.047,.093,trim,0,False,'sash')
                     part(u,1.67,0,.047,h-l,.093,trim,0,False,'sash')
             a=H
@@ -193,12 +207,19 @@ def building(n,X,Z,col,plan):
                 if j:holes=[]
                 for u in [-5.65,-2.85,0,2.85,5.65]:
                     if not j and abs(u-door)<(4.5 if garage and not v else 2.4):continue
+                    # The full-height tool board behind bay two occupies these openings.
+                    if garage and v==14 and u in (-5.65,-2.85):continue
+                    # Omit the entire assembly behind opaque shelving.
+                    if not j and ((n==1472 and v==14 and u==5.65) or
+                                  (n==1473 and v==0 and u>0) or
+                                  (civic and v==14)):continue
                     holes.append((u,2.02,'glass'))
                 slice_wall(y,v,face,holes,panel=panel)
             for u in [-8,8]:
                 holes=[(v,1.96,'glass') for v in [2,5.25,9,12.4] if not (upper and u*r>0 and v in (5.25,9))]
                 if not j and ((plan in ('loft','studio','garage') and u==8) or (plan in ('family','cottage') and u==-8)):
                     holes=[a for a in holes if (a[0]<6.6 if plan=='family' else a[0]>8.0)]
+                if garage and u==-8: holes=[a for a in holes if a[0]!=5.25]
                 if j and u*r<0: holes=[a for a in holes if a[0]<7]
                 slice_wall(y,u,u/8,holes,1,.1,13.9,panel)
             if civic:
@@ -662,7 +683,7 @@ def gardens():
             a=(j+.5)*pi/28
             if j%7==0:
                 add('pool.skimmer',x+3.661*sin(a),.957,z+3.661*cos(a),.297,.19,.065,trim,4,ry=a)
-        add('pool.liner',x,1.225,z,7.19,.03,7.19,'327893',4,0,5)
+        add('pool.liner',x,.2,z,7.13,.018,7.13,'83cbd3',4,0,5)
         add('pool.water',x,1.26,z,7.162,.025,7.162,'428a91',19,0,5)
         for j in range(56):
             a=(j+.5)*pi/28

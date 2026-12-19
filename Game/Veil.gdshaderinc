@@ -23,6 +23,7 @@ void vertex() {
 	rel=VERTEX;
 	origin=MODEL_MATRIX[3].xyz;
 }
+uniform vec4 tint : source_color = vec4(1.);
 vec4 smoke(vec3 p,float t) {
 	vec3 uv=p*1.21+origin*.24+vec3(.075,-.21,.03)*t;
 	float coarse=billow(uv);
@@ -38,5 +39,5 @@ vec4 smoke(vec3 p,float t) {
 	value+=vec3(.21,.139,.081)*sun*sky.a;
 	value*=clamp(.55+sky.g*.82,.6,1.);
 	value+=vec3(.39,.37,.35)*((coarse-lobes)*.49+.35*(.5-dust)+.14*(.5-mist));
-	return vec4(value,mass);
+	return vec4(value*mix(vec3(1.),tint.rgb,.62),mass);
 }

@@ -194,7 +194,7 @@ func lobby():
 	bar(90,308,442,64,Color("0a1822c9"))
 	txt(106,354,"MERCER BEND",44,CHALK,true)
 	txt(92,412,"Team Deathmatch",25)
-	txt(92,444,"40 eliminations    /    6 minutes",21,SOFT)
+	txt(92,444,"40 kills    /    6 minutes",21,SOFT)
 	
 	row(90,458,442,70,"Start Match","Start Match","",false,true)
 	row(90,537,442,53,"Difficulty","Difficulty",R.DIFFICULTY[g.cfg.difficulty],true)
@@ -246,7 +246,8 @@ func classes():
 		txt(1490,121,btn+"    PREVIEW SELECTOR     /     "+("SINGLE" if g.demo_single else "AUTO"),22,GOLD,true,1,true)
 	row(90,226,490,67,"Class","Class",R.CLASSES[g.cfg.selection],true)
 	var data=g.chosen()
-	for i in 4: row(90,310+62*i,490,58,R.SLOTS[i],"Slot"+str(i),R.ITEMS[i][data[i]],true)
+	for i in 4: row(90,300+54*i,490,51,R.SLOTS[i],"Slot"+str(i),R.ITEMS[i][data[i]],true)
+	row(90,516,490,51,"Smoke color","Color",R.COLORS[g.cfg.colors[g.cfg.selection]],true)
 	row(90,586,490,58,"Copy to Custom" if g.cfg.selection<2 else "Reset Custom to Runner","Copy" if g.cfg.selection<2 else "Reset")
 	row(90,653,490,65,"Save & Back","Save","",false,true)
 	txt(90,758,"Edits create or update Custom.",20,SOFT)
@@ -264,9 +265,17 @@ func classes():
 			bar(at,193,1.33*v*(1. if g.cfg.reduce or g.automation else smoothstep(i*.04,.48+i*.04,g.mode_time)),5,GOLD)
 		bar(685,645,810,151,Color("090e11ee"))
 		var index=clampi(focus-1,0,3)
-		txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
-		txt(714,726,R.notes(index,data[index]),22)
-		txt(714,768,R.ITEMS[index][1-data[index]]+"    /    "+R.notes(index,1-data[index]),18,SOFT)
+		if focus==5:
+			var color=g.cfg.colors[g.cfg.selection]
+			draw_circle(Vector2(734,682),14,Color(R.TINT[color]))
+			txt(768,692,R.COLORS[color].to_upper(),32,CHALK,true)
+			txt(714,729,"Smoke Bomb color is saved for this class.",22)
+			txt(714,768,"Hold "+("LB" if g.has_pad else g.label(8))+" to prepare. Release to throw.",20,SOFT)
+		else:
+			var next=(data[index]+1)%R.ITEMS[index].size()
+			txt(714,688,R.ITEMS[index][data[index]].to_upper(),34,GOLD,true)
+			txt(714,726,R.notes(index,data[index]),22)
+			txt(714,768,R.ITEMS[index][next]+"    /    "+R.notes(index,next),18,SOFT)
 		txt(1490,602,"RIGHT STICK   Rotate      LT / RT   Zoom" if g.has_pad else "DRAG   Rotate      SCROLL   Zoom",23,CHALK,true,1,true)
 	else:
 		txt(1490,780,"RIGHT STICK   Rotate      LT / RT   Zoom" if g.has_pad else "DRAG   Rotate      SCROLL   Zoom",23,CHALK,true,1,true)
@@ -281,9 +290,9 @@ func settings():
 			var option=g.OPTIONS[g.page][i]
 			row(90,310+i*(48 if g.page==2 else 54),710,45 if g.page==2 else 51,option[0],"Opt"+str(i),g.value(option[1]),true)
 	else:
-		for j in 8:
+		for j in (9 if g.page==5 else 8):
 			var i=j+8*(g.page-4)
-			if i<R.KEYS.size(): row(90,310+j*54,710,51,R.KEYS[i],"Key"+str(i),g.label(i) if g.binding!=i else "Press a key or mouse button")
+			if i<R.KEYS.size(): row(90,310+j*48,710,45,R.KEYS[i],"Key"+str(i),g.label(i) if g.binding!=i else "Press a key or mouse button")
 		if g.page==5: row(90,756,340,54,"Reset all bindings","Restore")
 	row(441 if g.page==5 else 90,756,359 if g.page==5 else 710,54,"Back","Back")
 	var x=882
@@ -397,7 +406,7 @@ func scoreboard(results):
 		bar(x,222,685,4,col)
 		txt(x+28,295,R.TEAM[t],54,col,true)
 		txt(x+647,295,g.scores[t],61,col,true,1)
-		for j in 3: txt(x+428+j*102,351,["ELIMS","ASSISTS","DEATHS"][j],19,SOFT,true,.5)
+		for j in 3: txt(x+428+j*102,351,["KILLS","ASSISTS","DEATHS"][j],19,SOFT,true,.5)
 		for i in 4:
 			var u=g.units[4*t+i]
 			var y=400+53*i
@@ -438,17 +447,67 @@ func ammo(p,x,h,contrast):
 	txt(x+221,h+20,"%02d"%p.clip,50,GOLD if p.clip<=7 else CHALK,true,1)
 	txt(x+294,h+18,"/  "+str(p.stock),26,SOFT,true,1)
 	bar(x+16,h+37,282,4,FAINT)
-	bar(x+16,h+37,282*(p.reload_phase() if p.loading>0. else float(p.clip)/R.CAP),4,GOLD if p.loading>0. or p.clip<=7 else BLUE)
+	bar(x+16,h+37,282*float(p.clip)/R.CAP,4,GOLD if p.clip<=7 else BLUE)
 	if bright>0.:
 		bar(x,h-30,4,72,Color(GOLD,bright))
 		txt(mid.x,mid.y+91,state,22,Color(GOLD,bright),true,.5,true)
-	if p.loading>0.:
-		txt(mid.x,mid.y+147,"RELOADING",21,CHALK,true,.5,true)
-		bar(mid.x-62,mid.y+158,124,4,INK)
-		bar(mid.x-62,mid.y+158,124*p.reload_phase(),4,GOLD)
-	elif p.clip<=7:
+	if p.kit[0]:
+		var tint=Color(R.TINT[p.smoke_color]) if p.charges else FAINT
+		var a=Vector2(x+126,h-4)
+		draw_rect(Rect2(a,Vector2(12,18)),tint)
+		draw_line(a+Vector2(1,-3),a+Vector2(11,-3),tint,2.)
+		draw_arc(a+Vector2(10,-4),5.,PI,1.7*PI,5,tint,2.)
+		txt(x+145,h+14,p.charges,21,tint,true)
+	if p.loading<=0. and p.clip<=7:
 		var key="X" if g.has_pad else g.label(7)
 		txt(mid.x,mid.y+141,("["+key+"]   Reload") if p.stock else "Reserve empty",20,GOLD,false,.5,true)
+
+var plan
+var extent=Vector2.ZERO
+func project_plan(p):
+	return (Vector2(p.x,p.z)/extent+Vector2.ONE)*.5
+
+func build_plan():
+	var layout=g.world.layout
+	extent=Vector2(layout.bounds[0],layout.bounds[1])
+	var pixels=Vector2i(extent*4)
+	var img=Image.create(pixels.x,pixels.y,false,Image.FORMAT_RGB8)
+	img.fill(Color("293f3e"))
+	for i in pixels.x:
+		var center=roundi(2.*(extent.y+1.92*sin((i*.5-extent.x)/16.)))
+		img.fill_rect(Rect2i(i,center-9,1,18),Color("81908b"))
+		img.set_pixel(i,center,Color("b9b495"))
+	for lane in [[21,-36],[-15,36]]:
+		img.fill_rect(Rect2i(int((extent.x+lane[0])*2)-8,int(extent.y*2)+mini(0,lane[1]*2),16,72),Color("81908b"))
+	for lot in layout.lots:
+		var a=lot.anchor
+		var p=Vector2i((extent+Vector2(a[0]-8,a[1]+minf(lot.inward*14,0)))*2)
+		img.fill_rect(Rect2i(p,Vector2i(32,28)),Color("c9c5ad" if lot.enter else "536661"))
+		if lot.enter: img.fill_rect(Rect2i(p+Vector2i(3,3),Vector2i(26,22)),Color("637879"))
+	for pool in layout.pools:
+		for i in range(-7,8):
+			var w=roundi(sqrt(49-i*i))
+			img.fill_rect(Rect2i(int(2*(extent.x+pool[0]))-w,int(2*(extent.y+pool[1]))+i,2*w+1,1),BLUE)
+	for kit in layout.kits:
+		if kit[0]=="car": img.fill_rect(Rect2i(int((extent.x+kit[1])*2)-5,int((extent.y+kit[2])*2)-2,10,4),INK)
+	plan=ImageTexture.create_from_image(img)
+
+func minimap():
+	if !plan: build_plan()
+	var box=Rect2(40,32,216,144)
+	draw_rect(box.grow(5),Color(INK,.92))
+	draw_texture_rect(plan,box,false)
+	draw_rect(box,Color(SOFT,.45),false,1.)
+	var xy=project_plan(g.view.map_position)
+	var pos=(box.position+box.size*xy).clamp(box.position+Vector2.ONE*12,box.end-Vector2.ONE*12)
+	var dir=Vector2.UP.rotated(-g.cam.rotation.y)
+	var side=dir.orthogonal()
+	draw_circle(pos,10.,Color(INK,.88))
+	draw_colored_polygon(PackedVector2Array([pos+dir*11,pos+side*7-dir*7,pos-dir*4,pos-side*7-dir*7]),GOLD)
+	txt(246,53,"N",16,CHALK,true,1,true)
+
+func hip(p):
+	return !p.ads_request and p.aim<=0. and p.action.state=="idle"
 
 func hud():
 	var p=g.player
@@ -456,13 +515,14 @@ func hud():
 		scoreboard(false)
 		return
 	for cloud in g.clouds:
-		if cloud.p.distance_squared_to(g.cam.position)<6.25: dim(.98)
+		if cloud.p.distance_squared_to(g.cam.position)<cloud.radius*cloud.radius: dim(.98)
 	if !g.show_hud: return
 	if p.hp<=0:
 		dim(.61)
 		txt(mid.x,mid.y-12,"RESPAWNING   %.1f"%maxf(0,p.restart),55,CHALK,true,.5)
 		txt(mid.x,mid.y+30,g.caption,24,GOLD,false,.5)
 	else:
+		minimap()
 		var contrast=1. if g.cfg.contrast else .70
 		if g.free_roam:
 			ammo(p,width-354,height-101,contrast)
@@ -475,28 +535,30 @@ func hud():
 			txt(374,y+37,"%.1f m/s"%motor.speed,22,col,false,1)
 			bar(62,y+55,312,5,FAINT)
 			bar(62,y+55,312*minf(1.,motor.speed/8.),5,col)
-			txt(42,57,"MERCER BEND    /    FREE ROAM",24,CHALK,true,0,true)
+			txt(41,211,"MERCER BEND    /    FREE ROAM",24,CHALK,true,0,true)
 			txt(width-42,57,"MENU   Camera" if g.has_pad else "ESC   Camera     /     "+g.label(12)+"   HUD",21,CHALK,true,1,true)
 			if p.life<6.:
 				var keys="L3   Sprint       B   Slide       A   Jump / Vault" if g.has_pad else "%s   Sprint       %s   Slide       %s   Jump / Vault"%[g.label(4),g.label(5),g.label(6)]
 				var hint=clampf((6.-p.life)*2.,0.,1.)
 				bar(mid.x-253,height-181,506,42,Color(INK,.67*hint))
 				txt(mid.x,height-153,keys,20,Color(CHALK,hint),false,.5)
-			draw_circle(mid,2.6,INK)
-			draw_circle(mid,1.5,CHALK)
+			if hip(p):
+				draw_circle(mid,2.6,INK)
+				draw_circle(mid,1.5,CHALK)
 			return
 		var gap=5.+p.kick*7.+g.spread_for(p)*412.
 		var c=mid
 		for i in 4:
 			var v=Vector2.RIGHT.rotated(i*PI/2.)
-			if p.aim<.8:
+			if hip(p):
 				draw_line(c+v*gap,c+v*(gap+10),INK,4.7,true)
 				draw_line(c+v*gap,c+v*(gap+10),CHALK,2.3,true)
 			if g.marker>0:
 				v=v.rotated(PI/4.)
-				draw_line(c+v*9,c+v*21,GOLD if g.award_time>1.4 else CHALK,3.5,true)
-		draw_circle(c,3.,INK)
-		draw_circle(c,2.,GOLD if p.aim>.6 else CHALK)
+				draw_line(c+v*9,c+v*(27 if g.marker_kill else 21),Color("ff353f") if g.marker_kill else CHALK,5. if g.marker_kill else 3.5,true)
+		if hip(p):
+			draw_circle(c,3.,INK)
+			draw_circle(c,2.,CHALK)
 		if p.last_hurt<1.45:
 			var a=p.hit_from+p.rotation.y-PI/2.
 			draw_arc(mid,104,a-.44,a+.44,23,RED,6,true)
@@ -512,8 +574,8 @@ func hud():
 		bar(56,h+70,248*p.energy/R.ENDURANCE,4,GOLD)
 		ammo(p,x,h,contrast)
 		var keys=["LB","RB"] if g.has_pad else [g.label(8),g.label(9)]
-		txt(x+15,h+70,keys[0]+"   "+R.ITEMS[0][p.kit[0]]+"  "+str(p.charges),22,GOLD if p.charges else SOFT,true)
-		txt(x+297,h+70,keys[1]+"   "+R.ITEMS[1][p.kit[1]]+"  "+(str(ceili(p.field))+"s" if p.field>0 else "✓"),22,GOLD if p.field<=0 else SOFT,true,1)
+		txt(x+15,h+70,keys[0]+"  "+R.ITEMS[0][p.kit[0]]+("" if p.kit[0] else "  "+str(p.charges)),19,GOLD if p.charges else SOFT,true)
+		txt(x+297,h+70,keys[1]+"   "+R.ITEMS[1][p.kit[1]]+"  "+(str(ceili(p.field))+"s" if p.field>0 else "✓"),19,GOLD if p.field<=0 else SOFT,true,1)
 		for u in g.units:
 			if u==p or u.hp<=0: continue
 			var pos=u.position+Vector3.UP*2.15
@@ -536,10 +598,10 @@ func hud():
 		bar(cx-51,84,102*g.scores[t]/float(R.LIMIT),4,col)
 	for i in g.feed.size():
 		var item=g.feed[i]
-		var y=106+i*33
+		var y=213+i*33
 		bar(39,y-22,230,31,Color("0b1114bb"))
 		txt(55,y,R.NAMES[item.a],19,BLUE if item.a<4 else RED)
-		txt(151,y,"›",23,SOFT)
+		txt(149,y,"killed",16,SOFT,false,.5)
 		txt(183,y,R.NAMES[item.b],19,BLUE if item.b<4 else RED)
 	if g.cfg.subs and g.sound.remaining>0:
 		txt(x,height-153,g.sound.subtitle,22,CHALK,false,.5,true)
@@ -619,7 +681,7 @@ func career():
 		var x=90+149*i
 		bar(x,439,145,101,Color("101a1fe8"))
 		txt(x+16,488,roundi(values[i]*f),36,CHALK,true)
-		txt(x+16,521,["MATCHES","WINS","ELIMS","ASSISTS","STREAK"][i],18,SOFT,true)
+		txt(x+16,521,["MATCHES","WINS","KILLS","ASSISTS","STREAK"][i],18,SOFT,true)
 	row(90,567,742,53,"Arms","outfit",C.CHOICE.outfit[data.outfit],true)
 	row(90,625,742,53,"Wristwear","band",C.CHOICE.band[data.band],true)
 	row(90,706,475,66,"Try in Free Roam","Preview","",false,true)
@@ -634,5 +696,5 @@ func career():
 		txt(995,y+21,C.REWARD[i],22,hue)
 		txt(1469,y+21,"OWNED" if rank>=i else "%d XP"%C.LEVEL[i],21,hue,true,1)
 	txt(933,702,"Finish a match for 150 XP. A win adds 200.",21,CHALK)
-	txt(933,741,"100 per elimination  /  50 per assist",20,SOFT)
+	txt(933,741,"100 per kill  /  50 per assist",20,SOFT)
 	bottom()

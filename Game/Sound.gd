@@ -47,7 +47,7 @@ func setup(game):
 	score=ambience(preload("res://Audio/AfterTheSirens.ogg"))
 	rain=ambience(preload("res://Audio/Eaves.ogg"))
 	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
-	for key in ["click","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
+	for key in ["click","head","fizz","snap","tail","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
 		clips[key]=synth(key)
 	for bus in ["Street","Room","Across","Distant","Occluded"]:
 		var i=AudioServer.bus_count
@@ -61,7 +61,7 @@ func setup(game):
 		echo.room_size=.34 if bus=="Room" else .77
 		echo.damping=.72
 		echo.predelay_msec=13 if bus=="Room" else 68
-		echo.wet={"Room":.19,"Street":.115,"Across":.21,"Distant":.29,"Occluded":.18}[bus]
+		echo.wet={"Room":.32,"Street":0.,"Across":.04,"Distant":.085,"Occluded":.07}[bus]
 		AudioServer.add_bus_effect(i,echo)
 	var limiter=AudioEffectLimiter.new()
 	limiter.ceiling_db=-1
@@ -102,7 +102,14 @@ func synth(id):
 				s=n*.63*exp(-t*645.)+.47*sin(3650*w)*exp(-t*52.)+.28*sin(5791*w)*exp(-t*87.)
 				s+=.21*sin(2280*w)*exp(-t*38.)
 			"breath": s=mid*sin(PI*t/secs)*.42
-			"hit": s=(n*.4+sin(w*1660)*.3)*exp(-t*58.)
+			"hit","head":
+				var sharp=id=="head"
+				s=(.58*n+.4*sin(w*(2210 if sharp else 1050)))*exp(-t*122.)
+				s+=sin(w*(560. if sharp else 235.))*.51*exp(-t*49.)
+				if sharp: s+=.37*sin(3240*w)*exp(-absf(t-.022)*141.)
+			"fizz": s=(n-mid)*(.27+.14*sin(48*w))*sin(PI*t/secs)
+			"snap": s=(n*.76+.23*sin(w*391.))*exp(-t*184.)
+			"tail": s=(low+mid*.45)*minf(1.,t*90.)*exp(-t*14.)
 			"signal","confirm":
 				s=(sin(w*660.)*.32+sin(w*880.)*.26)*exp(-absf(t-.053)*29.)
 				if t>.08: s+=.29*sin(w*(1320. if id=="confirm" else 988.))*exp(-(t-.08)*20)
@@ -136,23 +143,49 @@ func acoustic(distance,blocked):
 	elif distance>20.: channel="Across"
 	return {"bus":channel,"db":gain,"delay":minf(.38,distance*.0032)}
 
+func enclosure(p):
+	for lot in g.world.layout.lots:
+		if !lot.enter or p.y<0 or p.y>lot.floors*3.2: continue
+		var z=(p.z-lot.anchor[1])*lot.inward
+		var side=8.-absf(p.x-lot.anchor[0])
+		if side< -1. or z< -1. or z>15.: continue
+		var inside=side>=0 and z>=0 and z<=14
+		for door in g.world.layout.links:
+			if door[0]!=str(int(lot.number)) or door[6] not in ["door","bay"]: continue
+			var dz=(door[2]-lot.anchor[1])*lot.inward
+			if dz!=0. and dz!=14.: continue
+			if absf(p.x-door[1])>door[3]*.5+.22 or p.y>door[5]+2.65: continue
+			return smoothstep(-1.,1.,z if dz==0 else 14.-z)
+		return 1. if inside else 0.
+	return 0.
+
+func mix_shot(event):
+	var room=event.room
+	var p=event.pos
+	# Each send is an independent voice. A new outdoor event has no room send.
+	emit("snap",p,event.db-5.,0.,event.bus)
+	if room>.01: emit("tail",p,event.db-5.+linear_to_db(room),0.,"Room")
+	if room<.99: emit("tail",p,event.db-14.+linear_to_db(1.-room),0.,"Distant")
+	emit("report",p,event.db,0.,event.bus)
+
 func report(p,local):
 	if g.silent or (!local and g.cfg.remote==0): return
-	if local:
-		emit("report",null,-3.,0.)
-		return
 	var eye=g.player.eye()
-	var data=acoustic(p.distance_to(eye),!g.ray(eye,p,1).is_empty())
-	data.pos=p
-	if data.bus=="Street" and !g.ray(p,p+Vector3.UP*3.8,1).is_empty(): data.bus="Room"
-	pending.append(data)
+	var blocked=!local and !g.Trace.world(g,eye,p).is_empty()
+	var data=acoustic(p.distance_to(eye),blocked)
+	data.room=clampf(enclosure(p)*(.19 if blocked else .49)+enclosure(eye)*.51,0.,1.)
+	data.pos=null if local else p
+	if local:
+		data.db=-4.
+		mix_shot(data)
+	else: pending.append(data)
 
 func update_field(d):
 	for i in range(pending.size()-1,-1,-1):
 		var event=pending[i]
 		event.delay-=d
 		if event.delay<=0.:
-			emit("report",event.pos,event.db,0.,event.bus)
+			mix_shot(event)
 			pending.remove_at(i)
 
 func retire(a):
@@ -178,7 +211,7 @@ func emit(id,p,db,speed,route=""):
 	elif id in STEPS: group="footsteps"
 	elif id in ["click","page","rank"]: group="interface"
 	var gain=g.cfg.master*g.cfg[group]*.0001
-	if id=="report" and p!=null: gain*=.01*g.cfg.remote
+	if id in ["report","snap","tail"] and p!=null: gain*=.01*g.cfg.remote
 	if gain<=0: return
 	if active.size()>=MAX_VOICES-10 and p!=null and id!="report": return
 	if active.size()>=MAX_VOICES:
@@ -190,7 +223,9 @@ func emit(id,p,db,speed,route=""):
 		spare.stop()
 		retire(spare)
 	var a
-	if p==null: a=AudioStreamPlayer.new()
+	if p==null:
+		a=AudioStreamPlayer.new()
+		if route: a.bus=route
 	else:
 		a=AudioStreamPlayer3D.new()
 		a.unit_size=4.8
@@ -207,7 +242,7 @@ func emit(id,p,db,speed,route=""):
 			db-=7.
 	if route=="" and group in ["effects","footsteps"] and a.bus!="Distant" and g.mode=="Match":
 		var src=g.player.eye() if p==null else p
-		a.bus="Street" if g.ray(src,src+Vector3.UP*3.8,1).is_empty() else "Room"
+		a.bus="Room" if enclosure(src)>.6 else "Street"
 	add_child(a)
 	if id=="report" and p==null:
 		near_take=(near_take+1+rng.randi_range(0,4))%close_reports.size()

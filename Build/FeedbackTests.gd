@@ -17,6 +17,7 @@ func place():
 	p.spawn(start,false)
 	p.rotation=Vector3.ZERO
 	p.aim=1.
+	p.pitch=-.025
 	v.spawn(start+Vector3.FORWARD*12.,false)
 	v.rotation=Vector3.ZERO
 	g.flying.clear()
@@ -83,7 +84,7 @@ func run():
 	g.back()
 	for i in 10: g.update_flights(DT)
 	expect(v.hp==R.HEALTH-R.DAMAGE and g.flying.is_empty() and g.marker>0.,"Single contact and delayed confirmation")
-	expect(g.damage_at(0.)==g.damage_at(R.FLAT_ZONE) and g.damage_at(36.)>g.damage_at(64.) and g.damage_at(36.)<R.DAMAGE,"Falloff controls damage")
+	expect(g.damage_at(0.)==20 and g.damage_at(64.)==20 and g.damage_at(36.,"HEAD")==34,"Fixed zone values across range")
 	var aligned=g.spread_for(p)
 	p.velocity=Vector3.RIGHT*4.
 	expect(g.spread_for(p)>aligned and R.INTERVAL>0. and R.STRAFE<R.WALK,"Live mobility and dispersion")
@@ -190,7 +191,7 @@ func run():
 	p.act(DT,cancel)
 	g.view.tick(g,DT)
 	g.view.draw_view(g,.5)
-	expect(p.loading==0. and p.clip==0 and p.stock==R.CAP and g.arms.slide_detail.position.is_zero_approx() and !g.arms.spare.visible,"Interruption resets both parts and preserves reserve")
+	expect(p.loading>0. and p.sprinting and p.clip==0 and p.stock==R.CAP,"Sprint preserves empty reload without an early transfer")
 	place()
 	p.aim=0.
 	check_continuity()
@@ -224,7 +225,7 @@ func run():
 	expect(g.cfg.remote==115 and g.cfg.flinching==30,"Feedback settings round trip")
 	g.cfg.dim=true
 	for j in 45: g.contact_fx(p.eye(),Vector3.FORWARD)
-	expect(g.effects.size()==[12,24,36,48][g.cfg.quality] and !g.effects.back().node.material_override.get_shader_parameter("bright"),"Impact budget and reduced flashes")
+	expect(g.effects.size()==mini(90,[64,96,128,180][g.cfg.quality]) and !g.effects.back().node.material_override.get_shader_parameter("bright"),"Impact budget and reduced flashes")
 	g.silent=true
 	g.shoot(p)
 	g.change("Lobby")

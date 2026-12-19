@@ -1,10 +1,16 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.11.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.12.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
+
+## Gameplay in 0.12.0
+
+The minimap follows your position and facing. Try a sprint reload, double tap Ctrl to go prone, or double tap Space at the rim of either pool to climb in or out. Tap G for the pocket knife. In **Classes**, select Smoke Bomb and Salvager. Hold Q to prepare the canister and release to throw. Choose a color for each class.
+
+[Gameplay notes and verification](Docs/Gameplay.md) covers shared recoil, bone hit regions, room audio, glass, smoke timing, input changes and known limitations. The screenshots in earlier sections document their original versions.
 
 ## Rendering and arm animation in 0.11.0
 
@@ -34,7 +40,7 @@ In **Play → Classes**, press **R** or controller **X** to preview the reload a
 
 ## Previous changes in 0.8.0
 
-This update combines the audio and progression milestones. The new **Career** page tracks completed rounds, wins, eliminations, assists and longest streak. All seven ranks and six unlocks are local. Switch sleeves and wristwear here, then try them in Free Roam. Gear is cosmetic.
+This update combines the audio and progression milestones. The new **Career** page tracks completed rounds, wins, kills, assists and longest streak. All seven ranks and six unlocks are local. Switch sleeves and wristwear here, then try them in Free Roam. Gear is cosmetic.
 
 ![Career and wardrobe](Docs/Captures/Career.jpg)
 
@@ -60,7 +66,7 @@ This update combines the audio and progression milestones. The new **Career** pa
 
 ![Returning with a fresh magazine](Docs/Captures/Return.jpg)
 
-**Classes** shows five match ratings. They determine damage, range, accuracy, mobility and fire rate. The exterior model has revised metal shading, a recessed front face, sharper sight details and a 4096 × 2048 procedural layer over the wood maps. These are game-specific visuals and fictional ratings.
+**Classes** shows five match ratings. Damage summarizes the hit-zone table. The other ratings tune range, accuracy, mobility and fire rate. The exterior model has revised metal shading, a recessed front face, sharper sight details and a 4096 × 2048 procedural layer over the wood maps. These are game-specific visuals and fictional ratings.
 
 ![Class ratings and model](Docs/Captures/Classes.jpg)
 
@@ -70,7 +76,7 @@ This update combines the audio and progression milestones. The new **Career** pa
 
 ![Solo movement on Mercer Bend](Docs/Captures/FreeRoam.jpg)
 
-Hold Shift to sprint, press Ctrl while running to slide, and pull back to brake. Steer during a slide or jump to leave it. Press Space while approaching a low planter to vault. On a gamepad use the left stick button, B and A. Footsteps and body movement follow actual travel, including when a wall stops you. Ground contact, acceleration and the direction of a turn affect how the body settles.
+Hold Shift to sprint, press Ctrl while running to slide, and pull back to brake. Steer during a slide or jump to leave it. Double tap Space while approaching a low planter to climb. On a gamepad use the left stick button, B and A. Footsteps and body movement follow actual travel, including when a wall stops you. Ground contact, acceleration and the direction of a turn affect how the body settles.
 
 ![Sliding through the neighborhood](Docs/Captures/Slide.jpg)
 
@@ -90,9 +96,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.11.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.12.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-rendering-rig) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.11.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-gameplay) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.12.0.zip -Algorithm SHA256`.
 
 ## Rendering
 
@@ -118,6 +124,7 @@ For local development open project.godot or run these commands with the 4.7.2 ed
 
 ```sh
 godot --headless --import
+godot --headless --fixed-fps 60 --script Build/GameplayTests.gd
 godot --headless --fixed-fps 60 --script Build/DistrictTests.gd
 godot --headless --fixed-fps 60 --script Build/InputTests.gd
 godot --headless --fixed-fps 60 --script Build/MotionTests.gd

@@ -12,6 +12,8 @@ var upper
 var tag=""
 var batch_group=""
 var body
+var hull
+var car_detail=PackedVector3Array()
 var footprints
 var decor = []
 
@@ -33,6 +35,8 @@ func _init(root, landscape=false):
 		footprints=Image.create(1536,1024,false,Image.FORMAT_R8)
 		body=StaticBody3D.new()
 		root.add_child(body)
+		hull=StaticBody3D.new()
+		root.add_child(hull)
 	for i in 5:
 		var m=StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo=true
@@ -114,6 +118,8 @@ func primitive(shape,p,s,c,rot=Vector3.ZERO,mat=0):
 	var verts:PackedVector3Array=data[0]
 	var norms:PackedVector3Array=data[1]
 	var offset=b[2]
+	if world and tag=="car":
+		for idx in data[2]: car_detail.append(p+basis*(verts[idx]*s))
 	st.set_color(col)
 	for i in verts.size():
 		st.set_normal(basis*((norms[i]/s).normalized() if shape else norms[i]))
@@ -159,7 +165,13 @@ func wall(p,s,rot=Vector3.ZERO,round_body=false):
 		n.name=tag+"_"+str(body.get_child_count())
 		n.set_meta("component",tag)
 	n.shape=shape
-	body.add_child(n)
+	var host=body
+	if tag=="car": host=hull
+	elif tag.ends_with("_glass"):
+		host=StaticBody3D.new()
+		host.set_meta("surface","glass")
+		owner_node.add_child(host)
+	host.add_child(n)
 	n.position=p
 	n.rotation=rot
 	if tag.ends_with("_ramp") or tag.ends_with("_deck"): return

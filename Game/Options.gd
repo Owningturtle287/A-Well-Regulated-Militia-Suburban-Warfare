@@ -17,7 +17,7 @@ const CAMERA_ROWS=[
 	["Reduced motion","reduce"]]
 const OPTIONS=[
 	[["Display mode","full"],["Window resolution","res",0,5,1],["VSync","vsync"],["Frame limit","cap",0,8,1],["Graphics preset","quality",0,3,1],["3D resolution","scale3d",50,100,5],["Field of view","fov",70,115,5],["Show FPS","fps"]],
-	[["Mouse sensitivity","sense",1,30,1],["Invert vertical","invert"],["Toggle aim","toggleaim"],["Toggle crouch","togglelow"],["Toggle sprint","togglerun"],["Controller speed","padspeed",1,20,1],["Stick dead zone","deadzone",5,40,5]],
+	[["Mouse sensitivity","sense",1,30,1],["Invert vertical","invert"],["Toggle aim","toggleaim"],["Toggle crouch","togglelow"],["Toggle sprint","togglerun"],["Controller speed","padspeed",1,20,1],["Stick dead zone","deadzone",5,40,5],["Double tap (ms)","tap_ms",150,400,10]],
 	[["Master","master",0,100,5],["Music","music",0,100,5],["Effects","effects",0,100,5],["Footsteps","footsteps",0,100,5],["Interface","interface",0,100,5],["Ambience","ambience",0,100,5],["Headphone stereo","headphones"],["Reduced dynamics","quiet"],["Radio voices","voice",0,100,5]],
 	[["Captions","subs"],["High contrast","contrast"],["Reduced motion","reduce"],["Camera shake","shake"],["Head bob","bob"],["Reduce flashes","dim"],["HUD size","hud",75,125,5],["Menu size","ui",85,115,5]],[],[],CAMERA_ROWS,
 	[["Blood overlay","blood",0,100,10],["Kick motion","recoil",0,125,5],["Hit flinch","flinching",0,125,5],["Other players’ shots","remote",0,125,5],["Camera shake","shake"],["Reduce flashes","dim"],["Reduced motion","reduce"]]]
@@ -43,7 +43,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"xp":0,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"xp":0,"colors":[0,0,0],"tap_ms":250,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()
@@ -56,8 +56,8 @@ func load_options():
 		var val=file.get_value("game",key,cfg[key])
 		if typeof(val)!=typeof(cfg[key]): continue
 		if val is Array:
-			if key=="binds" and val.size()==15:
-				for free in [KEY_V,KEY_B,KEY_N,KEY_M,KEY_J,KEY_K,KEY_U,KEY_P,KEY_L,KEY_T,KEY_Z,KEY_Y,KEY_X,KEY_G,KEY_F,KEY_O]:
+			while key=="binds" and val.size() in [15,16]:
+				for free in [R.BINDS[val.size()],KEY_V,KEY_B,KEY_N,KEY_M,KEY_J,KEY_K,KEY_U,KEY_P,KEY_L,KEY_T,KEY_Z,KEY_Y,KEY_X,KEY_G,KEY_F,KEY_O,KEY_H,KEY_Q]:
 					if free not in val:
 						val.append(free)
 						break
@@ -66,7 +66,8 @@ func load_options():
 			var used=[]
 			for b in val:
 				if !(b is int): valid=false
-				elif key=="custom" and !(b in [0,1]): valid=false
+				elif key=="custom" and (b<0 or b>=R.ITEMS[used.size()].size()): valid=false
+				elif key=="colors" and (b<0 or b>=R.TINT.size()): valid=false
 				elif key=="binds" and (b==0 or b< -9 or b>0x1ffffff or b in used): valid=false
 				used.append(b)
 			if !valid: continue
@@ -181,7 +182,7 @@ func held(i):
 	if !has_pad: return false
 	if i==13: return Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.36
 	if i==14: return Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.36
-	var b={4:JOY_BUTTON_LEFT_STICK,5:JOY_BUTTON_B,10:JOY_BUTTON_BACK}
+	var b={4:JOY_BUTTON_LEFT_STICK,5:JOY_BUTTON_B,8:JOY_BUTTON_LEFT_SHOULDER,16:JOY_BUTTON_RIGHT_STICK,10:JOY_BUTTON_BACK}
 	return i in b and Input.is_joy_button_pressed(pad,b[i])
 
 func stick(x,y):
@@ -200,7 +201,7 @@ func commands(d):
 	if has_pad: axis+=stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	axis=axis.limit_length()
 	board=held(10) and !free_roam
-	if pressed.has(15):
+	if pressed.has(15) and player.action.state=="idle":
 		player.single=!player.single
 		player.mode_flash=1.12
 		if !silent: sound.play("select",-5,1.15 if player.single else .92)
@@ -210,6 +211,6 @@ func commands(d):
 	var fire=!filter_click and (pressed.has(13) or (down and (!player.single or !trigger_held)))
 	trigger_held=down
 	if axis.is_zero_approx(): toggles[4]=false
-	var c={"move":player.transform.basis*Vector3(axis.x,0,axis.y),"jump":pressed.has(6),"reload":pressed.has(7),"tactical":pressed.has(8),"field":pressed.has(9),"inspect":pressed.has(11),"aim":toggles.get(14,false) if cfg.toggleaim else held(14),"low":toggles.get(5,false) if cfg.togglelow else held(5),"sprint":toggles.get(4,false) if cfg.togglerun else held(4),"fire":fire}
+	var c={"low_press":pressed.has(5),"melee":pressed.has(16),"tactical_hold":held(8),"move":player.transform.basis*Vector3(axis.x,0,axis.y),"jump":pressed.has(6),"reload":pressed.has(7),"tactical":pressed.has(8),"field":pressed.has(9),"inspect":pressed.has(11),"aim":toggles.get(14,false) if cfg.toggleaim else held(14),"low":toggles.get(5,false) if cfg.togglelow else held(5),"sprint":toggles.get(4,false) if cfg.togglerun else held(4),"fire":fire}
 	pressed.clear()
 	return c

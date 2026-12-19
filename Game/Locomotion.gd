@@ -19,29 +19,91 @@ var last_ground=false
 var slide_delay=0.
 var vault_dir=Vector3.ZERO
 
+var jump_gap=0.
+var low_gap=0.
+var launch_origin=Vector3.ZERO
+var warp=[]
+var at=0.
+var previous_low=false
+var block_low=false
+
 func prepare(u,d,c):
 	u.sliding=maxf(0.,u.sliding)
 	slide_delay=maxf(slide_delay-d,0.)
-	if c.low and u.sprinting and !u.crouching and u.is_on_floor() and speed>3.8 and slide_delay<=0.:
-		u.sliding=SLIDE
-		u.slide_vec=travel.normalized()
-		slide_delay=.88
-	u.stance(c.low or u.sliding>0.)
+	low_gap=maxf(0.,low_gap-d)
+	jump_gap=maxf(0.,jump_gap-d)
+	var pressed=c.get("low_press",c.low and !previous_low)
+	previous_low=c.low
+	if !c.low: block_low=false
+	if pressed and warp.is_empty():
+		if u.prone:
+			u.prone=false
+			block_low=true
+			low_gap=0.
+		elif u.sprinting and !u.crouching and u.is_on_floor() and speed>3.8 and slide_delay<=0.:
+			u.sliding=SLIDE
+			u.slide_vec=travel.normalized()
+			slide_delay=.88
+			low_gap=0.
+		elif u.sliding<=0.:
+			if low_gap>0. and u.is_on_floor():
+				u.prone=true
+				low_gap=0.
+			else: low_gap=u.game.cfg.tap_ms*.001+.0001
+	if u.prone and c.jump:
+		u.prone=false
+		c.jump=false
+		block_low=true
+	u.stance(u.prone or (c.low and !block_low) or u.sliding>0.)
+	u.prone_amount=move_toward(u.prone_amount,1. if u.prone else 0.,d*3.55)
 
-func low_obstacle(u,dir):
-	if dir.is_zero_approx(): return false
-	var start=u.position+Vector3.UP*.51
-	var face=u.game.ray(start,start+dir*1.19,1)
-	if face.is_empty() or face.normal.dot(dir)>-.55: return false
-	# Find a horizontal top and sweep the whole player volume above the lip.
-	var top=face.position+dir*.15
-	var hit=u.game.ray(top+Vector3.UP*.68,top,1)
-	if hit.is_empty() or hit.normal.y<.78: return false
-	var rise=hit.position.y-u.position.y
-	if rise<.52 or rise>1.07: return false
-	var lift=Vector3.UP*1.42
-	if u.test_move(u.global_transform,lift): return false
-	return !u.test_move(u.global_transform.translated(lift),dir*1.34)
+func plan(u,dir):
+	if dir.is_zero_approx() or u.crouching or !warp.is_empty(): return []
+	var start=u.position
+	var probe=Vector3(start.x,launch_origin.y+.52,start.z)
+	var face=u.game.ray(probe,probe+dir*1.39,1)
+	if !face or face.normal.dot(dir)>-.52: return []
+	var edge=face.position+dir*(.18 if face.collider==u.game.world.hull else .046)
+	var top=u.game.ray(edge+Vector3.UP*1.18,edge,1)
+	if !top or top.normal.y<.86: return []
+	var rise=top.position.y-launch_origin.y
+	if rise<.55 or rise>1.61: return []
+	var part=top.collider.shape_owner_get_owner(top.collider.shape_find_owner(top.shape))
+	var pool=part.get_meta("component","")=="pool"
+	var dest=top.position+dir*(.79 if pool else .48)
+	var floor_hit=u.game.ray(dest+Vector3.UP*.14,dest-Vector3.UP*1.57,1)
+	if !floor_hit or floor_hit.normal.y<.86: return []
+	if !pool and absf(top.position.y-floor_hit.position.y)>.1: return []
+	for j in [-.28,.28]:
+		var probe_end=floor_hit.position+dir*j
+		var sample=u.game.ray(probe_end+Vector3.UP*.13,probe_end-Vector3.UP*.13,1)
+		if !sample or sample.normal.y<.83: return []
+	var end=floor_hit.position+Vector3.UP*.009
+	var crest=maxf(start.y,top.position.y+.073)
+	var path=[start,Vector3(start.x,crest,start.z),Vector3(end.x,crest,end.z),end]
+	for i in 3:
+		var from=u.global_transform
+		from.origin=path[i]
+		if u.test_move(from,path[i+1]-path[i]): return []
+	return path
+
+func climb(u,d):
+	at+=d
+	var f=clampf(at/.63,0.,1.)
+	var k=0 if f<.37 else (1 if f<.79 else 2)
+	var w=smoothstep([0.,.37,.79][k],[.37,.79,1.][k],f)
+	var pos=warp[k].lerp(warp[k+1],w)
+	var blocked=u.move_and_collide(pos-u.position)
+	u.velocity=Vector3.ZERO
+	u.vault=1.-f
+	u.eyes=lerpf(u.eyes,1.59-.18*sin(f*PI),.36)
+	speed=0.
+	travel=Vector3.ZERO
+	last_ground=false
+	if blocked or f>=1.:
+		warp.clear()
+		u.vault=0.
+		flight=0.
 
 func move(u,d,c,pace):
 	var grounded=u.is_on_floor()
@@ -61,7 +123,16 @@ func move(u,d,c,pace):
 	launched=false
 	impact=0.
 	ground_delta=0.
-	queue=BUFFER if c.jump else maxf(0.,queue-d)
+	if c.jump and jump_gap>0.:
+		jump_gap=0.
+		queue=0.
+		warp=plan(u,wish.normalized() if !wish.is_zero_approx() else -u.basis.z)
+		at=0.
+		c.jump=false
+	if warp:
+		climb(u,d)
+		return
+	queue=BUFFER if c.jump and !u.prone else maxf(0.,queue-d)
 	grace=GRACE if grounded else maxf(0.,grace-d)
 	if !grounded: u.velocity.y-=20.*d
 	if queue>0. and grace>0.:
@@ -70,13 +141,8 @@ func move(u,d,c,pace):
 		grace=0.
 		u.sliding=0.
 		u.velocity.y=5.32
-		if grounded and !u.crouching and low_obstacle(u,wish.normalized()):
-			vault_dir=wish.normalized()
-			u.vault=1.
-			u.velocity.y=7.27
-	# The capsule is moved by physics throughout the vault, including the crest.
-	if u.vault>0. and u.velocity.y>0.:
-		next=next.lerp(vault_dir*maxf(4.55,next.length()),smoothstep(.0,.24,u.vault))
+		launch_origin=u.position
+		jump_gap=u.game.cfg.tap_ms*.001+.0001
 	u.velocity.x=next.x
 	u.velocity.z=next.z
 	var fall_speed=-u.velocity.y
@@ -108,7 +174,7 @@ func move(u,d,c,pace):
 		flight+=d
 		if !launched and u.sliding>0.: u.sliding=0.
 	last_ground=floor_now
-	var target=.95 if u.crouching else 1.59
+	var target=.49 if u.prone else (.95 if u.crouching else 1.59)
 	var k=1.-exp(-d*(17. if u.crouching else 12.8))
 	u.eyes=lerpf(u.eyes,target,k)
 	if absf(target-u.eyes)<.001: u.eyes=target
@@ -117,6 +183,7 @@ func label(u):
 	if u.vault>.02: return "Vault"
 	if !last_ground: return "Airborne"
 	if u.sliding>0: return "Slide"
+	if u.prone: return "Prone"
 	if u.crouching: return "Crouch"
 	if speed<.15: return "Standing"
 	if u.sprinting: return "Sprint"

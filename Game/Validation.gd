@@ -91,7 +91,8 @@ func movement_photos():
 	g.view.reset(g)
 	travel(Vector3.ZERO,8)
 	travel(Vector3.FORWARD,13)
-	travel(Vector3.FORWARD,14,false,false,true)
+	travel(Vector3.FORWARD,6,false,false,true)
+	travel(Vector3.FORWARD,16,false,false,true)
 	if p.vault<=0. or p.position.y<.9: push_error("Vault capture failed")
 	await shot("Vault")
 	g.review_camera=false
@@ -316,8 +317,9 @@ func test_tick(d):
 		p.spawn(Vector3(-2,.12,9),false)
 		check(p.field==14 and p.kit==R.PRESETS[1],"field cooldown persists, new class applies")
 		p.rotation.y=0.
-		g.tactical(p)
-		check(g.clouds.size()==1 and !g.sight(p.eye(),p.eye()+Vector3.FORWARD*10.),"Veil blocks perception")
+		g.bloom(p.eye()+Vector3.FORWARD*4.,0)
+		g.clouds[0].radius=2.5
+		check(g.clouds.size()==1 and !g.sight(p.eye(),p.eye()+Vector3.FORWARD*10.),"Smoke Bomb blocks perception")
 		p.kit=R.PRESETS[0]
 		g.tactical(p)
 		check(g.echoes.size()==1,"Echo queued")

@@ -5,6 +5,7 @@ uniform float elapsed = 0.;
 uniform float variation = 0.;
 uniform bool cloud = false;
 uniform bool bright = true;
+uniform int kind=0;
 
 float jitter(vec2 u) {
 	vec3 a=fract(u.xyx*vec3(.1173,.1239,.1051));
@@ -38,8 +39,20 @@ void fragment(){
 		ALPHA=clamp(a+spark,.0,1.);
 	} else {
 		float d=r+.69*breakup;
+        if(kind==4) d=length(p*vec2(1.5,.88))+.36*breakup;
 		float lip=smoothstep(.23,.42,d);
 		ALBEDO=mix(vec3(.042,.037,.03),vec3(.56,.51,.44)*rough,lip);
-		ALPHA=(1.-smoothstep(.29,.81,d))*(1.-smoothstep(.77,2.15,elapsed));
+		ALPHA=(1.-smoothstep(.29,.81,d))*(1.-smoothstep(9.76,10.,elapsed));
+        if(kind==1) ALBEDO=mix(vec3(.014),vec3(.56,.61,.64),lip);
+        if(kind==4) ALBEDO*=vec3(.92,.57,.28);
+        if(kind==2){
+            float vein=abs(sin(atan(p.y,p.x)*5.+variation+breakup*2.));
+            ALPHA=(1.-smoothstep(.48,.93,r))*max(1.-smoothstep(.02,.15,r),1.-smoothstep(.02,.085,vein));
+            ALBEDO=vec3(.83,.91,.98);
+        }
+        if(kind==3){
+            ALPHA=.62*(1.-smoothstep(.09,.84,elapsed))*(1.-smoothstep(.005,.059,abs(r-elapsed)));
+            ALBEDO=vec3(.74,.98,1.);
+        }
 	}
 }

@@ -183,6 +183,13 @@ var gardens=[]
 func load_district():
 	var blob=FileAccess.get_file_as_bytes("res://Art/Bend.bin")
 	layout=JSON.parse_string(blob.slice(4).decompress(blob.decode_u32(0),FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
+	var reflective=StandardMaterial3D.new()
+	reflective.vertex_color_use_as_albedo=true
+	reflective.roughness=.46
+	reflective.rim_enabled=true
+	reflective.rim=.11
+	reflective.rim_tint=.84
+	mats[23]=reflective
 	for m in [18,19]:
 		var mat=ShaderMaterial.new()
 		mat.shader=preload("res://Game/WaterGlass.gdshader")
@@ -203,7 +210,19 @@ func load_district():
 		var s=Vector3(a[4],a[5],a[6])
 		var rot=Vector3(a[11],a[12],a[13])
 		batch_group=tag.get_slice("_",0)+"_room_"+str(floori(p.y/3.2))+"_" if tag.contains("_room") else ""
-		if a[8]>=0: primitive(int(a[10]),p,s,a[7],rot,int(a[8]))
+		if a[8]>=0: primitive(int(a[10]),p,s,a[7],rot,23 if tag=="street.sign" else int(a[8]))
+		if tag=="pool.water":
+			var sheet=StaticBody3D.new()
+			sheet.set_meta("surface","water")
+			sheet.collision_layer=4
+			sheet.collision_mask=0
+			owner_node.add_child(sheet)
+			var water=CollisionShape3D.new()
+			water.shape=CylinderShape3D.new()
+			water.shape.radius=s.x*.5
+			water.shape.height=s.y
+			sheet.add_child(water)
+			water.position=p
 		if a[9]: wall(p,s,rot,a[10]==5 or (a[10]==2 and rot==Vector3.ZERO))
 	batch_group=""
 	tag=""
@@ -324,6 +343,19 @@ func car(p,c):
 	box(p+Vector3(2.41,.686,0),Vector3(.026,.158,.94),"161a1f")
 	for j in 4: box(p+Vector3(2.434,.641+j*.033,0),Vector3(.02,.009,.928),"626467",false,Vector3.ZERO,1)
 	rod(p+Vector3(2.436,.713,0),p+Vector3(2.452,.713,0),.061,TRIM,1)
+	# Include the small bolt-on graphics outside the body mesh in the ray layer.
+	var details=StaticBody3D.new()
+	owner_node.add_child(details)
+	details.collision_layer=4
+	details.collision_mask=0
+	details.set_meta("surface","car_trim")
+	var proxy=ConcavePolygonShape3D.new()
+	proxy.backface_collision=true
+	proxy.set_faces(car_detail)
+	var collision=CollisionShape3D.new()
+	collision.shape=proxy
+	details.add_child(collision)
+	car_detail=PackedVector3Array()
 	rod(p+Vector3(2.454,.713,0),p+Vector3(2.46,.713,0),.044,IRON)
 
 func foliage(pos,r,color,count):
