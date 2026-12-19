@@ -53,3 +53,22 @@ The expanded district keeps its footprint. The generator omits whole window asse
 Use the pinned Godot 4.7.2 editor. Run the commands in the project README. **Build/GameplayTests.gd** exercises the new rules against the production scene. For a diagnostic render, set **SW_CAPTURE_DIR** to an existing folder and run the editor with `--fixed-fps 30 --script Build/FieldReview.gd`. The three overlaid views mark solid vehicle hits in orange, glass in blue and other rays in mint. **Build/Veteran.gd** is an offline showcase controller. It supplies scripted movement, aiming and button input to the normal player in a live 4v4 Veteran match. It is excluded from the player build.
 
 The animation uses procedural wrist poses, a constrained climb and a fixed fall pose. Small intersections can occur at steep angles, during fast blends or near furniture. The pickup record is independent of that pose. Atmospheric smoke uses layered surfaces. Acoustic zones approximate rooms by building and portal, without solving sound propagation through each interior wall. Collision detail, software-rendered visual checks and headless timing tests do not establish hardware frame rates.
+
+## Verification record
+
+[Local test output](Gameplay/Tests.txt) includes the 76 gameplay checks, 47 feedback checks, 27 motion checks, 1,219 district checks, 17,800 view samples, 34 rifle checks, 21 career checks, input integration, smoke and three completed AI matches. Those tests ran headlessly. The 30, 60 and 120 Hz samples exercise interpolation fractions and item lifetimes. They are independent of the display's refresh rate.
+
+[Recording log](Gameplay/Recording.txt) covers a separate 45-second excerpt of a live Veteran round. The controller and seven bots run the usual simulation. The excerpt ends with Lake ahead 20–11 and the player at 11 kills and two deaths. The first capture stopped early. A seeded replay provided the last 8.5 seconds and the stereo track, with matching simulation checkpoints and overlapping frames. The separate nine-second comparison pairs the openings of the 0.11.0 and 0.12.0 Veteran matches. Their routes and actions differ.
+
+The following checks ran with Godot GL Compatibility on Linux using Mesa software rendering. The threshold probe checked bus sends and the voice budget using a dummy output device. Physical controllers, physical Windows GPUs, acoustic playback on speakers, and sustained frame rates on player hardware remain unverified.
+
+|Rendered inspection|Evidence|
+|---|---|
+|Vehicle movement hull excluded, 10,146 projected rays|[Side](Gameplay/Car0.jpg) · [Quarter](Gameplay/Car1.jpg) · [Front](Gameplay/Car2.jpg) · [Glazing](Gameplay/Glass.jpg)|
+|Street-facing upper rooms|[1472 in](Gameplay/1472In.jpg) · [1472 out](Gameplay/1472Out.jpg) · [1476 in](Gameplay/1476In.jpg) · [1476 out](Gameplay/1476Out.jpg)|
+|Water and street names|[Pool](Gameplay/Pool.jpg) · [Signs](Gameplay/StreetSign.jpg)|
+|Shared world emission|[Shade](Gameplay/Pulse0.jpg) · [Street](Gameplay/Pulse1.jpg) · [Distance](Gameplay/Pulse2.jpg)|
+|Character motion|[Upright](Gameplay/Pose0.jpg) · [Transition](Gameplay/Pose1.jpg) · [Prone](Gameplay/Pose2.jpg) · [Slide](Gameplay/Pose3.jpg)|
+|Class and HUD sizes|[Color selection](Gameplay/Color.jpg) · [Ultrawide](Gameplay/Wide.jpg) · [Corner](Gameplay/Corner.jpg) · [Reset](Gameplay/Reset.jpg)|
+
+Use the same capture directory variable with **Build/ThresholdReview.gd** for the extra room and HUD probes. The diagnostic scripts live under Build and are excluded from the exported player.

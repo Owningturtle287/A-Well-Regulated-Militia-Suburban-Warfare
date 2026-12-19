@@ -1,0 +1,39 @@
+Mercer Bend / Windows preview 0.12.0 / gameplay captured in Godot 4.7.2 on Linux
+The fixed simulation runs at 60 Hz. The capture samples it at 24 fps.
+The match runs for 45.05 s before trimming to 1,080 frames. All positions below are in-game coordinates.
+Capture 1 provided frames 0–875. A replay with the same seed and input controller provided frames 876–1079 and continuous stereo sound.
+The replay skipped drawing the 3D scene for the first 842 frames. All 19 common simulation checkpoints matched.
+The mean absolute luma difference across 16 aligned overlap frames was 0.069 of 255.
+The final integer column before the frame time in the engine output is the controller target index. Wall-clock render times are omitted.
+
+MATCH_SETUP Match Veteran bots=7 FreeRoam=false seed=120
+MATCH 0.02 [0, 0] K/D 0/0 pos (-52.99777, 0.064444, 3.999309) hp 100.0 clip 25 100 Airborne idle -1
+MATCH 2.0 [0, 0] K/D 0/0 pos (-44.76249, -0.003155, 1.446303) hp 100.0 clip 25 100 Walk knife -1
+MATCH 4.0 [0, 0] K/D 0/0 pos (-38.03322, -0.003058, -2.124378) hp 100.0 clip 23 100 Walk idle 6
+MATCH 6.0 [2, 0] K/D 2/0 pos (-33.68708, -0.003058, -1.77985) hp 100.0 clip 4 100 Prone idle 7
+MATCH 8.0 [2, 0] K/D 2/0 pos (-27.63393, -0.003058, -2.903677) hp 49.0 clip 0 100 Slide idle 6
+MATCH 10.0 [2, 3] K/D 2/1 pos (-18.3115, -0.003058, -0.203433) hp 0.0 clip 0 100 Sprint idle 5
+MATCH 12.0 [2, 3] K/D 2/1 pos (-35.0, 0.07, -21.0) hp 100.0 clip 25 100 Airborne idle 5
+MATCH 14.0 [3, 4] K/D 2/1 pos (-35.9439, -0.004434, -10.61718) hp 100.0 clip 25 100 Walk idle 4
+MATCH 16.0 [6, 4] K/D 4/1 pos (-29.59147, -0.003058, -6.205938) hp 100.0 clip 14 100 Sprint idle -1
+MATCH 18.0 [6, 4] K/D 4/1 pos (-24.84942, -0.003058, -0.815113) hp 100.0 clip 5 100 Sidestep idle 4
+MATCH 20.0 [8, 4] K/D 5/1 pos (-15.33779, -0.003058, 0.490356) hp 100.0 clip 0 100 Sprint idle 7
+MATCH 22.0 [9, 4] K/D 5/1 pos (-4.830908, -0.003058, -0.354562) hp 100.0 clip 25 75 Sidestep idle 4
+MATCH 24.0 [9, 4] K/D 5/1 pos (6.319944, -0.003058, 1.281377) hp 100.0 clip 22 75 Sprint idle -1
+MATCH 26.0 [12, 6] K/D 8/1 pos (9.478551, -0.003058, 0.285182) hp 63.0 clip 9 75 Walk idle 4
+MATCH 28.0 [12, 7] K/D 8/1 pos (12.17354, -0.003058, -6.522677) hp 63.0 clip 9 75 Sprint idle 7
+MATCH 30.0 [13, 7] K/D 8/1 pos (17.97477, -0.003058, -6.035041) hp 12.0 clip 24 84 Sprint idle -1
+MATCH 32.0 [14, 8] K/D 8/2 pos (22.61397, -0.003058, -5.923506) hp 0.0 clip 24 100 Sprint idle -1
+MATCH 34.0 [15, 9] K/D 8/2 pos (-36.12578, -0.004163, -15.37149) hp 100.0 clip 25 100 Sprint idle -1
+MATCH 36.0 [16, 9] K/D 9/2 pos (-33.54053, -0.003057, -11.26305) hp 100.0 clip 11 100 Walk idle 4
+MATCH 38.0 [18, 9] K/D 10/2 pos (-26.63452, -0.003057, -3.625252) hp 100.0 clip 6 100 Sprint idle -1
+MATCH 40.0 [19, 9] K/D 11/2 pos (-19.66278, -0.003057, -0.556242) hp 100.0 clip 23 81 Sprint idle -1
+MATCH 42.0 [19, 10] K/D 11/2 pos (-8.699363, -0.003057, -0.376961) hp 100.0 clip 23 100 Sprint idle -1
+MATCH 44.0 [20, 11] K/D 11/2 pos (4.815127, -0.003057, 1.14321) hp 100.0 clip 23 100 Sprint idle -1
+MATCH 45.05 [20, 11] K/D 11/2 pos (9.986422, -0.003057, 0.404283) hp 100.0 clip 23 100 Sidestep light -1
+
+Encoding checks
+stream|codec_name=h264|width=1280|height=720|duration=45.000000|nb_frames=1080
+stream|codec_name=aac|duration=45.000000|nb_frames=2111
+stream|codec_name=h264|width=1920|height=674|duration=9.000000|nb_frames=216
+stream|codec_name=aac|duration=9.000000|nb_frames=423

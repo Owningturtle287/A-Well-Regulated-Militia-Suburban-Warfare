@@ -92,8 +92,15 @@ func movement_photos():
 	travel(Vector3.ZERO,8)
 	travel(Vector3.FORWARD,13)
 	travel(Vector3.FORWARD,6,false,false,true)
-	travel(Vector3.FORWARD,16,false,false,true)
-	if p.vault<=0. or p.position.y<.9: push_error("Vault capture failed")
+	# Check the constrained crest against the actual planter top. The old
+	# ballistic jump reached a different apex and never landed on the lip.
+	var approach=p.position
+	var support=g.ray(Vector3(13,1.8,2.324),Vector3(13,.1,2.324),1)
+	travel(Vector3.FORWARD,21,false,false,true)
+	var clearance=p.position.y-support.position.y if support else -1.
+	print("CLIMB crest ",p.position," clearance ",clearance," advance ",approach.z-p.position.z)
+	if p.vault<=0. or p.motor.warp.size()!=4 or clearance<.06 or clearance>.09 or approach.z-p.position.z<.22:
+		push_error("Vault capture failed")
 	await shot("Vault")
 	g.review_camera=false
 	g.activate("Return to Lobby")
