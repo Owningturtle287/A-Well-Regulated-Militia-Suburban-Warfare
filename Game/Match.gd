@@ -321,10 +321,19 @@ func tactical(u):
 		n.mesh.radius=2.5
 		n.mesh.height=5.
 		n.position=end
-		var m=StandardMaterial3D.new()
-		m.albedo_color=Color("809199")
-		m.cull_mode=BaseMaterial3D.CULL_DISABLED
-		n.material_override=m
+		var fringe=MeshInstance3D.new()
+		n.add_child(fringe)
+		fringe.mesh=SphereMesh.new()
+		fringe.mesh.radius=2.98
+		fringe.mesh.height=5.96
+		fringe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for layer in [n,fringe]:
+			var m=ShaderMaterial.new()
+			m.shader=preload("res://Game/Veil.gdshader") if layer==n else preload("res://Game/Fringe.gdshader")
+			m.set_shader_parameter("motion",0. if cfg.reduce else 1.)
+			m.set_shader_parameter("field_map",Bend.FIELD)
+			if layer==fringe: m.render_priority=-115
+			layer.material_override=m
 		clouds.append({"p":end,"t":R.VEIL,"node":n})
 	else: echoes.append({"p":end-Vector3.UP*.72,"t":R.ECHO,"team":u.team,"next":0.})
 	if !u.idx:

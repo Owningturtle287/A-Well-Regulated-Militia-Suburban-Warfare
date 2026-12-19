@@ -33,7 +33,12 @@ func shot(label):
 	if err!=OK or img.is_empty():
 		push_error("Capture failed for "+label)
 	if label in ["Street","Kitchen","Porch","Workshop","Sunbreak","Preview"]:
-		if !g.lens.panel.visible or g.lens.lift<1. or g.lens.lift>1.31:
+		# Automation snaps to the probe target. Check the actual shader
+		# parameter as well as the calibrated sun and interior limits.
+		var lens=g.lens
+		var target=lens.FIXED if g.cfg.reduce else lens.exposure_at(g.cam.position)
+		var sent=lens.material.get_shader_parameter("lift")
+		if !lens.panel.visible or !is_finite(lens.lift) or lens.lift<lens.DAYLIGHT or lens.lift>lens.INTERIOR or !is_equal_approx(lens.lift,target) or !is_equal_approx(lens.lift,sent):
 			push_error("Invalid lighting pass in "+label)
 		print("EXPOSURE ",label," ",g.lens.lift)
 	print("CAPTURE ",label," ",img.get_size()," ",err)

@@ -1,5 +1,8 @@
 extends RefCounted
 # The camera reads the same probes as the map. No framebuffer readback per frame.
+const DAYLIGHT=.985
+const INTERIOR=1.32
+const FIXED=1.08
 var panel:MeshInstance3D
 var material:ShaderMaterial
 var probes:Image
@@ -33,12 +36,12 @@ func exposure_at(p):
 	var ambient=center*2.
 	for off in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 		ambient+=clampf(probes.get_pixel(x+off.x,z+off.y).g,center-.073,center+.073)
-	return lerpf(1.32,.985,smoothstep(.118,.456,ambient/6.))
+	return lerpf(INTERIOR,DAYLIGHT,smoothstep(.118,.456,ambient/6.))
 
 func update(cam,show,options,delta,snap):
 	panel.visible=show
 	if !show: return
-	var target=1.08 if options.reduce else exposure_at(cam.position)
+	var target=FIXED if options.reduce else exposure_at(cam.position)
 	lift=target if snap or options.reduce else lerpf(lift,target,1.-exp(-delta*(2.1 if target>lift else 3.7)))
 	material.set_shader_parameter("lift",lift)
 	material.set_shader_parameter("quality",options.quality)

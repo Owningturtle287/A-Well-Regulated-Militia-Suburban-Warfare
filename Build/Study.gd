@@ -89,6 +89,8 @@ func run():
 			for key in [6,7,8,9,10,11,12,13,16,17,20,21,22]:
 				g.world.mats[key].set_shader_parameter("diagnostic",pass_id)
 			await save(["Final","Normals","Roughness","Probes"][pass_id])
+		for key in [6,7,8,9,10,11,12,13,16,17,20,21,22]:
+			g.world.mats[key].set_shader_parameter("diagnostic",0)
 		# Neutral close-up of the same rig in a QA viewport. Keep all depth tests.
 		for i in 4:
 			var t=[0.,.418,1.55,2.435][i]

@@ -26,6 +26,9 @@ class MatchCapture:
 		var lane=1.92*sin((pos.x+7.)/16.)
 		var move=Vector3(1.,0.,clampf((lane-pos.z)*.64,-1.,1.)).normalized()
 		var gaze=Vector3(1.,-.046,(1.92*sin((pos.x+18.)/16.)-pos.z)*.049)
+		if pos.z< -12.:
+			move=Vector3(-.2,0.,1.).normalized()
+			gaze=Vector3(.04,-.045,1.)
 		var fire=false
 		var aim=false
 		hold-=d
