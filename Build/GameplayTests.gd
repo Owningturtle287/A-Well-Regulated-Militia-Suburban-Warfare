@@ -56,7 +56,7 @@ func recoil():
 		if i==64:
 			g.view.still(g)
 			g.view.draw_view(g,1.)
-			check(p.resolved().dot(-g.cam.global_basis.z)>.999999 and !g.ui.hip(p),"ADS follows resolved direction with no dot")
+			check(p.resolved().dot(-Basis.from_euler(g.cam.rotation-g.view.render_kick).z)>.999999 and !g.ui.hip(p),"ADS follows resolved direction with no dot")
 		if i==104: check(p.offset.x>.009 and p.offset.x<=R.RECOIL.classic.rise,"Residual recoil survives retap")
 	check(exact and samples.size()>=15 and samples[10].y>samples[0].y+.027,"Equal shooter inputs give equal vectors and climbing impact points")
 	check(p.offset.length()<.0001 and p.offset==v.offset,"Asymmetric recovery settles on both actors")
@@ -70,6 +70,7 @@ func recoil():
 
 func damage():
 	for sample in [["HEAD",3],["TORSO",5],["LIMBS",6]]:
+		g.flush_confirmation()
 		v.spawn(Vector3(2,0,7),false)
 		var before=p.kills
 		for j in sample[1]-1: g.damage(p,v,0.,null,sample[0])

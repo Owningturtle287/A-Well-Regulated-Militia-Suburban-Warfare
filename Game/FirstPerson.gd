@@ -27,6 +27,10 @@ class Pose:
 	var base=Vector3.ZERO
 	var eye=Vector3.ZERO
 	var angles=Vector3.ZERO
+	# Version 11 presentation sampled at the same fixed tick as the rig.
+	var camera_kick=Vector3.ZERO
+	var hand_kick=Vector3.ZERO
+	var pivot_kick=Vector3.ZERO
 	var offset=Vector3.ZERO
 	var swing=Vector3.ZERO
 	var cancel_time=0.
@@ -36,6 +40,7 @@ class Pose:
 	var fov=0.
 	var focus=0.
 
+var render_kick=Vector3.ZERO
 var map_position=Vector3.ZERO
 var anchor=Node3D.new()
 var body
@@ -193,7 +198,8 @@ func compose(g,d,snap):
 	pose.base=u.position
 	pose.eye=Vector3(drift-.032*dip.z*bank,u.eyes+floor_lag*amount+breath_y+bob+impact.y-.098*slide*camera-.67*down,-.016*dip.x*camera)
 	pose.eye.y=clampf(pose.eye.y,.32,1.78)
-	pose.angles=Vector3(shock.x+stagger+impact.x-.008*dip.x*camera-.014*air*v_speed*camera+.003*vertical*gait_factor,shock.y-.022*side_hit,.013*roll+.046*side_hit+lean+impact.z+.004*sway*gait_factor+.039*vault*bank-.09*down*bank)
+	pose.camera_kick=Vector3(shock.x,shock.y,.013*roll)
+	pose.angles=Vector3(stagger+impact.x-.008*dip.x*camera-.014*air*v_speed*camera+.003*vertical*gait_factor,-.022*side_hit,.046*side_hit+lean+impact.z+.004*sway*gait_factor+.039*vault*bank-.09*down*bank)
 	pose.fov=cfg.fov+amount*cfg.fovboost*(run+slide*.43)
 	pose.focus=focus
 	# Slow waypoints for the wrist. The look input and visual travel are
@@ -222,12 +228,15 @@ func compose(g,d,snap):
 	var reach=reload_arc
 	var over=act.z
 	var low=smoothstep(.76,1.39,-u.pitch)*free*(1.-check)
-	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.064*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,.016*u.kick*cfg.recoil*.01-.123*check+.084*tuck+.044*over)
-	pose.swing=Vector3(.082*free+u.kick*.014*cfg.recoil*.01+shock.x*.65-.257*run-.19*over-.18*tuck,.15*free+run*.395+check*.96+.29*tuck+.198*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
+	pose.offset=carry+Vector3(-check*.173-.087*run+.061*slide+.064*low+.076*over,-.057*run+.17*check-.13*over-.062*slide-.085*low-.052*tuck-.028*air,-.123*check+.084*tuck+.044*over)
+	pose.swing=Vector3(.082*free-.257*run-.19*over-.18*tuck,.15*free+run*.395+check*.96+.29*tuck+.198*low,-.055*free+check*.30-.46*slide-.4*over-.105*run)
 	pose.swing+=Vector3(.031*hand_bob,.037*hand_swing,.047*hand_swing)+Vector3(-.012*lag.y-.033*v_speed*air,-.013*lag.x,.021*lag.x-.069*dip.z)*hand_weight*(1.-.87*focus)
 	# Separate fast hand displacement, delayed tilt and camera recovery.
-	pose.offset+=Vector3(jolt.x-.051*side_hit,jolt.y-.059*hit,jolt.z)
-	pose.swing+=Vector3(2.09*jolt.y-.083*hit,jolt.x*1.6-.076*side_hit,-2.*jolt.x+.072*side_hit)
+	var snap_weight=u.kick*cfg.recoil*.01*(.45 if cfg.reduce else 1.)
+	pose.hand_kick=jolt+Vector3(0,0,.016*snap_weight)
+	pose.pivot_kick=Vector3(2.09*jolt.y+.014*snap_weight+.65*shock.x,jolt.x*1.6,-2.*jolt.x)
+	pose.offset+=Vector3(-.051*side_hit,-.059*hit,0.)
+	pose.swing+=Vector3(-.083*hit,-.076*side_hit,.072*side_hit)
 	if u.mode_flash>.67 and !cfg.reduce:
 		var t=1.12-u.mode_flash
 		var press=smoothstep(0.,.155,t)*(1.-smoothstep(.20,.45,t))*free*(1.-check)
@@ -288,7 +297,8 @@ func draw_view(g,fraction):
 	var h=tan(deg_to_rad(field*.5))
 	g.cam.position=pos+u.basis*eye
 	map_position=pos
-	g.cam.rotation=Vector3(u.pitch+u.offset.x,u.rotation.y+u.offset.y,0.)+extra*Vector3(1.-focus,1.-focus,1.)
+	render_kick=a.camera_kick.lerp(b.camera_kick,f)
+	g.cam.rotation=Vector3(u.pitch+u.offset.x,u.rotation.y+u.offset.y,0.)+render_kick+extra*Vector3(1.-focus,1.-focus,1.)
 	g.cam.fov=rad_to_deg(2.*atan(h/aspect))*(1.-focus*.22)
 	anchor.transform=Transform3D(u.basis,pos+u.basis.z*rear(u))
 	anchor.visible=u.hp>0.
@@ -298,9 +308,10 @@ func draw_view(g,fraction):
 	prop.visible=u.hp>0.
 	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
 	var target=normal.lerp(Vector3(0,-.0505,-.515),focus)
-	var rotation=Basis.from_euler(a.swing).slerp(Basis.from_euler(b.swing),f)
-	rotation=rotation.slerp(Basis.IDENTITY,focus)
-	var shift=a.offset.lerp(b.offset,f)*Vector3(1.-focus,1.-focus,1.)
+	# Fade carry and gait from ADS, retaining the complete transient before
+	# pose interpolation and wrist solving. The pivot remains the prop root.
+	var rotation=Basis.from_euler(a.swing*(1.-a.focus)+a.pivot_kick).slerp(Basis.from_euler(b.swing*(1.-b.focus)+b.pivot_kick),f)
+	var shift=a.offset.lerp(b.offset,f)*Vector3(1.-focus,1.-focus,1.)+a.hand_kick.lerp(b.hand_kick,f)
 	shift+=Vector3(-.013,-.025,.029)*u.prone_amount*(1.-focus)
 	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+shift)*VIEW_SCALE)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert

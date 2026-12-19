@@ -555,7 +555,20 @@ func hud():
 				draw_line(c+v*gap,c+v*(gap+10),CHALK,2.3,true)
 			if g.marker>0:
 				v=v.rotated(PI/4.)
-				draw_line(c+v*9,c+v*(27 if g.marker_kill else 21),Color("ff353f") if g.marker_kill else CHALK,5. if g.marker_kill else 3.5,true)
+				var lethal=g.marker_kill
+				var age=(.26 if lethal else .15)-g.marker
+				var alpha=smoothstep(0.,.085,g.marker)
+				var pulse=1. if g.cfg.reduce else .78+.36*smoothstep(0.,.024,age)-.14*smoothstep(.024,.076,age)
+				var color=Color(Color("ff394b") if lethal else Color.WHITE,alpha)
+				var start=c+v*11.
+				var end=c+v*(11.+(16. if lethal else 10.)*pulse)
+				var thickness=4.6 if lethal else 3.
+				draw_line(start,end,Color(INK,alpha),thickness+3.7,true)
+				draw_line(start,end,color,thickness,true)
+				if lethal:
+					var tip=end+v*5.
+					draw_circle(tip,3.4,Color(INK,alpha),true,-1.,true)
+					draw_circle(tip,1.9,color,true,-1.,true)
 		if hip(p):
 			draw_circle(c,3.,INK)
 			draw_circle(c,2.,CHALK)
@@ -634,7 +647,9 @@ func _draw():
 		"Classes": classes()
 		"Settings": settings()
 		"Pause","Exit","Credits": overlay_menu()
-		"Match": hud()
+		"Match":
+			hud()
+			if g.squad.selected>0 and !g.free_roam: observer()
 		"Results": scoreboard(true)
 		"Intro":
 			dim(.22)
@@ -698,3 +713,32 @@ func career():
 	txt(933,702,"Finish a match for 150 XP. A win adds 200.",21,CHALK)
 	txt(933,741,"100 per kill  /  50 per assist",20,SOFT)
 	bottom()
+
+# Developer opt-in. Draw only the selected agent's dated knowledge.
+func observer():
+	var bus=g.squad
+	var u=g.units[bus.selected]
+	var a=u.brain
+	var x=width-514.
+	var y=110.
+	var lines=[]
+	lines.append("%s   /   %s   /   %s"%[R.NAMES[u.idx],a.TRAITS[a.role],a.mode if u.hp>0. else "Respawning"])
+	lines.append("Goal   "+(bus.REGIONS[a.goal][0] if a.goal>=0 else "unassigned")+"    Pressure  %.2f"%a.pressure)
+	if a.belief and u.hp>0:
+		var m=a.belief
+		var pt=a.hypothesis(bus.now)
+		var who=R.NAMES[m.id] if m.id>=0 else "unknown"
+		lines.append("%s   %s   %s   %.0f%%   %.2f s"%[m.source,who,"seen" if a.seen else "memory",100.*a.confidence(bus.now),bus.now-m.stamp])
+		lines.append("Estimate  %.1f, %.1f, %.1f    Wait  %.2f"%[pt.x,pt.y,pt.z,maxf(0.,a.ready-bus.now)])
+	else: lines.append("No current evidence")
+	lines.append("Expired   "+a.expired)
+	var report=bus.delivered.get(u.idx,{})
+	lines.append("Radio   "+(R.NAMES[report.sender]+" / "+bus.REGIONS[report.area][0]+"   %.1f s"%(bus.now-report.sent) if report else "none"))
+	lines.append("Passage   "+(a.door if a.door!="" else "open")+"   Queue  %d"%bus.outbox.size())
+	for id in bus.board:
+		var claim=bus.board[id]
+		if claim.team==u.team: lines.append("Reserved   "+R.NAMES[id]+"  /  "+bus.REGIONS[claim.area][0])
+	for item in bus.logbook.slice(-3): lines.append(item)
+	bar(x,y,488,76+lines.size()*23,Color(INK,.93))
+	txt(x+18,y+33,"BOT OBSERVER     /     F8   NEXT",24,GOLD,true)
+	for j in lines.size(): txt(x+18,y+64+j*23,lines[j],16,CHALK)

@@ -1,0 +1,501 @@
+Godot 4.7.2, Linux headless, fixed 60 Hz unless noted
+
+=== 0.11.0 625cf00 ===
+KICK hip_still_1 n=1 peak=0.0 +250ms=0.0 prop=0.00686962436885 swing=0.02907814830542 camera=0.00739557947963 settle_steps=11
+KICK hip_still_18 n=18 peak=0.0 +250ms=0.0 prop=0.01072301156819 swing=0.04766289889812 camera=0.01611599139869 settle_steps=11
+KICK hip_move_18 n=18 peak=0.0 +250ms=0.0 prop=0.01072301063687 swing=0.04766288399696 camera=0.01611599093303 settle_steps=11
+KICK ads_still_1 n=1 peak=0.0 +250ms=0.0 prop=0.00457417033613 swing=0.02368027530611 camera=0.00532481726259 settle_steps=11
+KICK ads_still_18 n=18 peak=0.0 +250ms=0.0 prop=0.0075054410845 swing=0.03764928504825 camera=0.01160351373255 settle_steps=10
+KICK ads_move_18 n=18 peak=0.0 +250ms=0.0 prop=0.00750209763646 swing=0.03764928644523 camera=0.01160351372528 settle_steps=10
+BENCH errors=0
+
+=== 0.12.0 c3266bf ===
+KICK hip_still_1 n=1 peak=0.00359999993816 +250ms=0.00099097483326 prop=0.00686962436885 swing=0.02907813340425 camera=0.0073955799453 settle_steps=11
+KICK hip_still_18 n=18 peak=0.08399999886751 +250ms=0.02312274463475 prop=0.01072301156819 swing=0.04766289889812 camera=0.01611599326134 settle_steps=11
+KICK hip_move_18 n=18 peak=0.08399999886751 +250ms=0.02312274463475 prop=0.01072301063687 swing=0.0476628690958 camera=0.01611598813906 settle_steps=11
+KICK ads_still_1 n=1 peak=0.00359999993816 +250ms=0.00099097483326 prop=0.00436764257029 swing=0.0 camera=0.0 settle_steps=6
+KICK ads_still_18 n=18 peak=0.08399999886751 +250ms=0.02312274463475 prop=0.00715224537998 swing=0.0 camera=0.0 settle_steps=6
+KICK ads_move_18 n=18 peak=0.08399999886751 +250ms=0.02312274463475 prop=0.00715224537998 swing=0.0 camera=0.0 settle_steps=6
+THROW hz=30 elevation=0.0 move=0.0 xz=6.97074413299561 contact=0.76666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=6.97074413299561 contact=0.76666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=6.97074413299561 contact=0.76666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=6.85727787017822 contact=0.75 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=6.85727787017822 contact=0.75 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=6.85727787017822 contact=0.75 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=6.80054473876953 contact=0.74166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=6.80054473876953 contact=0.74166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=6.80054473876953 contact=0.74166666666667 wall_before=false
+THROW hz=60 elevation=-10.0 move=0.0 xz=5.27116584777832 contact=0.58333333333333 wall_before=false
+THROW hz=60 elevation=10.0 move=0.0 xz=8.40068244934082 contact=0.93333333333333 wall_before=false
+THROW hz=60 elevation=0.0 move=5.0 xz=8.04984664916992 contact=0.75 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=0.45411697030067 contact=0.71666666666667 wall_before=true
+THROW hz=60 elevation=0.0 move=0.0 xz=6.85727787017822 contact=0.75 wall_before=false
+BENCH errors=0
+
+=== 0.13.0 ===
+KICK hip_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00686962436885 swing=0.02907814830542 camera=0.0073955792468 settle_steps=11
+KICK hip_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301156819 swing=0.04766291379929 camera=0.01611598953605 settle_steps=11
+KICK hip_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301063687 swing=0.04766288399696 camera=0.01611598813906 settle_steps=11
+KICK ads_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00458086188883 swing=0.02368027530611 camera=0.00532481702976 settle_steps=11
+KICK ads_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750714447349 swing=0.03764928504825 camera=0.0116035155952 settle_steps=10
+KICK ads_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750714447349 swing=0.03764928504825 camera=0.0116035155952 settle_steps=10
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=60 elevation=-10.0 move=0.0 xz=12.689115524292 contact=0.66666666666667 wall_before=false
+THROW hz=60 elevation=10.0 move=0.0 xz=28.3449115753174 contact=1.46666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=5.0 xz=21.9914741516113 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=4.0643835067749 contact=0.93333333333333 wall_before=true
+THROW hz=60 elevation=0.0 move=0.0 xz=19.0182800292969 contact=0.98333333333333 wall_before=false
+BENCH errors=0
+
+=== Audio / Dummy bus capture, real time ===
+STEREO samples, peak dBFS, mono RMS dBFS, filtered RMS, samples over .01
+MIX reports master [45056, -1.0, -15.46, -26.45, 42719] feedback [45056, -120.0, -120.0, -120.0, 0]
+MIX hit master [40960, -1.0, -14.5, -24.61, 38825] feedback [40960, -5.57, -23.47, -29.44, 15384]
+MIX head master [40960, -1.0, -14.4, -24.33, 38932] feedback [40960, -5.26, -22.36, -28.09, 16274]
+MIX kill master [41984, -1.0, -14.24, -23.58, 39794] feedback [41984, -5.47, -20.53, -25.97, 25191]
+MIX reduced master [43520, -3.55, -18.65, -28.56, 39853] feedback [43520, -11.22, -27.26, -32.69, 22154]
+MIX full master [45056, -1.0, -11.43, -21.02, 43533] feedback [45056, -4.05, -18.42, -23.86, 30488]
+MIX errors=0
+
+=== Agent ===
+PASS Opaque wall provides no observation or report
+PASS Visual acquisition delayed
+PASS Breaking sight freezes the observation and detects hard cover
+PASS Hidden position never refreshed
+PASS Reacquisition costs time
+PASS Chord attenuation through thin and dense smoke
+PASS Clip optical depth at observer and target
+PASS Partial sight produces weaker observations
+PASS Dense smoke withholds silhouette
+PASS Expired observation removed
+PASS Sound yields an uncertain location
+PASS An uncertain cue can cause an actual shot in smoke
+PASS No rear perception without a cue
+PASS Team, range, duplicate and sender cooldown
+PASS No immediate radio knowledge
+PASS Delayed report retains timestamp and loses certainty
+PASS Replay discarded
+PASS Expired report discarded
+PASS Only teammates see destination leases
+PASS Passage contention
+PASS Congestion leads to a different route
+PASS Leases expire
+PASS Bounded decaying regional adaptation
+PASS Round clears learning
+PASS Late close score changes planning without stat overrides
+PASS Normal opening
+PASS Bounded angular acceleration and speed 0
+PASS Bounded angular acceleration and speed 1
+PASS Bounded angular acceleration and speed 2
+PASS Bot climbed 1472.0 (-57.0, 3.007975, -21.92581)
+PASS Bot climbed 1476.0 (9.0, 3.027582, -19.97064)
+PASS One audible lethal cue wins a mixed frame
+PASS Local dry bus
+PASS Distinct quieter head cue
+PASS Interface slider mutes hit cues
+AGENT_CHECKS 35 errors=0
+
+=== Input ===
+PASS Fresh settings have one C stance key
+PASS Migrate legacy Ctrl
+PASS Keep custom stance key
+PASS Keep existing C conflict intact
+PASS Binding UI swaps conflicting keys
+PASS Explicit Ctrl after migration persists
+PASS Reset restores C
+PASS Score and ambience started
+PASS Audio assets loaded
+PASS menu focus targets
+PASS Unique binding targets
+PASS keyboard lobby navigation
+PASS Single lighting setup in lobby
+PASS Open roster from lobby
+PASS Eight distinct fitted meshes and twenty joints
+PASS Roster wraps backwards
+PASS Keyboard motion selection
+PASS Roster orbit and portrait
+PASS Normalized directional, airborne and turning poses
+PASS Blink uses independent upper eyelids
+PASS Staged collapse
+PASS Reset releases foot contacts
+PASS Exit roster restores the lobby
+PASS Legacy lighting preference ignored
+PASS Obsolete key removed on save
+PASS Model scroll zoom
+PASS Model zoom reset
+PASS Space to start
+PASS Articulated first-person sleeve and glove
+PASS Active bots plant feet on the map
+PASS Sun stays fixed between menus and gameplay
+PASS Baked map dimensions
+PASS Shared bounce lighting on material 0
+PASS Shared bounce lighting on material 5
+PASS Shared bounce lighting on material 6
+PASS Shared bounce lighting on material 8
+PASS Shared bounce lighting on material 11
+PASS Shared bounce lighting on material 12
+PASS Shared bounce lighting on material 16
+PASS Ctrl no longer holds stance
+PASS Logical C with another physical key position
+PASS Keyboard auto-repeat suppressed
+PASS C crouch
+PASS C double tap enters prone
+PASS C exits prone
+PASS Simultaneous Shift and C while moving at speed
+PASS Controller B shares stance action
+PASS 1 second walk including acceleration (-2.0, -0.003156, 8.685898)
+PASS Shift sprint
+PASS C slide consumes press
+PASS No prone on slide repeat
+PASS Jump
+PASS Aim
+PASS Primary click 18
+PASS Interrupted reload
+PASS Reload transfer
+PASS Q Echo
+PASS E Rally
+PASS Esc pauses
+PASS Resumes without firing
+PASS Single input edge
+PASS Back to Auto
+PASS D-pad right
+PASS Enter 1476 (3.0, 0.02807, -14.52352)
+PASS Climb stairs (9.0, 3.228186, -21.77734)
+PASS Descend stairs (9.0, 0.028836, -11.53627)
+PASS Blue House rear exit (4.0, -0.003438, 27.21489)
+PASS VSync preference
+PASS Revert display
+PASS Pointer selection
+PASS v0.2 binding migration
+PASS Invalid settings recovery
+INTEGRATION_ERRORS 0
+
+=== Gameplay ===
+PASS ADS follows resolved direction with no dot
+PASS Residual recoil survives retap
+PASS Equal shooter inputs give equal vectors and climbing impact points
+PASS Asymmetric recovery settles on both actors
+PASS Reload starts in sprint
+PASS One transfer after sprint exit
+PASS HEAD survives one fewer
+PASS HEAD confirmed lethal once
+PASS TORSO survives one fewer
+PASS TORSO confirmed lethal once
+PASS LIMBS survives one fewer
+PASS LIMBS confirmed lethal once
+PASS Mixed sequence sums to 71
+PASS Mixed sequence 105 is lethal
+PASS Bone queries in standing
+PASS Bone queries in crouch
+PASS Bone queries in transition
+PASS Bone queries in prone
+PASS Bone queries in slide
+PASS Non-owner cannot claim a snapshot
+PASS Partial reserve plus one unspent smoke
+PASS Repeated overlap consumes nothing
+PASS Incompatible ammo remains
+PASS Body stays until 20 seconds
+PASS Pickup survives body removal
+PASS Two claimants share one balance
+PASS Record expires at 40 seconds
+PASS Batch cleanup
+PASS Long hold never deploys
+PASS Cosmetic cancel consumes nothing
+PASS Early release creates one can
+PASS First contact persists at 30 Hz
+PASS Exactly two seconds at 30 Hz
+PASS Early release creates one can
+PASS First contact persists at 60 Hz
+PASS Exactly two seconds at 60 Hz
+PASS Early release creates one can
+PASS First contact persists at 120 Hz
+PASS Exactly two seconds at 120 Hz
+PASS Single knife event on deploy/action/recover
+PASS Palette and Salvager persist
+PASS Double crouch enters prone
+PASS Blocked recovery preserves small capsule
+PASS Jump exits prone after clearance
+LAND (-22.0, 0.06, -27.45) -> (-22.0, 0.195972, -29.16122)
+PASS Clear approach, crest and landing
+LAND (-22.0, 0.26, -29.4) -> (-22.0, -0.004167, -27.62744)
+PASS Clear approach, crest and landing
+LAND (-7.0, 0.05, -2.0) -> (-7.0, 1.580059, -3.48)
+PASS Clear approach, crest and landing
+PASS Slide consumes press
+WINDOW CHECKS 194 obstructions []
+PASS All glass openings verified from both sides
+PASS Upper aperture (-51.0, 4.8, -12.0)
+PASS Upper aperture (3.0, 4.8, -10.0)
+PASS Production car body hit
+PASS Near-contact and zero segment
+PASS Visible gap bypasses movement hull
+PASS Outdoor, threshold and room classifications
+PASS Map corners and floor independence
+PASS Interpolated marker 30 Hz
+PASS Interpolated marker 60 Hz
+PASS Interpolated marker 120 Hz
+PASS Single pane continuation stops at following wall
+PASS Surface removal also removes its mark
+PASS Death while holding preserves the unspent charge
+PASS Out of bounds cleanup never blooms
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 30 Hz
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 60 Hz
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 120 Hz
+PASS Reduce flashes disables light
+PASS Light cap
+PASS Lights returned
+PASS Round end releases records
+GAMEPLAY_CHECKS 76 errors=0
+
+=== Feedback ===
+PASS No instant damage
+PASS Velocity, drag and drop
+PASS Flight freezes in pause
+PASS Single contact and delayed confirmation
+PASS Fixed zone values across range
+PASS Live mobility and dispersion
+PASS Segment stops on thin cover
+PASS Profile range limit
+PASS Visible skeleton flinch
+PASS Blood coverage accumulates and follows source
+PASS Impact changes POV direction
+PASS Reduced motion suppresses impulse
+PASS Clean screen setting
+PASS Health recovery clears edge texture
+PASS Layered camera and hand kick
+PASS Follow-up variation
+PASS Recoil settles
+PASS Old insert moves with glove
+PASS New insert enters independently
+PASS No premature transfer
+PASS Five cues and one transfer
+PASS Partial reload skips slide and extra cues
+PASS Shared opening finishes before slide gesture
+PASS Slide starts between sound cues
+PASS Empty gesture reaches both rigs
+PASS Right hand follows moving detail
+PASS Slide returns before ammo transfer
+PASS Empty reload with short reserve
+PASS Manual empty reload repeats gesture
+PASS Sprint preserves empty reload without an early transfer
+PASS Proper joint frames on both sides
+PASS Wrist and forearm anchors coincide throughout playback
+PASS Continuous wrists and cuffs over 2.20 seconds, max 14.79 degrees per sample
+PASS Proper joint frames on both sides
+PASS Wrist and forearm anchors coincide throughout playback
+PASS Continuous wrists and cuffs over 3.16 seconds, max 14.79 degrees per sample
+PASS Distance and obstruction lower level
+PASS Independent acoustic buses
+PASS Foley assets available
+PASS Remote shots past the old cutoff are scheduled
+PASS Distant sound delayed
+PASS Positional playback on arrival
+PASS Own shot is immediate
+PASS Mute other shots
+PASS Feedback settings round trip
+PASS Impact budget and reduced flashes
+PASS Return to lobby purges flight and audio
+FEEDBACK_CHECKS 47 errors=0
+
+=== Motion ===
+PASS Free Roam has no timer, visible bots or bot collisions
+PASS Ground distance drives stride
+PASS Steady walk speed
+PASS Camera interpolates between physics ticks
+PASS Mouse look bypasses positional delay
+PASS Sprint field change stays bounded
+PASS Slide steers with lateral input
+PASS Back input brakes slide
+PASS Stand up and settle
+PASS Jump cannot repeat in midair
+PASS Jump just before landing is buffered
+PASS Fall speed produces a landing dip and recovery
+PASS Low planter allows vault
+PASS Vault clears the obstacle and returns to the street
+PASS No phantom footsteps or bob at a wall
+PASS Near-wall arm pose
+PASS Tall wall rejects vault
+PASS Low ceiling prevents standing through geometry
+PASS Stand after headroom clears
+PASS Short ledge grace window
+PASS Local lower body is attached
+PASS Hide local legs
+PASS Reduced Motion suppresses roll, bob and dynamic FOV
+PASS Camera shortcut in pause menu
+PASS Motion preference round trip
+PASS Reset discards motion history
+PASS Regular match restores both teams
+MOTION_CHECKS 27 errors=0
+
+=== Career ===
+PASS Rank boundaries
+PASS Radio bank
+PASS Starter wardrobe skips locked entries
+PASS Gloved preview
+PASS No progression in Free Roam
+PASS Match announcement
+PASS Nonessential lines cannot overlap
+PASS Priority call with subtitles
+PASS Pause freezes radio
+PASS Resume radio
+PASS No consecutive local report repeats
+PASS Visible selector travel
+PASS Faster automatic mode
+PASS Minimal fall across a street
+PASS Fall builds over a long lane
+PASS Award once and persist best streak
+PASS Multiple ranks in one match
+PASS Results replace field audio
+PASS Rewards and voice level survive restart
+PASS Rolled sleeves on spawn
+PASS No reward on abandoned round
+CAREER_CHECKS 21 errors=0
+
+=== Rifle ===
+PASS BX-25 match capacity
+PASS Seated magazine silhouette relative to stock and overall length
+PASS Old, replacement and first-person magazines share the same mesh
+PASS Curved handle belongs to the same sliding mesh in both views
+PASS Paddle clears both ends of the recessed window
+PASS Preview latch moves before withdrawal
+PASS Preview withdraws the magazine
+PASS Seated replacement before bolt motion
+PASS Class preview resets
+PASS Controller can preview the same take
+PASS Reopening Classes clears preview time
+PASS Smoked oak retains the magazine profile
+PASS Live shot drives the trigger once
+PASS Bolt cycles on both rigs
+PASS One shell per fired round
+PASS Case appears during bolt opening
+PASS Ejection carries to the right and up
+PASS Bolt and trigger return to rest
+PASS Shell separates and tumbles after the bolt returns
+PASS Pause freezes spent cases
+PASS Case bounces and rests on the map
+PASS Spent brass retires
+PASS Rest pose after cancellation at 0.37
+PASS Rest pose after cancellation at 0.71
+PASS Rest pose after cancellation at 1.23
+PASS Rest pose after cancellation at 1.60
+PASS Rest pose after cancellation at 2.52
+PASS Preview and cancelled reloads do not produce cases
+PASS World rig ejects through its own port and reuses the pool
+PASS Match reset clears active and queued shells
+PASS Rapid fire ejects exactly once per spent round
+PASS Independent spin on instances sharing a mesh
+PASS Dry trigger does not eject
+PASS Bounded pool recycles the oldest cases
+RIFLE_CHECKS 34 errors=0
+
+=== View ===
+MAX 0/seam_mm 0.0001 @ 2/0/3.16/57/0.75
+MAX 0/length_mm 0.0015 @ move/4/151/1.0
+MAX 0/det_error 0.0001 @ 4/0/2.2/98/0.0
+MAX 0/bend 59.3365 @ move/4/151/1.0
+MAX 0/twist 72.911 @ cut/4/1.2/8/0.75
+MAX 0/socket_mm 0.0001 @ 0/0/3.16/54/0.0
+MAX 0/angle 0.056 @ 0/0/3.16/29/0.25
+MAX 1/seam_mm 0.0001 @ 0/0/2.2/113/0.25
+MAX 1/length_mm 0.0001 @ move/0/72/0.75
+MAX 1/det_error 0.0 @ 0/0/3.16/133/1.0
+MAX 1/bend 59.172 @ 2/0/3.16/160/0.5
+MAX 1/twist 73.8782 @ cut/4/2.51/11/0.5
+MAX 1/socket_mm 0.0 @ 0/0/3.16/145/0.25
+MAX 1/angle 0.0 @ 0/0/3.16/0/0.0
+MAX 0/step 9.4052 @ cut/0/1.2/8/1.0
+MAX 0/cuff 8.0549 @ cut/0/1.2/10/1.0
+MAX 0/step_mm 32.9169 @ cut/3/1.2/8/1.0
+MAX 1/step 6.9871 @ 0/0/3.16/160/0.75
+MAX 1/cuff 6.7583 @ cut/2/2.51/8/0.75
+MAX 1/step_mm 27.0827 @ cut/3/2.51/5/0.75
+VIEW_SAMPLES 17800 errors=0
+
+=== District ===
+DISTRICT full lots 24 links 40
+ROUTE 1472 stairs failures 0
+ROUTE 1472 failures 0
+ROUTE 1476 stairs failures 0
+ROUTE 1476 failures 0
+ROUTE 1480 failures 0
+ROUTE 1473 failures 0
+ROUTE 1477 failures 0
+ROUTE 22 failures 0
+ROUTE Mercer west failures 0
+ROUTE Linden failures 0
+ROUTE Wren failures 0
+ROUTE North greenway failures 0
+ROUTE South greenway failures 0
+ROUTE East link failures 0
+ROUTE West link failures 0
+CONTACT { "closed": 18, "porch": 46, "plinth": 46, "rail": 6, "room": 146, "street.post": 4, "median": 4, "fence": 20, "pool": 112, "mail": 39, "bin": 13, "utility": 8, "cone": 6, "cone.core": 6, "bench": 9, "garden": 11, "tree": 39, "hoop": 1 }
+CHECKS 1219 passed / 0 failed
+
+=== smoke ===
+PASS startup, map and roster
+PASS Anchor selection
+PASS custom persistence and lobby return
+PASS dormant intro
+PASS skip intro once, Runner
+PASS pause and queued changes
+PASS friendly fire disabled
+PASS single award, assist and elimination
+PASS field cooldown persists, new class applies
+PASS Smoke Bomb blocks perception
+PASS Echo queued
+PASS score cap and end guard
+PASS clean rematch
+PASS timeout draw
+PASS movement and first contact
+CHECKS_DONE errors=0 elapsed_ms=655
+
+=== trials ===
+PASS startup, map and roster
+PASS Anchor selection
+PASS custom persistence and lobby return
+PASS dormant intro
+PASS skip intro once, Runner
+PASS pause and queued changes
+PASS friendly fire disabled
+PASS single award, assist and elimination
+PASS field cooldown persists, new class applies
+PASS Smoke Bomb blocks perception
+PASS Echo queued
+PASS score cap and end guard
+PASS clean rematch
+PASS timeout draw
+FULL 0 [40, 36] time 145.749999999939 contact 6.49999999999998 early 0 visits 58 kills [11, 10, 10, 9, 13, 9, 7, 7]
+PASS completed seeded match
+FULL 1 [40, 36] time 148.249999999941 contact 6.24999999999998 early 3 visits 67 kills [9, 11, 10, 10, 11, 7, 9, 9]
+PASS completed seeded match
+FULL 2 [39, 40] time 135.866666666597 contact 6.34999999999998 early 5 visits 80 kills [10, 10, 11, 8, 14, 13, 7, 6]
+PASS completed seeded match
+CHECKS_DONE errors=0 elapsed_ms=46951
+
+=== Manual session / Linux GL / input advanced in batches ===
+STEP 1 Match [0, 0] remaining=359 (-45.12992, -0.003155, 4.0) HP 100.0 K/D 0/0 ammo 25 idle Sprint
+STEP 2 Match [0, 0] remaining=355 (-22.14205, -0.003155, 3.197244) HP 100.0 K/D 0/0 ammo 25 throw Walk
+STEP 3 Match [0, 0] remaining=353 (-11.71759, -0.003155, 2.833207) HP 23.0 K/D 0/0 ammo 23 idle Standing
+STEP 4 Match [1, 1] remaining=351 (-9.23488, -0.003155, 4.810577) HP 0.0 K/D 0/1 ammo 12 idle Sprint
+STEP 5 Match [3, 3] remaining=346 (-8.027573, -0.003058, -5.116397) HP 100.0 K/D 0/1 ammo 25 idle Standing
+STEP 6 Match [10, 14] remaining=311 (-34.33556, -0.004434, -21.0) HP 100.0 K/D 0/2 ammo 25 idle Standing
+STEP 7 Match [18, 22] remaining=276 (-89.61156, -0.003056, 58.30304) HP 100.0 K/D 0/2 ammo 25 idle Sidestep
+STEP 8 Results [37, 40] remaining=200 (23.16834, -0.003056, 31.97021) HP 100.0 K/D 0/2 ammo 25 idle Standing
+STEP 9 Match [0, 0] remaining=360 (-53.0, -0.002988, 4.0) HP 100.0 K/D 0/0 ammo 25 idle Standing
+STEP 10 Match [0, 0] remaining=353 (-17.60845, -0.003058, -0.23805) HP 100.0 K/D 0/0 ammo 20 idle Standing
+STEP 11 Match [0, 0] remaining=353 (-17.60845, -0.003058, -0.23805) HP 100.0 K/D 0/0 ammo 12 idle Standing
+STEP 12 Results [33, 40] remaining=194 (-45.0, -0.005156, 38.0) HP 100.0 K/D 0/5 ammo 25 idle Standing

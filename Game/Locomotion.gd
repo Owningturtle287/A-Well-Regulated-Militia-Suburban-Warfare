@@ -40,7 +40,9 @@ func prepare(u,d,c):
 			u.prone=false
 			block_low=true
 			low_gap=0.
-		elif u.sprinting and !u.crouching and u.is_on_floor() and speed>3.8 and slide_delay<=0.:
+		elif (u.sprinting or (c.sprint and !u.exhausted and !c.fire and !c.aim and c.move.length()>.32)) and !u.crouching and u.is_on_floor() and speed>3.8 and slide_delay<=0. and u.sliding<=0.:
+			block_low=true
+			if u.game.cfg.togglelow: u.game.toggles[5]=false
 			u.sliding=SLIDE
 			u.slide_vec=travel.normalized()
 			slide_delay=.88

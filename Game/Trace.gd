@@ -14,6 +14,9 @@ static func world(g,a,b,skip=[]):
 
 static func clear(g,a,b):
 	if g.in_veil(a,b): return false
+	return unobstructed(g,a,b)
+
+static func unobstructed(g,a,b):
 	var panes=[]
 	for i in 12:
 		var h=world(g,a,b,panes)

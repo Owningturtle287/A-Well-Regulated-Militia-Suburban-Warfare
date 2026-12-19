@@ -1,4 +1,6 @@
-# Mercer Bend gameplay · 0.12.0
+# Mercer Bend gameplay · 0.13.0
+
+[Current tuning, migration and verification](Tuning.md) covers the changes since 0.12.0.
 
 Choose **Play → Classes**. For the combination in the recording, use **Custom**, **Smoke Bomb**, **Rally**, **Salvager**, **Walnut** and **Glacier**. Select **Veteran** in the lobby, then **Start Match**. The teams play to 40 or the six-minute limit. Free Roam uses the same player movement and view without the team simulation.
 
@@ -7,9 +9,9 @@ Choose **Play → Classes**. For the combination in the recording, use **Custom*
 |Action|Keyboard|Gamepad|
 |---|---|---|
 |Jump or climb a suitable ledge|Space once or twice|A once or twice|
-|Crouch or go prone|Ctrl once or twice|B once or twice|
-|Exit prone with clearance|Ctrl or Space|B or A|
-|Slide at running speed|Shift + Ctrl|Sprint with L3, then B|
+|Crouch or go prone|C once or twice|B once or twice|
+|Exit prone with clearance|C or Space|B or A|
+|Slide at running speed|Shift + C|Sprint with L3, then B|
 |Pocket knife|G|R3|
 |Prepare Smoke Bomb, then release to throw|Hold Q|Hold LB|
 |Cancel a held canister|I|Y|
@@ -21,7 +23,7 @@ A slide consumes its crouch press. Start a climb with two presses from the groun
 
 ## Match tuning
 
-- **Game/Rules.gd** holds class profiles, cadence, hit values and lifetimes. At each physics tick **Competitor** decays residual aim displacement, applies player or bot input and schedules a shot if ready. **Match** samples the resolved aim and seeded spread before applying the next impulse. The classic profile begins at 0.0036 radians, ramps by 0.00104 for up to six steps and caps vertical displacement at 0.084. Lateral displacement is bounded at ±0.012. Recovery begins after 106 ms. Reduced motion suppresses presentation layers while preserving match rules.
+- **Game/Rules.gd** holds class profiles, cadence, hit values and lifetimes. At each physics tick **Competitor** decays residual aim displacement, applies player or bot input and schedules a shot if ready. **Match** samples the resolved aim and seeded spread before applying the next impulse. After scaling, the classic profile starts at 0.0018 radians, ramps by 0.00052 for up to six steps and caps vertical displacement at 0.042. Lateral displacement is bounded at ±0.012. Recovery begins after 106 ms. Reduced motion suppresses presentation layers while preserving match rules.
 - The iron-sight camera includes the resolved offset once. During aim the stationary reticle disappears. A short pale X confirms contact. A longer red X and a text award confirm a kill. The sound has a sharper head variant. Reduced dynamics softens both.
 - Health starts at 100. Head, torso and limbs deal 34, 20 and 17 game points. Three head, five torso or six limb hits are lethal without recovery. A mixed 34 + 20 + 17 leaves 29. **Trace** maps skull, pelvis, spine, neck and paired limb bones to animated volumes. Overlap priority is head, torso, limbs. There is one damage event per flight. Team protection, assists, spawn protection and health recovery still apply.
 - The pocket knife plays for 0.78 s with one event at 0.39 s for 55 points. The action locks shooting and reloading. In a reload, firing with rounds left interrupts it. Sprint alone keeps the exchange running and only completion transfers ammo.
@@ -54,7 +56,7 @@ Use the pinned Godot 4.7.2 editor. Run the commands in the project README. **Bui
 
 The animation uses procedural wrist poses, a constrained climb and a fixed fall pose. Small intersections can occur at steep angles, during fast blends or near furniture. The pickup record is independent of that pose. Atmospheric smoke uses layered surfaces. Acoustic zones approximate rooms by building and portal, without solving sound propagation through each interior wall. Collision detail, software-rendered visual checks and headless timing tests do not establish hardware frame rates.
 
-## Verification record
+## Historical verification record for 0.12.0
 
 [Local test output](Gameplay/Tests.txt) includes the 76 gameplay checks, 47 feedback checks, 27 motion checks, 1,219 district checks, 17,800 view samples, 34 rifle checks, 21 career checks, input integration, smoke and three completed AI matches. Those tests ran headlessly. The 30, 60 and 120 Hz samples exercise interpolation fractions and item lifetimes. They are independent of the display's refresh rate.
 

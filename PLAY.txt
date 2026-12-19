@@ -1,7 +1,8 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.12.0  /  Work in progress
+Windows x64  /  v0.13.0  /  Work in progress
 
-See Docs/Gameplay.md for controls, gameplay settings and test notes.
+See Docs/Tuning.md for the 0.13.0 changes, test results and bot observer.
+See Docs/Gameplay.md for controls and gameplay settings.
 
 1. Extract the whole ZIP. Open SuburbanWarfare.exe inside SuburbanWarfare.
    Keep the .pck beside the .exe. No login, editor or network required.
@@ -20,7 +21,7 @@ Blue bands and names mark teammates. Orange bands and triangles mark opponents.
 
 WASD move    Mouse look    Left click fire    Right click aim    R reload
 V switches Auto and Single in the game. The counter holds 25 per reload.
-Shift sprint    Ctrl crouch or slide    Space jump    I inspect
+Shift sprint    C crouch or slide    Space jump    I inspect
 G pocket knife    Q tactical    E field upgrade    Tab scores    H toggle HUD    Esc pause/back
 Menus use mouse, arrows and Enter. Click either half of a setting to adjust.
 
@@ -49,9 +50,9 @@ for left and right direction cues.
 
 Free Roam and movement
 No bots or timer. Watch the speed and stance display or press H to hide it.
-Hold Shift to sprint, press Ctrl while moving at speed to slide, then steer
+Hold Shift to sprint, press C while moving at speed to slide, then steer
 or press back to brake. Jump to exit a slide. Double tap Space at a low planter,
-car or pool rim to climb. Double tap Ctrl to lie down. Ctrl or Space
+car or pool rim to climb. Double tap C to lie down. C or Space
 gets you up when there is room. Adjust Double tap (ms) in Controls.
 In Free Roam press Esc or Menu for Camera, Reset Position or Return to Lobby.
 

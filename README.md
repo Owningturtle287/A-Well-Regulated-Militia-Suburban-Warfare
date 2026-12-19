@@ -1,14 +1,18 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.12.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.13.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## Gameplay in 0.12.0
+## Gameplay in 0.13.0
 
-The minimap follows your position and facing. Try a sprint reload, double tap Ctrl to go prone, or double tap Space at the rim of either pool to climb in or out. Tap G for the pocket knife. In **Classes**, select Smoke Bomb and Salvager. Hold Q to prepare the canister and release to throw. Choose a color for each class.
+The first-person kick follows Version 11 again. Vertical aim travel is half the 0.12.0 value. C replaces Ctrl for stance, and the Smoke Bomb reaches about three times farther. Hit cues have their own sound channel. Bots share delayed reports, choose separate routes and can lose track of you.
+
+[Changes, tuning, observer controls and measured results](Docs/Tuning.md) · [Paired matches](Docs/Tuning/League.txt) · [Test logs](Docs/Tuning/Checks.txt)
+
+The minimap follows your position and facing. Try a sprint reload, double tap C to go prone, or double tap Space at the rim of either pool to climb in or out. Tap G for the pocket knife. In **Classes**, select Smoke Bomb and Salvager. Hold Q to prepare the canister and release to throw. Choose a color for each class.
 
 [Gameplay notes and verification](Docs/Gameplay.md) covers shared recoil, bone hit regions, room audio, glass, smoke timing, input changes and known limitations. The screenshots in earlier sections document their original versions.
 
@@ -76,7 +80,7 @@ This update combines the audio and progression milestones. The new **Career** pa
 
 ![Solo movement on Mercer Bend](Docs/Captures/FreeRoam.jpg)
 
-Hold Shift to sprint, press Ctrl while running to slide, and pull back to brake. Steer during a slide or jump to leave it. Double tap Space while approaching a low planter to climb. On a gamepad use the left stick button, B and A. Footsteps and body movement follow actual travel, including when a wall stops you. Ground contact, acceleration and the direction of a turn affect how the body settles.
+Hold Shift to sprint, press C while running to slide, and pull back to brake. Steer during a slide or jump to leave it. Double tap Space while approaching a low planter to climb. On a gamepad use the left stick button, B and A. Footsteps and body movement follow actual travel, including when a wall stops you. Ground contact, acceleration and the direction of a turn affect how the body settles.
 
 ![Sliding through the neighborhood](Docs/Captures/Slide.jpg)
 
@@ -96,9 +100,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.12.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.13.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-gameplay) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.12.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-bot-tuning) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.13.0.zip -Algorithm SHA256`.
 
 ## Rendering
 

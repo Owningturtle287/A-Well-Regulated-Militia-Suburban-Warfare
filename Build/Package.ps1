@@ -14,7 +14,7 @@ $Root = (New-Item -ItemType Directory -Force $Output).FullName
 $Scratch = (New-Item -ItemType Directory -Force "$Root/test $([guid]::NewGuid())").FullName
 $Player = (New-Item -ItemType Directory -Force "$Scratch/SuburbanWarfare").FullName
 $Out = (New-Item -ItemType Directory -Force "$Root/out").FullName
-$ZipName = "SuburbanWarfare-Win64-v0.12.0"
+$ZipName = "SuburbanWarfare-Win64-v0.13.0"
 if ($Configuration -eq 'debug') { $ZipName += '-debug' }
 $Zip = "$Out/$ZipName.zip"
 function Assert-Log($File, $Token) {
@@ -56,6 +56,12 @@ Assert-Log "$Scratch/feedback.log" 'FEEDBACK_CHECKS 47 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/GameplayTests.gd 2>&1 | Tee-Object "$Scratch/gameplay.log"
 if ($LASTEXITCODE) { throw 'Gameplay checks failed' }
 Assert-Log "$Scratch/gameplay.log" 'GAMEPLAY_CHECKS 76 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/AgentTests.gd 2>&1 | Tee-Object "$Scratch/agents.log"
+if ($LASTEXITCODE) { throw 'Agent tests failed' }
+Assert-Log "$Scratch/agents.log" 'AGENT_CHECKS 35 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/TuningBench.gd 2>&1 | Tee-Object "$Scratch/tuning.log"
+if ($LASTEXITCODE) { throw 'Tuning bench failed' }
+Assert-Log "$Scratch/tuning.log" 'BENCH errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/ViewTests.gd 2>&1 | Tee-Object "$Scratch/view.log"
 if ($LASTEXITCODE) { throw 'First person pose tests failed' }
 Assert-Log "$Scratch/view.log" 'VIEW_SAMPLES 17800 errors=0'
@@ -87,7 +93,7 @@ if ($RenderTest) {
     # Use the packaged ANGLE driver on the GPU-less runner.
     $env:SW_CAPTURE_DIR = (New-Item -ItemType Directory -Force "$Root/review").FullName
     Test-Game $Dir '--audio-driver Dummy --rendering-driver opengl3_angle' 'captures' 'CAPTURES_DONE'
-    foreach ($Scene in "Main","Career","Selector","Radio","Preview","Lobby","FreeRoam","Camera","Footwork","Running","Slide","Vault","Lake","Roster","Portrait","Sprint","Classes","Materials","Settings","Intro","Street","Inspect","Aim","Feedback","Release","Exchange","Return","Reach","SlideBack","SlideReturn","Kick","Flinch","Critical","Kitchen","Lots","Grove","Sunbreak","Workshop","Porch","Library","Landing","Pause","Results") {
+    foreach ($Scene in "Main","Career","Selector","Radio","Preview","Lobby","FreeRoam","Camera","Footwork","Running","Slide","Vault","Lake","Roster","Portrait","Sprint","Classes","Materials","Settings","Intro","Street","Inspect","Aim","SightKick","Lethal","Observer","Feedback","Release","Exchange","Return","Reach","SlideBack","SlideReturn","Kick","Flinch","Critical","Kitchen","Lots","Grove","Sunbreak","Workshop","Porch","Library","Landing","Pause","Results") {
         if (!(Test-Path "$env:SW_CAPTURE_DIR/$Scene.png")) { throw "Missing review frame $Scene" }
     }
 }

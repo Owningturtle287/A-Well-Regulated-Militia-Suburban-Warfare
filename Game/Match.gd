@@ -4,6 +4,7 @@ const Competitor=preload("res://Game/Competitor.gd")
 const Rig=preload("res://Game/Rig.gd")
 const Bend=preload("res://Game/Bend.gd")
 var world
+var squad=preload("res://Game/Squad.gd").new()
 var sound
 var units=[]
 var player
@@ -23,6 +24,7 @@ var brass=preload("res://Game/Brass.gd").new()
 class Flight:
 	var owner
 	var panes=[]
+	var metric=""
 	var start:Vector3
 	var at:Vector3
 	var momentum:Vector3
@@ -43,6 +45,18 @@ var echoes=[]
 var feed=[]
 var marker=0.
 var marker_kill=false
+var cue_rank=0
+func confirm_hit(lethal,head):
+	var rank=3 if lethal else (2 if head else 1)
+	if rank<=cue_rank: return
+	cue_rank=rank
+	marker_kill=lethal
+	marker=.26 if lethal else .15
+
+func flush_confirmation():
+	if cue_rank and !silent: sound.confirmation(cue_rank)
+	cue_rank=0
+
 const Trace=preload("res://Game/Trace.gd")
 var fx=preload("res://Game/Effects.gd").new()
 var field_items=preload("res://Game/FieldItems.gd").new()
@@ -83,6 +97,7 @@ func change(next):
 	mode=next
 
 func hide_roster():
+	cue_rank=0
 	flying.clear()
 	brass.clear()
 	fx.clear(self)
@@ -111,6 +126,7 @@ func begin():
 	match_seed+=1
 	random.seed=match_seed
 	hide_roster()
+	squad.reset(self)
 	for u in units: u.reset_match()
 	change("Match")
 	callout("Marshal  /  First to 40")
@@ -143,6 +159,7 @@ func tick_match(d):
 		finish()
 		return
 	if clock<=30 and clock+d>30: sound.say("Thirty",true)
+	if !free_roam: squad.step(self,d)
 	marker-=d
 	caption_time-=d
 	award_time-=d
@@ -310,7 +327,9 @@ func sight(a,b):
 	return Trace.clear(self,a,b)
 
 func noise(p,team,loud):
-	for u in units: u.hear(p,team,loud)
+	if free_roam: return
+	for u in units:
+		if u.ai: u.brain.hear(u,p,team,loud)
 
 func foot(p,team,idx,run):
 	noise(p+Vector3.UP*.74,team,16. if run else 10.)
@@ -378,7 +397,9 @@ func shoot(u):
 	var dir=(u.resolved()+Vector3(noise_rng.randfn(0,spread),noise_rng.randfn(0,spread),noise_rng.randfn(0,spread))).normalized()
 	u.rise()
 	if !silent: fx.pulse(self,u)
-	flying.append(Flight.new(u,origin,dir))
+	var flight=Flight.new(u,origin,dir)
+	flight.metric=squad.shot(u)
+	flying.append(flight)
 	brass.queue_shot(u)
 	if !silent: sound.report(origin,u.idx==0)
 	noise(origin,u.team,29.)
@@ -408,6 +429,8 @@ func update_flights(d):
 		flying.remove_at(i)
 		if hit.is_empty(): continue
 		if hit.collider is Competitor:
+			if f.metric!="" and hit.collider.team!=f.owner.team and hit.collider.invulnerable<=0.:
+				squad.bins[f.metric].hits+=1
 			damage(f.owner,hit.collider,f.distance,f.start,hit.zone)
 			if mode!="Match": return
 		else:
@@ -430,11 +453,13 @@ func damage(u,v,distance=0.,source=null,zone="TORSO"):
 	v.stain=minf(1.,v.stain+.31)
 	if !v.idx and !silent: sound.play("shock",-5.)
 	if !u.idx:
-		marker=.14
-		marker_kill=v.hp<=0.
-		if !silent: sound.play("head" if zone=="HEAD" else "hit",-9 if cfg.quiet else -3)
+		confirm_hit(v.hp<=0.,zone=="HEAD")
 	if v.hp>0: return
 	if v.life<=3: spawn_deaths+=1
+	if u.ai: u.brain.learn(u,.34)
+	if v.ai:
+		v.brain.learn(v,-.38)
+		squad.release(v.idx)
 	field_items.drop(self,v)
 	v.action.reset()
 	v.visible=false
@@ -459,7 +484,6 @@ func damage(u,v,distance=0.,source=null,zone="TORSO"):
 	if !u.idx:
 		award="KILL    "+R.NAMES[v.idx].to_upper()+"    + 100"
 		award_time=1.65
-		marker=.26
 	if !v.idx: callout("Tagged by "+R.NAMES[u.idx])
 	history.append(v.position)
 	if history.size()>8: history.pop_front()

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/AgentTuning.gd" id="1_agent"]
+
+[resource]
+script = ExtResource("1_agent")
+scan_interval = PackedFloat32Array(0.195, 0.133, 0.09)
+reach = PackedFloat32Array(33, 37, 41)
+half_fov = PackedFloat32Array(64, 72, 78)
+response = PackedFloat32Array(0.55, 0.345, 0.235)
+turn_speed = PackedFloat32Array(3.25, 4.32, 5.45)
+acceleration = PackedFloat32Array(17, 25, 34)
+tracking = PackedFloat32Array(0.030, 0.019, 0.011)
+planning = PackedFloat32Array(0.68, 0.85, 1.0)
+vision_budget = 2
+path_budget = 2
+ttl = 1.65
+report_delay = Vector2(0.23, 0.62)
+report_cooldown = 2.7
+recall = 3.65
+exploration = 0.15
+learning_cap = 0.65
+memory_half_life = 26.0
+smoke_absorption = 0.93
+commitment = Vector2(3.6, 7.8)
+claim_time = 1.4
+lane_time = 0.75

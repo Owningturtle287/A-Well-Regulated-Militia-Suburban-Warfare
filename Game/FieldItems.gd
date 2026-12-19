@@ -2,6 +2,7 @@ extends RefCounted
 const R=preload("res://Game/Rules.gd")
 const Rig=preload("res://Game/Rig.gd")
 const Action=preload("res://Game/Action.gd")
+const THROW=preload("res://Game/SmokeThrow.tres")
 var loot=[]
 var cans=[]
 
@@ -55,7 +56,7 @@ func toss(u):
 	node.transform=frame*u.action.palm()
 	var stop=g.ray(u.eye(),node.position,1)
 	if stop: node.position=stop.position+stop.normal*.064
-	cans.append({"node":node,"velocity":u.facing()*9.2+Vector3.UP*3.1+u.velocity*.32,
+	cans.append({"node":node,"velocity":u.facing()*THROW.forward_speed+Vector3.UP*THROW.lift+u.velocity*THROW.inherit_speed,
 		"spin":Vector3(7.,3.,1.),"age":0.,"ground":-1.,"color":u.smoke_color,"rest":false})
 
 func bounce(g,e,d):
@@ -74,9 +75,10 @@ func bounce(g,e,d):
 			var flat=e.velocity.slide(hit.normal)
 			var up=hit.normal.y>.62
 			if up and e.ground<0.:
+				e.first=n.position
 				e.ground=e.age
 				if !g.silent: g.sound.spatial("brass",n.position,-12.)
-			e.velocity=flat*(.74 if up else .81)-hit.normal*e.velocity.dot(hit.normal)*.31
+			e.velocity=flat*(THROW.ground_carry if up else .81)-hit.normal*e.velocity.dot(hit.normal)*.31
 			e.spin=e.spin*.51+hit.normal.cross(flat)*.86
 			if up and e.velocity.length()<.27:
 				e.rest=true

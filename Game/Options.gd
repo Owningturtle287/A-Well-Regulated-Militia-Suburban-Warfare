@@ -71,6 +71,10 @@ func load_options():
 				elif key=="binds" and (b==0 or b< -9 or b>0x1ffffff or b in used): valid=false
 				used.append(b)
 			if !valid: continue
+			# The old format did not track explicitly chosen keys. Never evict
+			# another binding to make room for the new stance default.
+			if key=="binds" and !file.has_section_key("game","stance_revision"):
+				if val[5]==KEY_CTRL and KEY_C not in val: val[5]=KEY_C
 		if key in ["selection","difficulty"] and (val<0 or val>2): continue
 		cfg[key]=val
 	for key in ["xp","played","wins","elims","support","record"]:
@@ -84,6 +88,7 @@ func load_options():
 func save():
 	var f=ConfigFile.new()
 	f.set_value("game","version",2)
+	f.set_value("game","stance_revision",1)
 	for key in cfg:
 		if deadline>0 and key in ["res","full"]: f.set_value("game",key,old_display[int(key=="res")])
 		else: f.set_value("game",key,cfg[key])

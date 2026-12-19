@@ -42,6 +42,8 @@ var sprinting=false
 var ready_in=0.
 var pitch=0.
 var weapon="classic"
+# Gameplay aim is in radians. Render springs never feed this accumulator.
+const AIM_SCALE=.5
 var offset=Vector2.ZERO
 var shot_rng=RandomNumberGenerator.new()
 var burst=0
@@ -58,7 +60,8 @@ func resolved():
 
 func rise():
 	var profile=R.RECOIL[weapon]
-	offset.x=minf(profile.rise,offset.x+profile.first+minf(burst,6.)*profile.ramp)
+	var climb=profile.first+minf(burst,6.)*profile.ramp
+	offset.x=minf(profile.rise*AIM_SCALE,offset.x+climb*AIM_SCALE)
 	offset.y=clampf(offset.y+shot_rng.randf_range(-profile.side,profile.side),-profile.drift,profile.drift)
 	burst+=1
 	idle_time=0.
@@ -87,31 +90,10 @@ var step=0.
 var inspect=0.
 var vault=0.
 var ai=false
-var think=0.
-var memory=0.
-var last_seen=Vector3.ZERO
-var target=-1
-var delay=0.
-var path=[]
-var goal=Vector3.ZERO
-var repath=0.
-var stuck=0.
+var brain=preload("res://Game/Agent.gd").new()
 var ai_motion=Vector3.ZERO
-var ai_error=Vector3.ZERO
-var ai_fire=false
-var ai_sprint=false
-var ai_tactical=false
-var ai_field=false
-var ai_jump=false
-var waypoint=0
-var seen_count=0
 var age=0.
 var rng=RandomNumberGenerator.new()
-const ROUTES=[
-	[Vector2(-23,4),Vector2(-4,2),Vector2(10,-2),Vector2(30,0)],
-	[Vector2(-30,-7),Vector2(-11,-5),Vector2(3,-7),Vector2(19,-6),Vector2(31,-7)],
-	[Vector2(-22,8),Vector2(-2,9),Vector2(-2,16),Vector2(4,16),Vector2(4,26),Vector2(16,9),Vector2(27,7)],
-	[Vector2(-32,-24),Vector2(-15,-28),Vector2(6,-26),Vector2(6,-21),Vector3(3,3.27,-14),Vector2(3,-9),Vector2(18,0),Vector2(36,4),Vector2(65,-6),Vector2(21,-40),Vector2(21,-49),Vector2(-51,-28),Vector3(-51,3.27,-16)]]
 
 func setup(g,i):
 	game=g
@@ -142,9 +124,8 @@ func reset_match():
 	best=0
 	field=R.COOLDOWN
 	age=0.
-	waypoint=0
-	seen_count=0
 	rng.seed=game.match_seed+idx*23
+	brain.restart(self)
 	spawn(game.start_point(idx),false)
 
 func spawn(p,safety):
@@ -206,19 +187,8 @@ func spawn(p,safety):
 	visible=idx!=0
 	stance(false)
 	contributors.clear()
-	target=-1
-	memory=0.
-	delay=0.
-	think=idx*.013
 	ai_motion=Vector3.ZERO
-	ai_fire=false
-	ai_tactical=false
-	ai_sprint=false
-	ai_field=false
-	ai_jump=false
-	path=[]
-	stuck=0.
-	repath=0.
+	brain.reset(self)
 	if idx==0:
 		game.player_spawned()
 	else:
@@ -257,7 +227,7 @@ func tick(d):
 		stain=maxf(0.,stain-d*.64)
 		if hp>=R.HEALTH: stain=0.
 		contributors.clear()
-	var cmd=decide(d) if ai else game.commands(d)
+	var cmd=brain.decide(self,d) if ai else game.commands(d)
 	act(d,cmd)
 	if idx: rig.drive(self,d)
 
@@ -399,109 +369,3 @@ func move_bot(d,c,wish,run,speed):
 	if step<=0 and dist>.003 and is_on_floor():
 		step=1.86 if run else 1.48
 		game.foot(position,team,idx,run)
-
-func hear(p,enemy,loud):
-	if enemy==team or hp<=0 or !ai or target!=-1: return
-	var squared=position.distance_squared_to(p)
-	if squared>loud*loud: return
-	if squared>loud*loud*.39 and !game.ray(eye(),p,1).is_empty(): return
-	last_seen=p
-	memory=2.6
-	repath=0.
-
-func sense():
-	var level=game.cfg.difficulty
-	var prev=target
-	target=-1
-	var best_dist=32.+level*4.
-	var forward=facing()
-	for other in game.units:
-		if other.team==team or other.hp<=0: continue
-		var point=other.eye()-Vector3.UP*(.08 if other.prone else .25)
-		var delta=point-eye()
-		if delta.length()>best_dist: continue
-		if delta.normalized().dot(forward)<.23 and delta.length()>3.4: continue
-		if !game.sight(eye(),point): continue
-		target=other.idx
-		last_seen=point
-		best_dist=delta.length()
-		memory=3.3
-	if target>=0:
-		if game.contact<0: game.contact=age
-		seen_count+=1
-		if prev!=target:
-			delay=rng.randf_range(.32,.55)*[1.65,1.,.66][level]
-			if idx%2 and hp<76: ai_tactical=true
-		var err=(.1+best_dist*[.042,.023,.012][level])
-		ai_error=Vector3(rng.randfn(0,err),rng.randfn(0,err*.83),rng.randfn(0,err))
-	elif prev>=0: repath=0.
-	if field<=0 and ((charges==0 and !kit[0]) or (kit[1]==0 and energy<2.) or (kit[1] and kit[0] and stock<=R.STOCK-R.CAP)): ai_field=true
-	if charges>0 and kit[0]==0 and target<0 and memory<=0 and life>3. and rng.randf()<.044: ai_tactical=true
-
-func next_goal():
-	if memory>0: return last_seen
-	var route=ROUTES[idx%4]
-	var j=waypoint%(2*route.size())
-	if j>=route.size(): j=2*route.size()-1-j
-	if team: j=route.size()-1-j
-	var entry=route[j]
-	var p=entry if entry is Vector3 else Vector3(entry.x,0,entry.y)
-	if position.distance_to(p)<2.8:
-		waypoint+=1
-		repath=0.
-	return p
-
-func decide(d):
-	var level=game.cfg.difficulty
-	think-=d
-	delay-=d
-	memory-=d
-	repath-=d
-	if think<=0:
-		sense()
-		think=[.22,.14,.088][level]+rng.randf()*.025
-	if target<0:
-		goal=next_goal()
-		if repath<=0:
-			path=game.route(position,goal)
-			repath=.84+rng.randf()*.35
-		while path.size() and Vector2(path[0].x-position.x,path[0].z-position.z).length()<.284: path.pop_front()
-		var dir=(path[0] if path.size() else position)-position
-		dir.y=0
-		ai_motion=dir.normalized()
-		ai_sprint=age>1.25 and memory<=0 and energy>.23 and clip>7
-		if Vector2(velocity.x,velocity.z).length()<.45: stuck+=d
-		else: stuck=0.
-		if stuck>.55:
-			ai_jump=true
-			ai_motion=ai_motion.rotated(Vector3.UP,1.38)
-		if stuck>1.45:
-			waypoint+=1
-			repath=0.
-			stuck=0.
-			memory=0.
-		ai_fire=false
-	else:
-		var toward=last_seen-position
-		toward.y=0.
-		var side=toward.normalized().cross(Vector3.UP)
-		ai_motion=side*.47*signf(sin(age*2.6+idx))+toward.normalized()*(.61 if toward.length()>14 else -.11)
-		ai_sprint=false
-	for friend in game.units:
-		if friend==self or friend.hp<=0: continue
-		var away=position-friend.position
-		if away.length()<1.34: ai_motion+=away.normalized()*(1.34-away.length())
-	ai_motion.y=0
-	ai_motion=ai_motion.limit_length()
-	var gaze=(last_seen+ai_error-eye()) if target>=0 else ai_motion
-	# Bot input counters a fraction of climb with the ordinary turn rate.
-	if target>=0: gaze.y-=gaze.length()*minf(.045,offset.x*.67)
-	if !gaze.is_zero_approx():
-		rotation.y=rotate_toward(rotation.y,atan2(-gaze.x,-gaze.z),d*(3.8+level*.89))
-		pitch=rotate_toward(pitch,asin(clampf(gaze.normalized().y,-1.,1.)),d*3.)
-	if target>=0: ai_fire=delay<=0 and burst<6 and facing().dot(gaze.normalized())>.997 and game.sight(eye(),last_seen)
-	var cmd={"move":ai_motion,"sprint":ai_sprint,"low":false,"jump":ai_jump,"fire":ai_fire,"aim":target>=0,"reload":clip==0 or (target<0 and clip<8),"inspect":false,"tactical":ai_tactical,"field":ai_field}
-	ai_jump=false
-	ai_tactical=false
-	ai_field=false
-	return cmd

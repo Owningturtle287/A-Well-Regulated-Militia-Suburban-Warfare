@@ -1,0 +1,161 @@
+0.12.0
+Skill 0/1/2 = Practice/Regular/Veteran. Style 0/1/2 = still/run/bot.
+Samples every half second for the seven NPCs. All percentages use live samples.
+seed  skill  style  score   secs  first   cells   center%   outer%   idle%   stall%   loft samples  route Jaccard
+ 730     0      0    34-40  262.8   6.83     58     23.19    14.87     4.46     4.10        0        0.463
+ 731     1      0    23-40  147.6   6.07     73     15.07    13.05     1.69     1.47       33        0.349
+ 732     2      0    38-40  120.6   5.88     48     13.66     6.79     0.79     0.58        0        0.403
+ 733     0      1    18-40  182.6   6.35     51     25.29     6.09     3.43     3.09        0        0.392
+ 734     1      1    30-40  152.0   5.85     66     25.08     7.70     2.10     1.67       12        0.441
+ 735     2      1    27-40  120.5   5.62     52     26.87     6.22     0.85     0.85        0        0.343
+ 736     0      2    34-40  180.3   6.78     45     34.89     5.57     3.75     3.40        0        0.329
+ 737     1      2    39-40  155.2   5.98     51     33.39     3.33     2.28     2.22       22        0.405
+ 738     2      2    37-40  107.7   5.90     49     23.21     5.70     1.47     1.38        0        0.348
+ 739     0      0    23-40  196.0   6.93     58     17.80     4.57     4.01     3.65       12        0.413
+ 740     1      0    25-40  143.4   6.12     46     17.80     6.26     3.07     2.79        0        0.376
+ 741     2      0    30-40  116.2   5.97     43     29.79     6.91     1.41     1.34        0        0.317
+ 742     0      1    30-40  217.3   6.60     50     26.65     2.72     2.93     2.79        3        0.449
+ 743     1      1    26-40  136.2   6.10     47     25.79    10.86     1.82     1.58        0        0.387
+ 744     2      1    26-40  119.2   5.82     48     27.14     8.20     1.06     1.06        0        0.413
+ 745     0      2    40-29  175.3   6.55     52     42.86     3.45     3.58     3.17        0        0.391
+ 746     1      2    40-38  129.0   6.28     49     34.49     6.43     1.70     1.51        0        0.387
+ 747     2      2    40-38  107.4   5.70     48     28.75     3.50     1.55     1.47        0        0.306
+ 748     0      0    32-40  227.4   6.65     66     21.73     5.73     3.73     3.35       12        0.466
+ 749     1      0    28-40  145.9   6.10     56     17.81     8.54     1.47     1.13        0        0.404
+ 750     2      0    24-40  124.5   5.83     58     21.76    11.22     1.14     0.87       14        0.396
+ 751     0      1    20-40  209.0   6.32     68     26.31     9.42     3.15     2.63       37        0.477
+ 752     1      1    37-40  161.4   5.93     46     38.52     3.39     1.64     1.44        0        0.393
+ 753     2      1    40-39  130.6   5.48     46     31.20     5.95     1.06     0.86        0        0.349
+Distinct openings for each bot over 24 seeds [2, 3, 3, 5, 2, 2, 3]
+idle 2.54%
+stall 2.28%
+center 26.19%
+outer 7.06%
+upper 0.31%
+Mean visited cells 53.08
+Mean pairwise route overlap 0.392
+Peak yaw rate 5.580 rad/s, matched turns 2.734%
+Matches with upper-floor samples 8
+Opening variety and mean coverage by player style
+0 9 matches 14 distinct 56.22 cells
+1 9 matches 16 distinct 52.67 cells
+2 6 matches 15 distinct 49 cells
+
+0.13.0
+Skill 0/1/2 = Practice/Regular/Veteran. Style 0/1/2 = still/run/bot.
+Samples every half second for the seven NPCs. All percentages use live samples.
+seed  skill  style  score   secs  first   cells   center%   outer%   idle%   stall%   loft samples  route Jaccard
+ 730     0      0    19-40  144.3   6.42     63      9.75    12.19     2.38     1.55       36        0.380
+ 731     1      0    26-40  138.8   5.52     65      7.14    15.35     1.13     0.83       32        0.420
+ 732     2      0    27-40  140.2   5.58     67     15.09    14.50     1.18     0.83      125        0.311
+ 733     0      1    32-40  201.6   7.32     86     19.58    14.65     2.47     1.33       62        0.335
+ 734     1      1    36-40  182.5   5.48     65     15.71     9.62     2.34     1.54      117        0.363
+ 735     2      1    36-40  135.1   5.37     65      8.11    11.67     1.50     1.25       14        0.289
+ 736     0      2    40-31  175.8   7.48     57     30.34     4.60     2.89     1.58       79        0.348
+ 737     1      2    40-38  137.0   5.53     54     18.30     3.97     2.68     1.89       48        0.300
+ 738     2      2    40-32  103.5   5.45     68     10.62    17.68     1.16     0.83        0        0.304
+ 739     0      0    36-40  323.3   6.17    101      8.19    20.50     2.46     1.18      195        0.391
+ 740     1      0    34-40  168.0   6.90     67     12.39    14.09     0.78     0.53       85        0.338
+ 741     2      0    37-40  121.9   5.20     66      9.15    13.73     1.06     0.77       13        0.313
+ 742     0      1    34-40  243.1   6.02    103     14.76    22.56     2.08     1.21       96        0.361
+ 743     1      1    33-40  175.9   5.77     83     12.86    12.49     1.75     1.11      134        0.352
+ 744     2      1    36-40  110.8   5.47     64      5.78    14.05     1.01     0.78        0        0.323
+ 745     0      2    40-31  170.5   6.40     60     22.58     7.14     2.54     1.17       21        0.381
+ 746     1      2    40-28  135.2   6.63     61     18.92     7.48     2.07     1.70       49        0.322
+ 747     2      2    40-35  119.2   5.20     58     17.16    11.51     1.64     1.22       26        0.278
+ 748     0      0    30-40  149.9   6.25     76     11.51    13.09     2.07     1.20       65        0.379
+ 749     1      0    30-40  148.8   8.92     65     10.50     7.51     1.49     1.05      105        0.414
+ 750     2      0    38-40  145.5   5.10     59     14.35    11.67     1.34     1.05       86        0.332
+ 751     0      1    27-40  197.6   6.35     71     16.47    10.53     3.17     1.43      163        0.431
+ 752     1      1    23-40  154.8   5.75     57     11.64    13.75     1.65     0.82      162        0.380
+ 753     2      1    35-40  129.0   5.33     68     11.76    12.16     1.77     1.31       79        0.250
+Distinct openings for each bot over 24 seeds [10, 11, 9, 10, 10, 13, 10]
+idle 1.97%
+stall 1.19%
+center 14.08%
+outer 12.90%
+upper 3.78%
+Mean visited cells 68.71
+Mean pairwise route overlap 0.346
+Peak yaw rate 6.211 rad/s, matched turns 0.103%
+Matches with upper-floor samples 22
+Opening variety and mean coverage by player style
+0 9 matches 42 distinct 69.89 cells
+1 9 matches 45 distinct 73.56 cells
+2 6 matches 34 distinct 59.67 cells
+
+0.13.0. Shot resolution by estimated range and observation at trigger time
+First shots include reacquisitions, ammo and action delays. Memory includes audio and dated reports.
+                         shots  hits   hit %   first shots   mean ms
+Practice
+         close_clear    1254   497   39.63        235        609
+        close_memory     422    10    2.37         34       1156
+       close_partial      60    12   20.00         19        668
+           far_clear    4902   789   16.10        646        596
+          far_memory     676    11    1.63        100        753
+         far_partial     224    20    8.93         33        611
+           mid_clear    9168  2137   23.31       1088        669
+          mid_memory    1525    28    1.84        139        727
+         mid_partial     457    47   10.28         77        666
+               total   18688  3551   19.00       2371        656
+Regular
+         close_clear     614   307   50.00        159        385
+        close_memory     292     7    2.40         22        736
+       close_partial      21     4   19.05          3        450
+           far_clear    6601  1370   20.75        948        408
+          far_memory    1216    42    3.45        160        567
+         far_partial     415    33    7.95         84        425
+           mid_clear    4925  1586   32.20        830        455
+          mid_memory    1193    21    1.76        125        600
+         mid_partial     251    31   12.35         45        403
+               total   15528  3401   21.90       2376        448
+Veteran
+         close_clear     344   187   54.36         89        320
+        close_memory     212     5    2.36         16       1512
+       close_partial      14     6   42.86          5        360
+           far_clear    7201  1950   27.08       1293        297
+          far_memory    1528    53    3.47        159        534
+         far_partial     336    39   11.61         74        317
+           mid_clear    2910  1214   41.72        619        326
+          mid_memory    1062    33    3.11         94        489
+         mid_partial      88    12   13.64         31        328
+               total   13695  3499   25.55       2380        338
+Event counts
+accepted 2863
+blocked 14
+delivered 7620
+experiences 3587
+goals 2729
+heard 2856
+loft_arrivals 93
+loft_goals 281
+paths 22569
+queued 8775
+sight_samples 738204
+yields 45
+Observer sample from the last four events per game
+730 | 144.17 Vale first shot close_clear 433 ms | 144.18 Moss radio Hale / North loop | 144.20 June acquire radio wait 0.51 | 144.20 June radio Vale / 1472
+731 | 137.60 Moss lost -28.2 11.7 | 137.75 Moss acquire vision wait 0.40 | 137.77 Finch first shot far_clear 400 ms | 138.15 Moss first shot far_clear 400 ms
+732 | 140.15 June first shot close_clear 367 ms | 140.17 Kite acquire radio wait 0.29 | 140.17 Kite radio June / 1476 | 140.20 Finch acquire vision wait 0.27
+733 | 201.07 Hale radio Finch / Mercer west | 201.33 Kite first shot far_clear 567 ms | 201.33 Finch first shot far_clear 633 ms | 201.52 June first shot mid_clear 733 ms
+734 | 181.97 Moss radio Hale / Wren junction | 181.97 Moss first shot mid_clear 400 ms | 182.10 North radio Hale / Wren junction | 182.13 Hale first shot mid_clear 483 ms
+735 | 134.95 Kite radio Vale / Wren south | 135.03 June lost -4.9 31.5 | 135.07 Vale radio June / 1477 | 135.10 Finch Regroup Linden junction 0.98 best 0.98
+736 | 175.73 Finch first shot mid_clear 450 ms | 175.75 North radio Finch / Mercer | 175.82 YOU acquire vision wait 0.58 | 175.83 North acquire vision wait 0.63
+737 | 136.52 June first shot far_clear 450 ms | 136.68 Hale lost -29.8 16.9 | 136.73 North first shot mid_clear 867 ms | 136.75 YOU acquire vision wait 0.33
+738 | 103.40 June Explore Wren junction 1.00 best 1.07 | 103.42 Moss first shot far_clear 250 ms | 103.48 North radio Moss / Mercer | 103.53 YOU first shot far_clear 267 ms
+739 | 322.73 Hale radio Finch / Mercer west | 322.73 June first shot mid_clear 550 ms | 322.85 Moss acquire vision wait 0.71 | 323.27 Hale first shot mid_clear 550 ms
+740 | 167.43 Hale acquire vision wait 0.45 | 167.70 June acquire vision wait 0.41 | 167.73 Moss acquire vision wait 0.31 | 167.90 Hale first shot mid_clear 467 ms
+741 | 121.48 Moss acquire vision wait 0.31 | 121.75 Finch first shot far_clear 283 ms | 121.80 Moss first shot far_clear 317 ms | 121.87 Finch lost -34.5 -3.3
+742 | 242.93 Vale first shot mid_clear 650 ms | 242.93 Kite acquire vision wait 0.57 | 243.02 Hale radio Moss / East walk | 243.08 North radio Moss / East walk
+743 | 174.82 Finch acquire vision wait 0.36 | 175.18 Finch first shot far_clear 367 ms | 175.27 North Explore Mercer east 0.87 best 1.13 | 175.30 Moss radio Finch / 1473
+744 | 110.62 June acquire vision wait 0.32 | 110.63 Hale acquire vision wait 0.30 | 110.73 Moss lost -37.6 12.5 | 110.73 Hale lost -37.6 12.5
+745 | 170.33 Kite radio June / Wren north | 170.35 June first shot mid_clear 417 ms | 170.37 YOU Support Mercer west 0.73 best 1.13 | 170.47 Moss first shot close_clear 400 ms
+746 | 134.75 Hale acquire vision wait 0.53 | 134.85 Moss first shot mid_partial 517 ms | 134.93 Moss radio North / 1476 | 135.15 Finch radio North / 1476
+747 | 118.95 Vale first shot mid_clear 250 ms | 118.97 Hale acquire vision wait 0.18 | 118.97 Moss lost -2.2 7.2 | 119.15 Hale first shot mid_clear 183 ms
+748 | 149.75 Hale acquire radio wait 0.70 | 149.75 Hale radio North / Mercer west | 149.77 Vale Support 1472 0.33 best 0.64 | 149.82 June acquire vision wait 0.62
+749 | 148.58 Moss lost -42.6 -26.7 | 148.60 Hale radio Finch / West link | 148.72 Moss acquire vision wait 0.32 | 148.78 Kite radio June / 1472
+750 | 145.37 Vale acquire radio wait 0.31 | 145.37 Vale radio Kite / Wren junction | 145.40 June acquire radio wait 0.28 | 145.40 June radio Kite / Wren junction
+751 | 197.00 Kite first shot far_clear 517 ms | 197.10 North first shot far_clear 733 ms | 197.30 Moss first shot far_clear 583 ms | 197.32 Kite lost 2.9 25.2
+752 | 154.50 Finch first shot far_memory 1767 ms | 154.62 Moss acquire vision wait 0.40 | 154.77 Kite acquire vision wait 0.39 | 154.77 Moss lost -36.0 -15.3
+753 | 128.52 June acquire radio wait 0.40 | 128.52 June radio Kite / Wren north | 128.53 North first shot far_clear 250 ms | 128.83 Vale Regroup Wren junction 0.91 best 0.98
+Replaying seed 740 reproduced the complete LEAGUE record on the same host.

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/SmokeThrow.gd" id="1_throw"]
+
+[resource]
+script = ExtResource("1_throw")
+forward_speed = 19.6
+lift = 5.8
+inherit_speed = 0.32
+ground_carry = 0.55

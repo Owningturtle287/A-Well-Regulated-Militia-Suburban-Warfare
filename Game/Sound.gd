@@ -47,7 +47,7 @@ func setup(game):
 	score=ambience(preload("res://Audio/AfterTheSirens.ogg"))
 	rain=ambience(preload("res://Audio/Eaves.ogg"))
 	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
-	for key in ["click","head","fizz","snap","tail","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
+	for key in ["click","head","kill","fizz","snap","tail","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
 		clips[key]=synth(key)
 	for bus in ["Street","Room","Across","Distant","Occluded"]:
 		var i=AudioServer.bus_count
@@ -63,6 +63,10 @@ func setup(game):
 		echo.predelay_msec=13 if bus=="Room" else 68
 		echo.wet={"Room":.32,"Street":0.,"Across":.04,"Distant":.085,"Occluded":.07}[bus]
 		AudioServer.add_bus_effect(i,echo)
+	# Confirmations are 2D, pre-shaped and dry. No street or room send.
+	if AudioServer.get_bus_index("Feedback")<0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count-1,"Feedback")
 	var limiter=AudioEffectLimiter.new()
 	limiter.ceiling_db=-1
 	AudioServer.add_bus_effect(0,limiter)
@@ -79,7 +83,7 @@ func say(key,priority=false):
 		radio.play()
 
 func synth(id):
-	var secs={"win":2.,"loss":2.,"draw":2.,"breath":.67}.get(id,.29)
+	var secs={"hit":.078,"head":.085,"kill":.106,"win":2.,"loss":2.,"draw":2.,"breath":.67}.get(id,.29)
 	var bytes=PackedByteArray()
 	var rate=22050
 	var frames=int(secs*rate)
@@ -102,11 +106,14 @@ func synth(id):
 				s=n*.63*exp(-t*645.)+.47*sin(3650*w)*exp(-t*52.)+.28*sin(5791*w)*exp(-t*87.)
 				s+=.21*sin(2280*w)*exp(-t*38.)
 			"breath": s=mid*sin(PI*t/secs)*.42
-			"hit","head":
-				var sharp=id=="head"
-				s=(.58*n+.4*sin(w*(2210 if sharp else 1050)))*exp(-t*122.)
-				s+=sin(w*(560. if sharp else 235.))*.51*exp(-t*49.)
-				if sharp: s+=.37*sin(3240*w)*exp(-absf(t-.022)*141.)
+			"hit","head","kill":
+				var pitch={"hit":1380.,"head":2340.,"kill":1710.}[id]
+				var click=sin(w*(pitch-3100.*t))*.46+(mid-low)*.66
+				s=click*exp(-t*64.)+.36*sin(w*(610.-2900.*t))*exp(-t*54.)
+				if id=="head": s+=.32*sin(w*3460.)*exp(-absf(t-.012)*120.)
+				if id=="kill" and t>.029:
+					var x=t-.029
+					s+=(.46*sin(x*TAU*2690.)+.27*sin(x*TAU*980.)+.32*(n-mid))*exp(-x*57.)*minf(1.,x*2000.)
 			"fizz": s=(n-mid)*(.27+.14*sin(48*w))*sin(PI*t/secs)
 			"snap": s=(n*.76+.23*sin(w*391.))*exp(-t*184.)
 			"tail": s=(low+mid*.45)*minf(1.,t*90.)*exp(-t*14.)
@@ -119,12 +126,16 @@ func synth(id):
 					if age<0: continue
 					var hz=tune[id][j]*age*TAU
 					s+=.34*(sin(hz)+.4*sin(hz*.5)+.21*sin(hz*2.01))*exp(-age*2.81)
+		if id in ["hit","head","kill"]: s=.58*tanh(1.92*s)
 		bytes.encode_s16(i*2,int(30000*clampf(s,-1.,1.)*minf(1.,(secs-t)*31.)*minf(1.,t*2600.)))
 	var stream=AudioStreamWAV.new()
 	stream.format=AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate=rate
 	stream.data=bytes
 	return stream
+
+func confirmation(rank):
+	if rank>0: emit(["","hit","head","kill"][rank],null,-6.5 if g.cfg.quiet else -1.5,1.,"Feedback")
 
 func play(id,db=0.,speed=0.):
 	emit(id,null,db,speed)
@@ -209,7 +220,7 @@ func emit(id,p,db,speed,route=""):
 	if id in ["win","loss","draw"]: group="music"
 	elif id=="breath": group="ambience"
 	elif id in STEPS: group="footsteps"
-	elif id in ["click","page","rank"]: group="interface"
+	elif id in ["click","page","rank","hit","head","kill"]: group="interface"
 	var gain=g.cfg.master*g.cfg[group]*.0001
 	if id in ["report","snap","tail"] and p!=null: gain*=.01*g.cfg.remote
 	if gain<=0: return

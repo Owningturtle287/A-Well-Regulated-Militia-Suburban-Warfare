@@ -34,6 +34,7 @@ var action_time=0.
 var saved_camera=Transform3D.IDENTITY
 var saved_fov=60.
 var review_camera=false
+var bot_debug=false
 var receipt={}
 var rank_sting=false
 var demo_flash=0.
@@ -50,6 +51,8 @@ func record_result():
 
 func _ready():
 	var args=OS.get_cmdline_user_args()
+	bot_debug=args.has("--bot-debug")
+	squad.audit=bot_debug
 	automation=args.has("--smoke") or args.has("--trials") or args.has("--captures")
 	silent=automation
 	if automation: save_path="user://validation.cfg"
@@ -311,6 +314,9 @@ func _input(e):
 		if mouse: rotating=false
 		return
 	if key and e.echo: return
+	if bot_debug and key and e.keycode==KEY_F8 and mode=="Match" and !free_roam:
+		squad.selected=-1 if squad.selected==7 else maxi(1,squad.selected+1)
+		return
 	var code=e.keycode if key else (-e.button_index if mouse else 0)
 	var joy=e.button_index if pad_button else -1
 	if binding>=0:
@@ -424,6 +430,7 @@ func update_view(d):
 		"Results": frame_camera(Vector3(-9,4.2,6),Vector3(5,1,-14),55.)
 
 func _process(d):
+	flush_confirmation()
 	time+=d
 	mode_time+=d
 	if mode=="Results" and rank_sting and mode_time>1.65:

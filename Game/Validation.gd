@@ -236,6 +236,23 @@ func capture():
 	p.inspect=0.
 	p.aim=1.
 	await shot("Aim")
+	# Use the production shot tick, recoil accumulator and pose solve.
+	p.ads_request=true
+	var held={"aim":true,"sprint":false,"move":Vector3.ZERO,"low":false,"fire":true,"inspect":false,"jump":false,"reload":false,"tactical":false,"field":false}
+	for i in 3: p.act(1./60.,held)
+	var victim=g.units[6]
+	g.damage(p,victim)
+	await shot("SightKick")
+	g.flush_confirmation()
+	for i in 4: g.damage(p,victim)
+	if !g.marker_kill: push_error("Missing lethal feedback")
+	await shot("Lethal")
+	g.marker=0.
+	g.squad.selected=1
+	g.units[1].brain.perceive(g.units[1])
+	await shot("Observer")
+	g.squad.selected=-1
+	p.spawn(Vector3(-2,0.1,10.4),false)
 	p.aim=0.
 	g.show_hud=false
 	p.position=Vector3(3,.1,-18)
