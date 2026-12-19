@@ -93,6 +93,15 @@ static func hand_target(side,t,insert,returning):
 	var away=Vector3(.0,-.162,0.) if left else Vector3(.0,-.205,0.)
 	var side_clearance=Vector3(.0,-.211,-.117) if left else Vector3(.141,.0,.0)
 	pose.origin+=away.lerp(side_clearance,s)*loose
+	# Follow the curved insert with the finger pads until the hand clears
+	# its lower lip. Keep the pivot in the moving socket's local space.
+	if left and weight>.5:
+		var blend=1.-smoothstep(.26,.55,loose)
+		var pivot=Vector3(0.,-.039,-.183)
+		var roll=Basis(Vector3.RIGHT,1.025*loose)
+		var path=insert*Transform3D(roll,pivot-roll*pivot)*Hands.sockets[1]
+		pose.origin=pose.origin.lerp(path.origin,blend)
+		pose.basis=pose.basis.slerp(path.basis,blend)
 	pose.origin+=Vector3(-.119 if left else .145,0.,0.)*smoothstep(.48,.97,loose)
 	var release=smoothstep(.46,.9,loose)
 	return [pose,s,release]
