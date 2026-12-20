@@ -102,6 +102,9 @@ func solve(space,goal,mix_to,release,profile="",strength=0.,trigger=0.):
 			if excess>-.22:
 				var rounded=(excess+.22)*(excess+.22)/.88 if excess<.22 else excess
 				var rotation=rounded*(1. if side<0 else 1.-mix_to)
+				# Fade the stock clearance constraint as tools or the ledge take over.
+				# Their local grip planes can pass through the elbow axis.
+				if profile: rotation*=1.-strength
 				var hinge_axis=ring.cross(axis_out)
 				if hinge_axis.length_squared()>.0000001: ring=ring.rotated(hinge_axis.normalized(),rotation)
 	elbow=shoulder+aim*along+ring*radius

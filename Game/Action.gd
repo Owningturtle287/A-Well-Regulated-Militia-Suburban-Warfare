@@ -234,7 +234,9 @@ func socket(j):
 	if state=="knife":
 		var handle=Basis(Vector3.UP,.91)*Basis(Vector3(.96,0,.28),Vector3(-.28,0,.96),Vector3.DOWN)
 		return Transform3D(handle,-(handle*Vector3(-.078,.038,.003)))
-	return Transform3D(Hands.sockets[2].basis,Vector3(.06,-.061,.065))
+	# Roll the grip around the canister origin. Its release path stays in palm().
+	var roll=Basis(Vector3.RIGHT,.235)
+	return Transform3D(roll*Hands.sockets[2].basis,roll*Vector3(.06,-.061,.065))
 
 func paint(dim,rig):
 	update_visible(dim)

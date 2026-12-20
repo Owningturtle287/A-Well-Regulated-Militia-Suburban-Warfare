@@ -90,6 +90,33 @@ def tube(side):
     offsets=np.array([[0,0,0],[1,0,0],[-10,-4,0],[-17,1,0],[18,0,1]])
     if side: offsets=np.array([[0,0,0],[9,4,9],[15,5,13],[15,14,18],[0,0,0]])
     move=offsets[digit]*ease((68-dist[:,None])/49)
+    # Preserve each nail bed and its pad together. The old closest-point
+    # fit flattened the index against the grip. Start from the original
+    # tissue, orient the distal section, then fair back into the flexed web.
+    def frame(along,up):
+        d=unit(np.float64(along))
+        b=unit(np.cross(d,up))
+        return np.stack((d,np.cross(b,d),b))
+    beds=[([30,9,-211],[0,-1,-.1],[1,0,0]),
+          ([31,9,-182],[.26,-1,-.24],[1,0,0]),
+          ([32,5,-152],[.45,-1,-.44],[1,0,0]),
+          ([32,-6,-129],[.17,-1,-.41],[1,0,0]),
+          ([-28,0,-235],[-.06,-1,.67],[-1,0,0])]
+    if side:
+        beds=[([-26,-40,134],[.03,-.8,-.62],[-1,0,0]),
+              ([-26,-62,149],[.08,-.55,-.85],[-1,0,0]),
+              ([-27,-81,163],[.19,-.21,-1],[-1,0,0]),
+              ([-21,-97,170],[.47,-.18,-1],[-1,-.1,0]),
+              ([26,6,134],[.24,-1,-.24],[1,0,0])]
+    for k,(location,along,front) in enumerate(beds):
+        selected=digit==k
+        pulp=rest[selected&(dist<19)].mean(axis=0)
+        base_axis=rest[selected&(dist>29)&(dist<41)].mean(axis=0)-pulp
+        dorsal=[0,1,0] if k<4 else [-1,0,0]
+        local=(rest[selected]-pulp)@frame(base_axis,dorsal).T
+        target=location+(local*[.91,.87,(-1 if side else 1)*.85])@frame(along,front)
+        w=ease((67-dist[selected,None])/43)
+        move[selected]+=w*(target-grip[selected]-move[selected])
     # Smooth the falloff across webs. Preserve UV duplicates in the projection.
     a,b=edges.T
     links=csr_matrix((1/np.bincount(a)[a],(a,b)),shape=(len(v),len(v)))
@@ -106,7 +133,13 @@ def tube(side):
                 shift[j]=(projected[j]-q)*((.52-gap)/gap)
         projected+=shift
         if _<4: projected+=.43*(links@shift-shift)
-    if not side:
+    if side:
+        # Keep the proximal index clear of the guard on the way into the curl.
+        zone=ease((projected[:,1]+89)/10)*ease((133-projected[:,2])/12)
+        zone*=ease((6-projected[:,0])/14)
+        zone*=ease((projected[:,2]-79)/18)*ease((projected[:,1]*-1-32)/17)
+        projected[:,0]-=zone*np.maximum(0,16.8+projected[:,0])
+    else:
         # Sweep the underside before releasing. A pad can touch the curved
         # shoulder at rest yet cut the wider belly when drawn straight down.
         palm_x=projected[:,0]
