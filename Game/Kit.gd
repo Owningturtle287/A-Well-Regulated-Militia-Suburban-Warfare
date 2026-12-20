@@ -13,6 +13,24 @@ var tag=""
 var batch_group=""
 var body
 var hull
+var detail={}
+var receive=false
+
+func bake_detail():
+	for key in detail:
+		var collider=StaticBody3D.new()
+		collider.collision_layer=4
+		collider.collision_mask=0
+		collider.set_meta("surface",key[0])
+		var part=CollisionShape3D.new()
+		part.set_meta("material_id",key[1])
+		part.shape=ConcavePolygonShape3D.new()
+		part.shape.backface_collision=true
+		part.shape.set_faces(detail[key])
+		collider.add_child(part)
+		owner_node.add_child(collider)
+	detail.clear()
+
 var car_detail=PackedVector3Array()
 var footprints
 var decor = []
@@ -118,6 +136,10 @@ func primitive(shape,p,s,c,rot=Vector3.ZERO,mat=0):
 	var verts:PackedVector3Array=data[0]
 	var norms:PackedVector3Array=data[1]
 	var offset=b[2]
+	if world and (receive or tag in ["roof","streetlamp","hoop","wire"]):
+		var key_detail=[tag,mat,floori(p.x/14.),floori(p.z/14.)]
+		if !detail.has(key_detail): detail[key_detail]=PackedVector3Array()
+		for idx in data[2]: detail[key_detail].append(p+basis*(verts[idx]*s))
 	if world and tag=="car":
 		for idx in data[2]: car_detail.append(p+basis*(verts[idx]*s))
 	st.set_color(col)
@@ -179,6 +201,8 @@ func wall(p,s,rot=Vector3.ZERO,round_body=false):
 		var h=level*3.2
 		if p.y-s.y/2>h+1.81 or p.y+s.y/2<h+.1: continue
 		block_nav(grid if level==0 else upper,p,s,round_body)
+
+	return host
 
 func block_nav(layer,p,s,round_body=false):
 	var span=Vector2(s.x,s.z)+Vector2(.81,.81)

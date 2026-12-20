@@ -1,0 +1,273 @@
+full2
+Agent 0
+AGENT_CHECKS 35 errors=0
+Feedback 0
+FEEDBACK_CHECKS 47 errors=0
+Gameplay 0
+WINDOW CHECKS 194 obstructions []
+GAMEPLAY_CHECKS 76 errors=0
+Input 0
+INTEGRATION_ERRORS 0
+Motion 0
+MOTION_CHECKS 27 errors=0
+Career 0
+CAREER_CHECKS 21 errors=0
+Rifle 0
+RIFLE_CHECKS 34 errors=0
+District 0
+CHECKS 1219 passed / 0 failed
+smoke 0
+PASS timeout draw
+PASS movement and first contact
+CHECKS_DONE errors=0 elapsed_ms=767
+View 0
+VIEW_SAMPLES 17800 errors=0
+trials 0
+FULL 2 [40, 38] time 164.999999999954 contact 6.34999999999998 early 0 visits 94 kills [12, 9, 11, 8, 18, 5, 12, 3]
+PASS completed seeded match
+CHECKS_DONE errors=0 elapsed_ms=51726
+trials
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 5496 ms | Headless test |
+PASS startup, map and roster
+PASS Anchor selection
+PASS custom persistence and lobby return
+PASS dormant intro
+PASS skip intro once, Runner
+PASS pause and queued changes
+PASS friendly fire disabled
+PASS single award, assist and elimination
+PASS field cooldown persists, new class applies
+PASS Smoke Bomb blocks perception
+PASS Echo queued
+PASS score cap and end guard
+PASS clean rematch
+PASS timeout draw
+FULL 0 [40, 39] time 131.016666666594 contact 6.49999999999998 early 2 visits 65 kills [13, 10, 11, 6, 9, 11, 14, 5]
+PASS completed seeded match
+FULL 1 [40, 33] time 128.883333333259 contact 6.24999999999998 early 1 visits 74 kills [11, 10, 14, 5, 9, 11, 8, 5]
+PASS completed seeded match
+FULL 2 [40, 38] time 164.999999999954 contact 6.34999999999998 early 0 visits 94 kills [12, 9, 11, 8, 18, 5, 12, 3]
+PASS completed seeded match
+CHECKS_DONE errors=0 elapsed_ms=51726
+PolishTests
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 5050 ms | Headless test |
+PASS C down at 0, still crouched at 333 ms
+PASS Stand veto under low ceiling
+PASS Tap after head clearance
+PASS C +100 ms C selects prone
+PASS Sprint tap, second tap 17 ms, 800 ms recovery
+SIGHT fps=30 walk=false post_px=0.00057696252735 notch_px=0.36190717564631 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=30 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=60 walk=false post_px=0.00057696252735 notch_px=0.36212385352905 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=60 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=120 walk=false post_px=0.00057696252735 notch_px=0.3623208814429 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=120 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+PASS Cancel before commit
+PASS Release aim mid-reload
+PASS Fire after one commit
+FLIGHT (-26.55, 0.0, -32.0) -> (-18.48697, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 1.59 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-13.1072, 1.580515, -32.0) legal=true path=true
+PASS Pool -22 side -1 idx 0 y 1.59 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 0.95 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 0.95 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-18.48697, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 1.59 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-13.1072, 1.580515, -32.0) legal=true path=true
+PASS Pool -22 side -1 idx 5 y 1.59 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 0.95 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (-17.45, 0.0, -32.0) -> (-25.51303, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 1.59 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-28.7705, 1.583016, -32.0) legal=true path=true
+PASS Pool -22 side 1 idx 0 y 1.59 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 0.95 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 0.95 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-25.51303, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 1.59 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-28.7705, 1.583016, -32.0) legal=true path=true
+PASS Pool -22 side 1 idx 5 y 1.59 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 0.95 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (37.45, 0.0, 33.0) -> (45.51303, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 1.59 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (50.8928, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side -1 idx 0 y 1.59 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 0.95 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 1.011348, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 0.95 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (45.51303, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 1.59 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (50.8928, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side -1 idx 5 y 1.59 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 0.95 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 1.011348, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (46.55, 0.0, 33.0) -> (38.48697, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 1.59 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (33.1072, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side 1 idx 0 y 1.59 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 0.95 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 1.011347, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 0.95 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (38.48697, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 1.59 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (33.1072, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side 1 idx 5 y 1.59 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 0.95 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 1.011347, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+PASS Intact pane rejects traversal
+PASS Independent pane hit 1
+PASS Independent pane hit 2
+PASS Independent pane hit 3
+PASS Pane disappears from both paths
+PASS Sill retained
+SWEEP window 1 [(-56.65, -0.003477, -11.05), (-56.65, 0.976, -11.05), (-56.65, 0.976, -12.84), (-56.65, 0.04, -12.84)]
+PASS Broken window side 1
+SWEEP window -1 [(-56.65, 0.029043, -12.95), (-56.65, 0.976, -12.95), (-56.65, 0.976, -11.16), (-56.65, 0.008, -11.16)]
+PASS Broken window side -1
+PASS Blocked landing veto
+PASS Narrow aperture veto
+PASS Oblique car -0.21
+PASS Oblique car 0.21
+PASS Restart restores pane
+PASS Glancing thin moving slope / metal side 1.0
+PASS Glancing thin moving slope / metal side -1.0
+PASS Glancing thin moving slope / masonry side 1.0
+PASS Glancing thin moving slope / masonry side -1.0
+PASS Glancing thin moving slope / wood side 1.0
+PASS Glancing thin moving slope / wood side -1.0
+PASS Glancing thin moving slope / water side 1.0
+PASS Glancing thin moving slope / water side -1.0
+PASS Glancing thin moving slope / glass side 1.0
+PASS Glancing thin moving slope / glass side -1.0
+PASS Glancing thin moving slope / generic side 1.0
+PASS Glancing thin moving slope / generic side -1.0
+BOUNDS decals=64 voices=20 fragments=96 panes=153
+PASS Burst budgets
+PASS 15 Hz moving target spam / contact sprint=false
+PASS 15 Hz moving target spam / miss sprint=false
+PASS 15 Hz moving target spam / blocked sprint=false
+PASS 15 Hz moving target spam / contact sprint=true
+PASS 15 Hz moving target spam / miss sprint=true
+PASS 15 Hz moving target spam / blocked sprint=true
+HANDS fov=72 rate=30 samples=172 peak_step=17.753061841643 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=72 rate=60 samples=344 peak_step=9.29157334215284 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=72 rate=120 samples=688 peak_step=5.10336879121908 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=30 samples=172 peak_step=20.1797016952489 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=60 samples=344 peak_step=10.3178297555148 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=120 samples=688 peak_step=5.52807464956553 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+REPLAY start=120 death=420 last=450 speed=3.75170532060027 ring=390
+PASS Pre-roll and post-roll
+PASS Single respawn, no replay writes / ticks=121
+REPLAY start=0 death=12 last=42 speed=1.0 ring=390
+PASS Pre-roll and post-roll
+PASS Single respawn, no replay writes / ticks=121
+REPLAY start=0 death=85 last=115 speed=1.30741246020918 ring=390
+PASS Pre-roll and post-roll
+PASS Remapped skip
+PASS Single respawn, no replay writes / ticks=121
+POLISH errors=0
+ViewTests
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 5217 ms | Headless test |
+MAX 0/seam_mm 0.0001 @ 2/0/3.16/57/0.75
+MAX 0/length_mm 0.0015 @ move/4/151/1.0
+MAX 0/det_error 0.0001 @ 4/0/2.2/98/0.0
+MAX 0/bend 59.3365 @ move/4/151/1.0
+MAX 0/twist 72.911 @ cut/4/1.2/8/0.75
+MAX 0/socket_mm 0.0001 @ 0/0/3.16/54/0.0
+MAX 0/angle 0.056 @ 0/0/3.16/29/0.25
+MAX 1/seam_mm 0.0001 @ 0/0/2.2/113/0.25
+MAX 1/length_mm 0.0001 @ move/0/72/0.75
+MAX 1/det_error 0.0 @ 0/0/3.16/133/1.0
+MAX 1/bend 59.172 @ 2/0/3.16/160/0.5
+MAX 1/twist 73.8782 @ cut/4/2.51/11/0.5
+MAX 1/socket_mm 0.0 @ 0/0/3.16/145/0.25
+MAX 1/angle 0.0 @ 0/0/3.16/0/0.0
+MAX 0/step 9.4052 @ cut/0/1.2/8/1.0
+MAX 0/cuff 8.0549 @ cut/0/1.2/10/1.0
+MAX 0/step_mm 32.9169 @ cut/3/1.2/8/1.0
+MAX 1/step 6.9871 @ 0/0/3.16/160/0.75
+MAX 1/cuff 6.7583 @ cut/2/2.51/8/0.75
+MAX 1/step_mm 27.0827 @ cut/3/2.51/5/0.75
+VIEW_SAMPLES 17800 errors=0
+TuningBench
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 6528 ms | Headless test |
+KICK hip_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00686962436885 swing=0.02907814830542 camera=0.0073955792468 settle_steps=11
+KICK hip_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301156819 swing=0.04766291379929 camera=0.01611598953605 settle_steps=11
+KICK hip_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301063687 swing=0.04766288399696 camera=0.01611598813906 settle_steps=11
+KICK ads_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00495241954923 swing=0.02368027251214 camera=0.00532481702976 settle_steps=11
+KICK ads_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750699592754 swing=0.03764926735312 camera=0.0116035155952 settle_steps=10
+KICK ads_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750698894262 swing=0.03764927806333 camera=0.0116035155952 settle_steps=10
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=60 elevation=-10.0 move=0.0 xz=12.689115524292 contact=0.66666666666667 wall_before=false
+THROW hz=60 elevation=10.0 move=0.0 xz=28.3449115753174 contact=1.46666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=5.0 xz=21.9914741516113 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=4.0643835067749 contact=0.93333333333333 wall_before=true
+THROW hz=60 elevation=0.0 move=0.0 xz=19.0182800292969 contact=0.98333333333333 wall_before=false
+BENCH errors=0
+Mix2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mercer Bend ready in 6112 ms | Headless test |
+STEREO samples, peak dBFS, mono RMS dBFS, filtered RMS, samples over .01
+MIX reports master [45056, -1.0, -15.45, -26.43, 42738] feedback [46592, -120.0, -120.0, -120.0, 0]
+MIX hit master [40960, -1.0, -14.26, -25.47, 38951] feedback [40960, -4.06, -21.52, -32.74, 15680]
+MIX head master [45056, -1.0, -14.55, -25.46, 42372] feedback [45056, -3.83, -22.96, -32.28, 15815]
+MIX kill master [45056, -1.0, -13.59, -25.02, 42615] feedback [45056, -4.0, -19.86, -30.34, 25518]
+MIX reduced master [45056, -1.0, -17.81, -29.17, 40578] feedback [45056, -9.0, -24.8, -35.27, 20458]
+MIX full master [40960, -1.0, -10.01, -21.39, 39634] feedback [45056, -0.12, -15.31, -25.78, 26948]
+CONTACT inside=false distance=1.2 route=Street master=[12288, -2.13, -23.55, -31.12, 7302]
+CONTACT inside=false distance=15.0 route=Occluded master=[16384, -30.91, -51.19, -62.38, 166]
+CONTACT inside=true distance=1.2 route=Room master=[12288, -2.7, -23.3, -30.45, 9854]
+CONTACT inside=true distance=15.0 route=Room master=[16384, -20.41, -42.52, -51.12, 2512]
+MIX errors=0

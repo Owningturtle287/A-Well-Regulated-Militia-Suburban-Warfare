@@ -1,8 +1,9 @@
 extends RefCounted
 # Separate layers pivot with the forearm. The hand keeps the fitted contact pose.
 static var parts={}
-const TONES=["c0aa81","646f71","606344","303739","935332"]
-const STRAPS=["292929","898e91","966443","9a2f24","bb914a"]
+const Anatomy=preload("res://Game/Anatomy.gd")
+const TONES=["dfd2b7","646f71","606344","303739","935332"]
+const STRAPS=["392921","898e91","966443","9a2f24","bb914a"]
 const CAST=preload("res://Game/Cast.gd")
 static func profile(slot):
 	if parts.has(slot): return parts[slot]
@@ -22,7 +23,7 @@ static func profile(slot):
 			r*=sqrt(maxf(.0005,1.-pow(minf(t,0.)/.034,2.)))*(1.-.38*smoothstep(.201,.24,t))
 			rows.append([t,r])
 	elif slot==1 or slot==3:
-		rows=[[.219,.070],[.216,.076],[.215,.081],[.217,.086],[.222,.089],[.232,.09],[.239,.086],[.243,.087],[.247,.091],[.254,.09],[.256,.088],[.262,.089],[.264,.087],[.264,.084],[.269,.084],[.287,.09],[.30,.087],[.319,.083],[.33,.088],[.35,.095],[.37,.088],[.39,.09],[.425,.103],[.451,.094],[.49,.094],[.535,.101],[.6,.094],[.69,.094]]
+		rows=[[.203,.065],[.194,.071],[.19,.078],[.191,.081],[.194,.083],[.198,.084],[.202,.083],[.206,.085],[.224,.088],[.233,.09],[.236,.089],[.238,.086],[.241,.087],[.244,.092],[.249,.094],[.262,.093],[.268,.089],[.269,.085],[.269,.084],[.287,.09],[.30,.087],[.319,.083],[.33,.088],[.35,.095],[.37,.088],[.39,.09],[.425,.103],[.451,.094],[.49,.094],[.535,.101],[.6,.094],[.69,.094]]
 		if slot==3: rows=[[-.035,.006],[-.025,.031],[.006,.038],[.028,.043],[.037,.047],[.05,.048],[.072,.047],[.088,.051],[.127,.052],[.155,.061],[.169,.074],[.189,.076],[.208,.073]]+rows
 	else:
 		rows=[[.085,.045],[.084,.052],[.085,.054],[.087,.055],[.088,.055],[.089,.054],[.09,.054],[.122,.056],[.123,.057],[.125,.057],[.127,.056],[.128,.054],[.128,.048]]
@@ -38,6 +39,8 @@ static func profile(slot):
 				var ridge=cos(a*3.+t*9.)-.45*cos(a*5.-t*5.)
 				r*=1.+muscle*(.049*ridge+.057*sin(a-.7))+.013*cos(a*2.+t*13.)
 				profile_r+=.095*muscle
+				var tendon=pow(maxf(0.,cos(6.*a-.42-t*5.)),6.)
+				r+=.0014*tendon*(1.-smoothstep(.04,.122,t))+.0023*exp(-pow(absf(t-.03)*66.,2.))*maxf(0.,sin(a))
 			if slot==1 or (slot==3 and t>.139):
 				t+=.006*cos(a*2.+t*14.)+.003*sin(a*4.+t*6.)
 				r+=.003*sin(a*4.+t*18.)+.0014*cos(a*9.-t*42.)
@@ -58,6 +61,7 @@ static func profile(slot):
 	a[Mesh.ARRAY_NORMAL]=normals
 	a[Mesh.ARRAY_TEX_UV]=coord
 	a[Mesh.ARRAY_INDEX]=idx
+	if slot!=2: Anatomy.skin_arm(a)
 	var mesh=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 	parts[slot]=mesh
@@ -70,7 +74,8 @@ static func fabric(slot,col):
 	m.set_shader_parameter("tone",Color(col))
 	m.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 	m.set_shader_parameter("grain",preload("res://Art/Surfaces/GrainNR.png"))
-	m.set_shader_parameter("albedo",preload("res://Art/Face0.jpg"))
+	m.set_shader_parameter("albedo",Anatomy.textures()[0])
+	m.set_shader_parameter("detail",Anatomy.textures()[1])
 	return m
 
 static var sockets=[]
@@ -112,6 +117,7 @@ static func prepare():
 		var base=sets.pop_front()
 		base[Mesh.ARRAY_TEX_UV]=uv
 		base[Mesh.ARRAY_INDEX]=index
+		Anatomy.skin_hand(base)
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,base,sets)
 		parts["hand"+str(side)]=m
 
@@ -135,6 +141,7 @@ static func attach(wrist,arm,left):
 		n.name=["Skin","Cuff","Strap"][slot]
 		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arm.add_child(n)
+	Anatomy.bind(wrist,arm,hand,left)
 	for n in arm.get_children():
 		n.custom_aabb=AABB(-Vector3.ONE*.76,Vector3.ONE*1.52)
 

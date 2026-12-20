@@ -46,7 +46,7 @@ static func park(world,p,paint):
 	if !mesh: build()
 	var mi=MeshInstance3D.new()
 	world.owner_node.add_child(mi)
-	mi.mesh=mesh
+	mi.mesh=ArrayMesh.new()
 	mi.position=p
 	if proxies.is_empty(): split_mesh()
 	for style in proxies:
@@ -58,22 +58,33 @@ static func park(world,p,paint):
 		var collider=CollisionShape3D.new()
 		collider.shape=proxies[style]
 		body.add_child(collider)
+		if style.begins_with("glass_"):
+			var panel=MeshInstance3D.new()
+			body.add_child(panel)
+			var tool=SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for v in proxies[style].get_faces(): tool.add_vertex(v)
+			tool.generate_normals()
+			panel.mesh=tool.commit()
+			panel.material_override=world.mats[18]
+			panel.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			world.owner_node.impacts.register(body,panel,"car")
 	for i in names.size():
 		var style=names[i]
-		if style=="glass":
-			mi.set_surface_override_material(i,world.mats[18])
-		elif style=="paint":
+		if style=="glass": continue
+		mi.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(i))
+		if style=="paint":
 			var m=ShaderMaterial.new()
 			m.shader=preload("res://Game/Coachwork.gdshader")
 			m.set_shader_parameter("field_map",preload("res://Art/Irradiance.png"))
 			m.set_shader_parameter("paint",Color(paint))
 			m.set_shader_parameter("glass",style=="glass")
 			m.set_shader_parameter("horizon",world.SKY_MAP)
-			mi.set_surface_override_material(i,m)
+			mi.set_surface_override_material(mi.mesh.get_surface_count()-1,m)
 		else:
 			var m=StandardMaterial3D.new()
 			m.albedo_color=Color({"chrome":"aeb2b8","plastic":"2a2c31","rubber":"16171a"}[style])
 			m.roughness=.32 if style=="chrome" else .78
 			m.metallic=.68 if style=="chrome" else .03
 			m.cull_mode=BaseMaterial3D.CULL_DISABLED
-			mi.set_surface_override_material(i,m)
+			mi.set_surface_override_material(mi.mesh.get_surface_count()-1,m)

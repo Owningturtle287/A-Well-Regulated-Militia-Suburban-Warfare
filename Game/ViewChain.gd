@@ -27,9 +27,13 @@ var upper
 var layers=[]
 var hand
 var rest
+var digits
+var sleeve
 
 func _init(w,a,s):
 	wrist=w
+	digits=w.get_node("Digits")
+	sleeve=w.get_node("Sleeve")
 	arm=a
 	side=s
 	hand=w.get_child(0)
@@ -119,7 +123,7 @@ func solve(space,goal,mix_to,release):
 	var joint=Quaternion(axis,inv*upper)
 	var cap=Quaternion(axis,(inv*metacarpal).normalized())
 	var correction=Quaternion.IDENTITY.slerp(cap,minf(.48,.52/maxf(bend,.001)))
+	Hands.Anatomy.drive(sleeve,arm,joint,correction,twist)
+	Hands.Anatomy.flex(digits,side,stage,free if free>0. else mix_to,0.)
 	for m in layers:
 		m.set_shader_parameter("swing",Vector4(joint.x,joint.y,joint.z,joint.w))
-		m.set_shader_parameter("carpal",Vector4(correction.x,correction.y,correction.z,correction.w))
-		m.set_shader_parameter("twist",twist)

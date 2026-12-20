@@ -49,6 +49,10 @@ func setup(game):
 	for key in STEPS+FOLEY: clips[key]=load("res://Audio/"+key.capitalize()+".ogg")
 	for key in ["click","head","kill","fizz","snap","tail","hit","confirm","signal","slide","latch","win","loss","draw","breath","brass"]:
 		clips[key]=synth(key)
+	for name_ in ["swish","cut"]: clips[name_]=synth(name_)
+	for name_ in ["glass","metal","masonry","wood","water","ping","shatter","generic"]:
+		banks[name_]=[]
+		for take in 3: banks[name_].append(synth(name_))
 	for bus in ["Street","Room","Across","Distant","Occluded"]:
 		var i=AudioServer.bus_count
 		AudioServer.add_bus()
@@ -107,13 +111,24 @@ func synth(id):
 				s+=.21*sin(2280*w)*exp(-t*38.)
 			"breath": s=mid*sin(PI*t/secs)*.42
 			"hit","head","kill":
-				var pitch={"hit":1380.,"head":2340.,"kill":1710.}[id]
-				var click=sin(w*(pitch-3100.*t))*.46+(mid-low)*.66
-				s=click*exp(-t*64.)+.36*sin(w*(610.-2900.*t))*exp(-t*54.)
-				if id=="head": s+=.32*sin(w*3460.)*exp(-absf(t-.012)*120.)
-				if id=="kill" and t>.029:
-					var x=t-.029
-					s+=(.46*sin(x*TAU*2690.)+.27*sin(x*TAU*980.)+.32*(n-mid))*exp(-x*57.)*minf(1.,x*2000.)
+				var heavy=id=="kill"
+				var hz=174. if heavy else (278. if id=="head" else 234.)
+				s=1.5*(n-mid)*exp(-t*460.)+1.38*(mid-low)*exp(-t*79.)
+				s+=(.69*sin(w*hz*(1.32-minf(.63,t*23.)))+low*1.42)*exp(-t*(42. if heavy else 69.))
+				if heavy: s+=(mid*.96+.36*sin(w*128.))*exp(-absf(t-.025)*121.)
+			"swish": s=(mid*.79+low*1.36)*exp(-absf(.109-t)*27.)
+			"cut": s=1.44*mid*exp(-t*45.)+low*1.36*exp(-absf(t-.047)*58.)+.51*sin(w*123.)*exp(-t*35.)
+			"wood","generic": s=(mid*1.4+.46*sin(w*368.)+.3*sin(w*609.))*exp(-t*52.)
+			"masonry": s=(mid*1.6+n*.49)*exp(-t*47.)+n*.4*exp(-absf(t-.053)*74.)+low*exp(-absf(t-.092)*42.)
+			"metal","ping":
+				s=n*exp(-t*137.)+.26*(sin(w*1324.)+sin(w*2659.))*exp(-t*24.)
+				if id=="ping": s+=.34*sin(w*(3680.-4520.*t))*exp(-t*13.)
+			"glass","shatter":
+				s=(n+.38*sin(w*3671.)+.31*sin(w*2145.))*exp(-t*39.)
+				if id=="shatter":
+					for j in 7:
+						s+=(.44*(n-mid)+.22*sin(w*(2118.+j*469.)))*exp(-absf(t-.017-.027*j)*64.)
+			"water": s=low*2.9*exp(-t*29.)+mid*exp(-absf(t-.052)*23.)+.16*sin(w*(478.+t*1277.))*exp(-absf(t-.077)*57.)
 			"fizz": s=(n-mid)*(.27+.14*sin(48*w))*sin(PI*t/secs)
 			"snap": s=(n*.76+.23*sin(w*391.))*exp(-t*184.)
 			"tail": s=(low+mid*.45)*minf(1.,t*90.)*exp(-t*14.)
@@ -203,7 +218,41 @@ func retire(a):
 	active.erase(a)
 	a.queue_free()
 
+var banks={}
+var contacts=[]
+func impact(event):
+	var p=event.at+event.normal*.033
+	var ear=g.player.eye()
+	var distance=ear.distance_to(p)
+	var gain=g.cfg.master*g.cfg.effects*.0001
+	if g.silent or distance>62. or gain<=0.: return
+	var voice=null
+	for candidate in contacts:
+		if !candidate.playing:
+			voice=candidate
+			break
+	if !voice and contacts.size()<20:
+		voice=AudioStreamPlayer3D.new()
+		voice.unit_size=3.8
+		voice.max_distance=64.
+		voice.max_db=0.
+		add_child(voice)
+		contacts.append(voice)
+	if !voice:
+		voice=contacts.pop_front()
+		contacts.append(voice)
+		voice.stop()
+	var field=acoustic(distance,!g.Trace.unobstructed(g,ear,p))
+	var name_="shatter" if event.broken else ("ping" if event.glance else event.kind)
+	voice.stream=banks[name_][event.id%3]
+	voice.global_position=p
+	voice.pitch_scale=.94+.014*((event.id*7)%10)
+	voice.volume_db=linear_to_db(gain)+field.db+(4. if event.broken else 0.)
+	voice.bus="Room" if field.bus=="Street" and enclosure(p)>.52 else field.bus
+	voice.play()
+
 func clear_field():
+	for a in contacts: a.stop()
 	pending.clear()
 	radio.stop()
 	remaining=0.
@@ -291,7 +340,7 @@ func update(d):
 		if playfield and g.player.energy<1.4: play("breath",-9)
 
 func stop_all():
-	for a in [score,rain,radio]+active:
+	for a in [score,rain,radio]+active+contacts:
 		if is_instance_valid(a):
 			a.stop()
 			a.stream=null

@@ -9,7 +9,8 @@ static func world(g,a,b,skip=[]):
 	if hit:
 		var body=hit.collider
 		var part=body.shape_owner_get_owner(body.shape_find_owner(hit.shape))
-		hit.surface=body.get_meta("surface",part.get_meta("component","stone"))
+		hit.surface=body.get_meta("surface",part.get_meta("component","generic"))
+		hit.material_id=part.get_meta("material_id",hit.surface)
 	return hit
 
 static func clear(g,a,b):

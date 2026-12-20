@@ -36,6 +36,10 @@ var yield_time=0.
 var stall=0.
 var pass_timer=0.
 var door=""
+var ads_intent=false
+var sight_time=0.
+var peek=Vector3.ZERO
+var peek_until=0.
 var fire_lane=false
 var pressure=0.
 var shift=1.
@@ -75,6 +79,9 @@ func reset(u):
 	ready=0.
 	since_acquired=-1.
 	jitter=0.
+	ads_intent=false
+	sight_time=0.
+	peek_until=0.
 	fire_lane=false
 	stall=0.
 	yield_time=0.
@@ -97,6 +104,10 @@ func remember(u,ob):
 	var b=u.game.squad
 	var now=b.now
 	var same=ob.source=="vision" and seen and belief and ob.id==belief.id
+	if seen and belief and ob.source=="vision" and ob.id!=belief.id:
+		sight_time=0.
+		ads_intent=false
+		peek_until=0.
 	var motion=Vector3.ZERO
 	if same:
 		var dt=maxf(.016,ob.stamp-belief.stamp)
@@ -113,7 +124,7 @@ func remember(u,ob):
 	ob.motion=motion
 	belief=ob
 	seen=ob.source=="vision"
-	fire_lane=seen or Trace.unobstructed(u.game,u.eye(),ob.p)
+	fire_lane=u.can_fire_line(ob.p)
 
 func hear(u,p,team,loud):
 	if team==u.team or u.hp<=0 or seen: return
@@ -357,6 +368,27 @@ func turn(u,gaze,d):
 	u.rotation.y=wrapf(u.rotation.y+heading.x*d,-PI,PI)
 	u.pitch=clampf(u.pitch+heading.y*d,-1.38,1.38)
 
+func flank(u,spot,side,now):
+	if now<peek_until: return peek
+	peek_until=now+.37
+	# Test real lateral destinations on the same floor. No live opponent query.
+	var back=side.cross(Vector3.UP)
+	var from=u.global_transform
+	# Leave the floor skin out of a lateral test. The actual stance eye
+	# and all projectile queries stay at their measured height.
+	from.origin.y+=.024
+	peek=Vector3.ZERO
+	for offset in [side*2.,-side*2.,side*4.+back*1.5,-side*4.+back*1.5,back*1.4]:
+		if u.test_move(from,offset): continue
+		var at=u.position+offset
+		var floor_hit=u.game.ray(at+Vector3.UP*.24,at-Vector3.UP*.32,1)
+		if !floor_hit or floor_hit.normal.y<.84: continue
+		if peek.is_zero_approx(): peek=offset.normalized()
+		if Trace.unobstructed(u.game,u.shot_origin()+offset,spot):
+			peek=offset.normalized()
+			break
+	return peek
+
 func decide(u,d):
 	var b=u.game.squad
 	var now=b.now
@@ -375,7 +407,12 @@ func decide(u,d):
 		var elapsed=now-belief.stamp
 		var conf=confidence(now)
 		var spot=hypothesis(now)
-		var range_m=u.eye().distance_to(spot)
+		var range_m=u.shot_origin().distance_to(spot)
+		if seen: fire_lane=u.can_fire_line(spot)
+		var tracking=conf>(.21 if ads_intent else .34) and range_m>(2.4 if ads_intent else 3.8) and elapsed<.78
+		sight_time=clampf(sight_time+(d if tracking else -d*1.6),0.,.21)
+		if sight_time>=.13: ads_intent=true
+		if sight_time<=.02: ads_intent=false
 		focus=seen or (elapsed<.64 and conf>.30 and fire_lane)
 		if focus or (elapsed<.94 and fire_lane):
 			if now>=jitter:
@@ -386,11 +423,17 @@ func decide(u,d):
 			gaze=spot+belief.motion*minf(.12,range_m/R.TRAVEL)*.68+error-u.eye()
 			gaze.y-=range_m*u.offset.x*.59
 			aim=true
+	else:
+		ads_intent=false
+		sight_time=0.
 	if focus:
 		mode="Track" if seen else "Recall"
 		var dir=Vector3(gaze.x,0.,gaze.z)
 		var side=dir.normalized().cross(Vector3.UP)
 		move=side*sin(weave+u.age*(2.22*shift))*.64+dir.normalized()*(.58 if dir.length()>14 else -.08)
+		if !fire_lane:
+			move=flank(u,hypothesis(now),side,now)
+			mode="Flank"
 		if u.charges and u.kit[0] and u.hp<=46. and u.action.state=="idle" and u.clip>0: tactical=true
 		stall=0.
 		repath=0.
@@ -407,7 +450,8 @@ func decide(u,d):
 	turn(u,gaze,d)
 	if focus and fire_lane and now>=ready and u.burst<volley:
 		var tolerance=.038+minf(.04,.28/maxf(1.,gaze.length()))
-		fire=u.facing().dot(gaze.normalized())>cos(tolerance)
+		var steady=gaze.length()<4. or (ads_intent and u.aim>=.63) or (!seen and now>=ready+.15)
+		fire=steady and u.facing().dot(gaze.normalized())>cos(tolerance) and u.can_fire_line(u.shot_origin()+u.resolved()*gaze.length())
 	var sprint=!aim and !belief and u.life>1. and u.energy>.24 and u.clip>7 and door==""
 	var field=u.field<=0 and ((!u.kit[0] and !u.charges) or (!u.kit[1] and u.energy<2.) or (u.kit[1] and u.kit[0] and u.stock<=R.STOCK-R.CAP))
-	return {"move":u.ai_motion,"sprint":sprint,"low":false,"jump":stall>.48,"fire":fire,"aim":aim,"reload":u.clip==0 or (!focus and u.clip<8),"inspect":false,"tactical":tactical,"field":field}
+	return {"move":u.ai_motion,"sprint":sprint,"low":false,"jump":stall>.48,"fire":fire,"aim":aim and ads_intent,"reload":u.clip==0 or (!focus and u.clip<8),"inspect":false,"tactical":tactical,"field":field}

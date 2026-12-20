@@ -4,6 +4,8 @@ extends RefCounted
 const Rig=preload("res://Game/Rig.gd")
 const Cast=preload("res://Game/Cast.gd")
 const R=preload("res://Game/Rules.gd")
+const POST=Vector3(0,.0477,-.592)
+const SIGHT=Vector3(0,-.0505,-.515)
 const VIEW_SCALE=.235
 const Exchange=preload("res://Game/Exchange.gd")
 # Shift the hips behind the head when looking down. The camera always
@@ -125,8 +127,8 @@ func still(g):
 	current=compose(g,0.,true)
 	previous=current
 
-func compose(g,d,snap):
-	var u=g.player
+func compose(g,d,snap,actor=null):
+	var u=actor if actor else g.player
 	var m=u.motor
 	var cfg=g.cfg
 	var pose=Pose.new()
@@ -250,6 +252,16 @@ func compose(g,d,snap):
 		var base=Vector3(.176*spread,-.147*spread*(16./9.)/screen,-.46)
 		pose.offset=pose.offset.lerp(Vector3(.041,.015,-.634)-base+carry*.16,check)
 		pose.swing=pose.swing.lerp(Vector3(-.035,1.065,-.134),check)
+	# Constraint in camera space before recoil. Compensate rotation around
+	# the far post, leaving a much larger arc at the near end of the stock.
+	var idle=(1.-weight)*hand_weight
+	var walk=weight*hand_weight*(1.-.28*crouch) if cfg.bob else 0.
+	var pivot=Vector3(.00482+.00046*vertical*walk+.00029*inhale*idle,
+		.00063*sin(phase-.9)*walk+.00032*sin(breath*.74)*idle,
+		.014*sin(phase-.28)*walk+.0038*sin(breath*.81)*idle)
+	var center=Vector3(0,0,-1.107+.0056*vertical*walk+.0016*inhale*idle)
+	pose.swing=pose.swing.lerp(pivot,focus)
+	pose.offset=pose.offset.lerp(center-Basis.from_euler(pivot)*POST-SIGHT,focus)
 	var phase_r=u.elapsed()
 	if reach>0.:
 		# Frame the gesture consistently at different zooms, FOVs and aspect ratios.
@@ -259,7 +271,7 @@ func compose(g,d,snap):
 		var frame=Exchange.framing(phase_r,u.duration)
 		var aim_at=frame[0]
 		aim_at.z*=pad
-		aim_at-=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
+		aim_at-=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46).lerp(SIGHT,focus)
 		pose.offset=pose.offset.lerp(aim_at+carry*.18,reach)
 		pose.swing=pose.swing.lerp(frame[1],reach)
 	# Keep the rig inside its comfortable working volume at wide fields.
@@ -306,17 +318,54 @@ func draw_view(g,fraction):
 	var arms=g.arms
 	var prop=arms.prop
 	prop.visible=u.hp>0.
-	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
-	var target=normal.lerp(Vector3(0,-.0505,-.515),focus)
-	# Fade carry and gait from ADS, retaining the complete transient before
-	# pose interpolation and wrist solving. The pivot remains the prop root.
-	var rotation=Basis.from_euler(a.swing*(1.-a.focus)+a.pivot_kick).slerp(Basis.from_euler(b.swing*(1.-b.focus)+b.pivot_kick),f)
-	var shift=a.offset.lerp(b.offset,f)*Vector3(1.-focus,1.-focus,1.)+a.hand_kick.lerp(b.hand_kick,f)
-	shift+=Vector3(-.013,-.025,.029)*u.prone_amount*(1.-focus)
-	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+shift)*VIEW_SCALE)
-	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
-	var returning=lerpf(a.returning if a.cancel_time==b.cancel_time else 0.,b.returning,f)
-	Exchange.pose(arms,t,true,u.kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL)
+	present(arms,a,b,f,h,aspect,focus,u.kick,u.prone_amount)
+	if u.motor.warp and u.loading<=0. and u.action.state=="idle":
+		var chain=arms.chains[0]
+		var space=Exchange.Chain.presentation(prop)
+		var palm=g.cam.to_local(u.motor.hand_anchor)
+		palm.z=minf(palm.z,-.275)
+		palm.y=clampf(palm.y,-.38,-.125)
+		palm.x=clampf(palm.x,-.29,-.095)
+		var reach=(palm-chain.rest).limit_length(.53)+chain.rest
+		var hand=space*chain.socket
+		var f2=1.-u.vault
+		var w=smoothstep(.03,.31,f2)*(1.-smoothstep(.47,.87,f2))
+		hand.origin=hand.origin.lerp(reach,w)
+		chain.solve(space,space.affine_inverse()*hand,0.,w*.88)
+		Exchange.Hands.Anatomy.flex(chain.digits,-1,"ledge",w,0.)
 	arms.select_mode(u.single,u.mode_flash)
 	u.action.draw_local(u,arms)
 	g.brass.draw(g,f)
+
+static func present(arms,a,b,f,h,aspect,focus,kick,prone):
+	var prop=arms.prop
+	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
+	var target=normal.lerp(SIGHT,focus)
+	# Fade carry and gait from ADS, retaining the complete transient before
+	# pose interpolation and wrist solving. The pivot remains the prop root.
+	var rotation=Basis.from_euler(a.swing+a.pivot_kick).slerp(Basis.from_euler(b.swing+b.pivot_kick),f)
+	# The old reach solver absorbed 12.55% of peak longitudinal
+	# travel at full ADS. Keep the measured v11 kick after alignment.
+	var shift=a.offset.lerp(b.offset,f)+a.hand_kick.lerp(b.hand_kick,f)*(1.-.1255*focus)
+	shift+=Vector3(-.013,-.025,.029)*prone*(1.-focus)
+	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+shift)*VIEW_SCALE)
+	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
+	var returning=lerpf(a.returning if a.cancel_time==b.cancel_time else 0.,b.returning,f)
+	Exchange.pose(arms,t,true,kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL,focus*(1.-Exchange.arc(t,b.duration))*(returning if b.cancel_time>0. else 1.))
+
+func record_actor(g,u,d):
+	# The same damped presentation path used by the live player.
+	if !current or current.base.distance_squared_to(u.position)>3.:
+		tilt=Spring.new()
+		inertia=Spring.new()
+		landing=Spring.new()
+		posture=Spring.new()
+		action=Spring.new()
+		last_velocity=u.velocity
+		weight=0.
+		down=0.
+		exit_pose=null
+		current=compose(g,0.,true,u)
+	previous=current
+	current=compose(g,d,false,u)
+	return current

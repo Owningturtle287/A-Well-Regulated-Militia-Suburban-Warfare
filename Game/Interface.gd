@@ -511,6 +511,17 @@ func hip(p):
 
 func hud():
 	var p=g.player
+	var clip=g.replay
+	if clip.death>=0:
+		bar(mid.x-238,32,476,54,Color(.04,.058,.07,.93))
+		txt(mid.x,68,"KILLCAM    /    "+R.NAMES[clip.killer].to_upper()+"    %.1f×"%clip.speed if clip.playing else "TAGGED BY    "+R.NAMES[clip.killer].to_upper(),29,CHALK,true,.5)
+		bar(mid.x-238,86,476,3,FAINT)
+		if clip.playing:
+			bar(mid.x-238,86,476*clip.cursor/maxi(1,clip.clip.size()-1),3,GOLD)
+			bar(mid.x-238+476.*(clip.death-clip.clip[0].id)/maxi(1,clip.clip.size()-1),80,3,15,RED)
+		bar(mid.x-230,height-96,460,53,Color(.04,.058,.07,.93))
+		txt(mid.x,height-61,"[ "+g.label(6)+" / A ]   SKIP       RESPAWN   %.1f"%maxf(0.,p.restart),23,GOLD,true,.5)
+		return
 	if g.board:
 		scoreboard(false)
 		return

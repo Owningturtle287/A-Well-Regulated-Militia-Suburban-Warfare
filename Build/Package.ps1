@@ -14,7 +14,7 @@ $Root = (New-Item -ItemType Directory -Force $Output).FullName
 $Scratch = (New-Item -ItemType Directory -Force "$Root/test $([guid]::NewGuid())").FullName
 $Player = (New-Item -ItemType Directory -Force "$Scratch/SuburbanWarfare").FullName
 $Out = (New-Item -ItemType Directory -Force "$Root/out").FullName
-$ZipName = "SuburbanWarfare-Win64-v0.13.0"
+$ZipName = "SuburbanWarfare-Win64-v0.14.0"
 if ($Configuration -eq 'debug') { $ZipName += '-debug' }
 $Zip = "$Out/$ZipName.zip"
 function Assert-Log($File, $Token) {
@@ -59,6 +59,9 @@ Assert-Log "$Scratch/gameplay.log" 'GAMEPLAY_CHECKS 76 errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/AgentTests.gd 2>&1 | Tee-Object "$Scratch/agents.log"
 if ($LASTEXITCODE) { throw 'Agent tests failed' }
 Assert-Log "$Scratch/agents.log" 'AGENT_CHECKS 35 errors=0'
+& $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/PolishTests.gd 2>&1 | Tee-Object "$Scratch/polish.log"
+if ($LASTEXITCODE) { throw 'Polish tests failed' }
+Assert-Log "$Scratch/polish.log" 'POLISH errors=0'
 & $Tool --headless --path $ProjectRoot --fixed-fps 60 --script Build/TuningBench.gd 2>&1 | Tee-Object "$Scratch/tuning.log"
 if ($LASTEXITCODE) { throw 'Tuning bench failed' }
 Assert-Log "$Scratch/tuning.log" 'BENCH errors=0'

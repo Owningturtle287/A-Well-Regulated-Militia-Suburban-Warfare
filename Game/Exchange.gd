@@ -106,7 +106,7 @@ static func hand_target(side,t,insert,returning):
 	var release=smoothstep(.46,.9,loose)
 	return [pose,s,release]
 
-static func solve_view(rig,t,insert,out,returning,partial):
+static func solve_view(rig,t,insert,out,returning,partial,lock):
 	var space=Chain.presentation(rig.prop)
 	var base=Hands.sockets[1]
 	if out>0.:
@@ -138,6 +138,8 @@ static func solve_view(rig,t,insert,out,returning,partial):
 		space.origin+=rig.chains[1].room_offset(space,goals[1][0],goals[1][1])
 		for i in 2:
 			space.origin+=rig.chains[i].reach_offset(space*goals[i][0].origin)
+	# Keep ADS fixed after solving reach. Hands still use the final frame.
+	space.origin=space.origin.lerp(before,lock)
 	rig.prop.position+=Chain.SCALE*(space.origin-before)
 	for i in 2:
 		var q=goals[i]
@@ -160,7 +162,7 @@ static func action(rig,t,kick):
 	hinge(rig.release,Vector3(0,-.040,.022),.224*latch)
 	rig.slide_detail.position.z=TRAVEL*maxf(cycle,slide(t))
 
-static func pose(rig,t,local,kick=0.,cancel_time=0.,returning=0.,partial=false):
+static func pose(rig,t,local,kick=0.,cancel_time=0.,returning=0.,partial=false,lock=0.):
 	var old=rig.insert
 	var fresh=rig.spare
 	action(rig,t,kick)
@@ -184,6 +186,7 @@ static func pose(rig,t,local,kick=0.,cancel_time=0.,returning=0.,partial=false):
 	var contact=insert.transform*GRIP
 	var glide=Vector3(-.081,-.096,.024)*sin(PI*h)
 	if local:
-		var adjusted=solve_view(rig,cancel_time if returning>0. else t,insert.transform,out,returning,partial)
+		var adjusted=solve_view(rig,cancel_time if returning>0. else t,insert.transform,out,returning,partial,lock)
 		insert.transform=adjusted
+		Hands.Anatomy.flex(rig.chains[1].digits,1,"support",1.,kick)
 	return contact+glide

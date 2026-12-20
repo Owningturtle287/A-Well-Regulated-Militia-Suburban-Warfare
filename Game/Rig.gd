@@ -262,6 +262,10 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	prop.rotation=Vector3(-.13+pitch*.48+kick*.086-reloading*.67-.22*dash-.25*sink,.34+.107*dash+.042*stride+.02*sin(t*.96),-.056+.077*push-.17*reloading)
 	prop.position+=Vector3(recoil.x-.041*twist,recoil.y-.057*brace,recoil.z)
 	prop.rotation+=Vector3(.79*reloading+recoil.y*2.4-.13*brace,.45*reloading-.18*twist,-.21*reloading+.2*twist)
+	if u and u.aim>0.:
+		var sight=smoothstep(0.,1.,u.aim)*(1.-reloading)
+		prop.position+=Vector3(-.048,.119,.048)*sight
+		prop.rotation+=Vector3(.124,-.32,.053)*sight
 	var contact=Exchange.pose(self,t_reload,false,kick)
 	prop.rotation.x+=crawl*1.17
 	prop.position+=Vector3(0,.21,.31)*crawl

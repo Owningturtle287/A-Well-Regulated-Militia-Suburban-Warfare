@@ -123,6 +123,7 @@ func _ready():
 		harness.start(self,args)
 
 func player_spawned():
+	replay.stop(self)
 	view.reset(self)
 	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
 	arms.dress(cfg.outfit,cfg.band)
@@ -158,6 +159,7 @@ func refresh_style():
 
 func change(next):
 	var before=mode
+	if before=="Match" and next!="Match": replay.stop(self)
 	if next=="Pause" and before=="Match":
 		saved_camera=cam.transform
 		saved_fov=cam.fov
@@ -342,6 +344,9 @@ func _input(e):
 	if mode=="Match":
 		var i=cfg.binds.find(code)
 		if pad_button: i={JOY_BUTTON_RIGHT_STICK:16,JOY_BUTTON_DPAD_RIGHT:15,JOY_BUTTON_A:6,JOY_BUTTON_X:7,JOY_BUTTON_B:5,JOY_BUTTON_LEFT_SHOULDER:8,JOY_BUTTON_RIGHT_SHOULDER:9,JOY_BUTTON_Y:11,JOY_BUTTON_LEFT_STICK:4}.get(joy,-1)
+		if replay.death>=0:
+			if i==6: replay.stop(self)
+			return
 		if i>=0:
 			pressed[i]=true
 			toggles[i]=!toggles.get(i,false)
@@ -426,7 +431,8 @@ func update_view(d):
 		"Match":
 			if automation and harness and harness.visual:
 				view.still(self)
-			view.draw_view(self,Engine.get_physics_interpolation_fraction())
+			if replay.playing: replay.draw(self,Engine.get_physics_interpolation_fraction())
+			else: view.draw_view(self,Engine.get_physics_interpolation_fraction())
 		"Results": frame_camera(Vector3(-9,4.2,6),Vector3(5,1,-14),55.)
 
 func _process(d):
@@ -457,7 +463,7 @@ func _process(d):
 	if !automation or (harness and harness.visual):
 		update_view(d)
 		world.mirror_view(cam,cfg.quality,mode in ["Intro","Match","Results"] or review_camera)
-		lens.injury(player if mode=="Match" else null,cfg)
+		lens.injury(player if mode=="Match" and !replay.playing else null,cfg)
 		lens.update(cam,cam.position.x<160. and (mode in ["Intro","Match","Pause","Results"] or review_camera),cfg,d,automation)
 		sound.update(d)
 		ui.queue_redraw()

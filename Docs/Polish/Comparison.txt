@@ -1,0 +1,146 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+VERSION 0.13.0
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=4 id=99941879830 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=4 id=99941879830 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=true prefire=true leg=true reposition=(-0.08, 0.0, -0.639165)
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=4 id=99941879830 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=4 id=99941879830 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=true prefire=true leg=true reposition=(0.08, 0.0, -0.633953)
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=4 id=100008988698 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=4 id=100008988698 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=true prefire=true leg=true reposition=(-0.08, 0.0, 0.301621)
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=4 id=100008988698 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=54240740932 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=4 id=100008988698 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=true prefire=true leg=true reposition=(0.08, 0.0, 0.565054)
+POSE 32 aim=1.0 fov=45.798095703125 clip=25 hands=(-0.077748, -0.117057, -0.665032)
+POSE 64 aim=1.0 fov=45.798095703125 clip=25 hands=(-0.077749, -0.117058, -0.665033)
+POSE 81 aim=1.0 fov=45.798095703125 clip=24 hands=(-0.076238, -0.107567, -0.646973)
+POSE 116 aim=0.0 fov=58.7155075073242 clip=23 hands=(0.075791, -0.048437, -0.455099)
+POSE 157 aim=0.0 fov=58.7155075073242 clip=23 hands=(-0.216, -0.533, -0.262)
+POSE 186 aim=0.0 fov=58.7155075073242 clip=23 hands=(0.051767, -0.080146, -0.439518)
+POSE 234 aim=0.90909090909091 fov=46.0989532470703 clip=25 hands=(-0.073567, -0.119185, -0.664566)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+VERSION 0.14.0
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 0.95, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 0.95, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=4 id=184532607694 normal=(-0.998427, 0.0, 0.056071) tag=pool.rail clear=false
+RAY pool=-22.0 side=-1 actor=0 from=(-26.55, 1.59, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=4 id=123362874632 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 1.305, -32.0) mask=5 layer=4 id=184532607694 normal=(-0.998427, 0.0, 0.056071) tag=pool.rail clear=false
+RAY pool=-22.0 side=-1 actor=5 from=(-26.55, 1.59, -32.0) to=(-17.45, 0.95, -32.0) mask=5 layer=4 id=123362874632 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=false prefire=false leg=false reposition=(0.0, 0.0, 1.0)
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 0.95, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 0.95, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=4 id=184532607694 normal=(0.998427, 0.0, 0.056071) tag=pool.rail clear=false
+RAY pool=-22.0 side=1 actor=0 from=(-17.45, 1.59, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=4 id=123362874632 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.59, -32.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 1.305, -32.0) mask=5 layer=4 id=184532607694 normal=(0.998427, 0.0, 0.056071) tag=pool.rail clear=false
+RAY pool=-22.0 side=1 actor=5 from=(-17.45, 1.59, -32.0) to=(-26.55, 0.95, -32.0) mask=5 layer=4 id=123362874632 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=false prefire=false leg=false reposition=(0.0, 0.0, -1.0)
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 0.95, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 0.95, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=1 id=56757323343 normal=(-0.998427, 0.0, -0.05607) tag=pool clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=4 id=184683602647 normal=(-0.998427, 0.0, 0.056066) tag=pool.rail clear=false
+RAY pool=42.0 side=-1 actor=0 from=(37.45, 1.59, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=4 id=123429983500 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 1.305, 33.0) mask=5 layer=4 id=184683602647 normal=(-0.998427, 0.0, 0.056066) tag=pool.rail clear=false
+RAY pool=42.0 side=-1 actor=5 from=(37.45, 1.59, 33.0) to=(46.55, 0.95, 33.0) mask=5 layer=4 id=123429983500 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=false prefire=false leg=false reposition=(0.0, 0.0, 1.0)
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 0.95, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 0.95, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=1 id=56757323343 normal=(0.998427, 0.0, 0.05607) tag=pool clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=4 id=184733934298 normal=(0.998427, 0.0, 0.056066) tag=pool.rail clear=false
+RAY pool=42.0 side=1 actor=0 from=(46.55, 1.59, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=4 id=123429983500 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 1.59, 33.0) mask=5 layer=0 id=0 normal=(0.0, 0.0, 0.0) tag=open clear=true
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 1.305, 33.0) mask=5 layer=4 id=184733934298 normal=(0.998427, 0.0, 0.056066) tag=pool.rail clear=false
+RAY pool=42.0 side=1 actor=5 from=(46.55, 1.59, 33.0) to=(37.45, 0.95, 33.0) mask=5 layer=4 id=123429983500 normal=(0.0, 1.0, 0.0) tag=water clear=false
+RIM intent aim=false prefire=false leg=false reposition=(0.0, 0.0, -1.0)
+POSE 32 aim=1.0 fov=45.798095703125 clip=25 hands=(-0.07661, -0.116123, -0.669109)
+POSE 64 aim=1.0 fov=45.798095703125 clip=25 hands=(-0.078169, -0.115083, -0.669256)
+POSE 81 aim=1.0 fov=45.798095703125 clip=24 hands=(-0.076205, -0.106881, -0.649914)
+POSE 116 aim=1.0 fov=45.798095703125 clip=23 hands=(0.075791, -0.04842, -0.455099)
+POSE 157 aim=1.0 fov=45.798095703125 clip=23 hands=(-0.216, -0.533, -0.262)
+POSE 186 aim=1.0 fov=45.798095703125 clip=23 hands=(0.051767, -0.079872, -0.439518)
+POSE 234 aim=1.0 fov=45.798095703125 clip=25 hands=(-0.077452, -0.115667, -0.669616)
+IK Sun12 side=-1 error_mm=0.0 angle=9.77805698088159
+IK Sun12 side=1 error_mm=0.0 angle=15.2606455587826
+IK Sun42 side=-1 error_mm=0.0 angle=53.4350355753001
+IK Sun42 side=1 error_mm=0.0 angle=24.6956827555833
+IK Sun58 side=-1 error_mm=0.0 angle=30.7853394006887
+IK Sun58 side=1 error_mm=0.0 angle=21.5609025492089
+IK Sun78 side=-1 error_mm=0.0 angle=29.9333723394726
+IK Sun78 side=1 error_mm=0.0 angle=18.9759372030948
+IK Sun107 side=-1 error_mm=0.0 angle=57.9660669574707
+IK Sun107 side=1 error_mm=0.0 angle=26.2467367538232
+IK Sun142 side=-1 error_mm=0.0 angle=9.77089381998954
+IK Sun142 side=1 error_mm=0.0 angle=15.336322347239
+IK Room12 side=-1 error_mm=0.0 angle=9.77805698088159
+IK Room12 side=1 error_mm=0.0 angle=15.2606455587826
+IK Room42 side=-1 error_mm=0.0 angle=53.4350150847326
+IK Room42 side=1 error_mm=0.0 angle=24.6956827555833
+IK Room58 side=-1 error_mm=0.0 angle=30.7853359855941
+IK Room58 side=1 error_mm=0.0 angle=21.5609025492089
+IK Room78 side=-1 error_mm=0.0 angle=29.9333825847563
+IK Room78 side=1 error_mm=0.0 angle=18.9759372030948
+IK Room107 side=-1 error_mm=0.0 angle=57.966080617849
+IK Room107 side=1 error_mm=0.0 angle=26.2467367538232
+IK Room142 side=-1 error_mm=0.0 angle=9.77089381998954
+IK Room142 side=1 error_mm=0.0 angle=15.336322347239

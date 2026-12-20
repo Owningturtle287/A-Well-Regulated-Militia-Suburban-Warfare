@@ -87,24 +87,31 @@ func retire(e):
 		e.node.visible=false
 		spare.append(e.node)
 
-func contact(g,at,normal,tag,host):
+func contact(g,at,normal,tag,host,shape=-1,category=""):
 	if g.silent or normal.length_squared()<.5: return
 	var count=[64,96,128,180][g.cfg.quality]
 	var surface=normal.normalized()
 	var spin=rng.randf()*TAU
-	var basis=Basis(Quaternion(Vector3.BACK,surface))*Basis(Vector3.BACK,spin)
+	var tangent=(Vector3.UP if absf(surface.y)<.94 else Vector3.RIGHT).cross(surface).normalized()
+	var basis=Basis(tangent,surface.cross(tangent),surface)*Basis(Vector3.BACK,spin)
 	var kind=0
 	if tag=="water": kind=3
 	elif tag=="glass": kind=2
-	elif tag.begins_with("car_") or tag=="pool": kind=1
-	elif "fence" in tag or "deck" in tag or "trim" in tag or "room" in tag: kind=4
+	elif category=="metal" or tag.begins_with("car_") or tag=="pool": kind=1
+	elif category=="wood" or "fence" in tag or "deck" in tag or "trim" in tag or "room" in tag: kind=4
 	var width=[.134,.111,.25,.46,.144][kind]
 	# Avoid hanging a full decal off an edge or across a panel seam.
 	if host and kind!=3:
-		for axis in [basis.x,-basis.x,basis.y,-basis.y]:
-			var p=at+axis*width*.39
-			var h=g.Trace.world(g,p+surface*.016,p-surface*.016)
-			if !h or h.collider!=host or h.normal.dot(surface)<.93: width*=.42
+		for attempt in 5:
+			var fits=true
+			for j in 8:
+				var point=at+basis.x.rotated(surface,j*PI*.25)*width*.49
+				var h=g.Trace.world(g,point+surface*.009,point-surface*.009)
+				if !h or h.collider!=host or (shape>=0 and h.shape!=shape) or h.normal.dot(surface)<.93 or absf(surface.dot(h.position-at))>.003:
+					fits=false
+					break
+			if fits: break
+			width*=.52
 	for puff in [false,true]:
 		if puff and (kind in [2,3] or g.player.eye().distance_squared_to(at)>625.): continue
 		if g.effects.size()>=count: retire(g.effects.pop_front())

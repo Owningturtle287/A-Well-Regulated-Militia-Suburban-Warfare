@@ -2,7 +2,7 @@ name: Windows desktop
 on:
   workflow_dispatch:
   push:
-    branches: [main, build/mercer-bend, feature/mercer-bend-2, feature/mercer-rendering-rig, feature/mercer-gameplay, feature/mercer-bot-tuning]
+    branches: [main, build/mercer-bend, feature/mercer-bend-2, feature/mercer-rendering-rig, feature/mercer-gameplay, feature/mercer-bot-tuning, feature/mercer-polish]
     tags: ['v*']
 permissions:
   contents: read

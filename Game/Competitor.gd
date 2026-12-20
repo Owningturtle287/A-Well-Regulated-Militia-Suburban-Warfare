@@ -130,8 +130,8 @@ func reset_match():
 
 func spawn(p,safety):
 	position=p
+	motor=Motor.new()
 	if !idx:
-		motor=Motor.new()
 		stride=0.
 		step=0.
 	rotation.y=-PI*.5 if team==0 else PI*.5
@@ -196,6 +196,12 @@ func spawn(p,safety):
 
 func eye():
 	return position+Vector3.UP*eyes
+
+func shot_origin():
+	return eye()
+
+func can_fire_line(point):
+	return game.Trace.unobstructed(game,shot_origin(),point)
 
 func facing():
 	return -transform.basis.z*cos(pitch)+Vector3.UP*sin(pitch)
@@ -306,7 +312,7 @@ func act(d,c):
 		inspect=0.
 		cue=0
 		if !idx and !game.silent: game.sound.play("cloth",-8.)
-	aim=move_toward(aim,1. if c.aim and !run and loading<=0 else 0.,d/R.ADS)
+	aim=move_toward(aim,1. if c.aim and !run else 0.,d/R.ADS)
 	var speed=R.RUN if run else (2.36 if crouching else lerpf(R.WALK,R.STRAFE,aim))
 	if !ai: motor.move(self,d,c,1.24 if prone else speed)
 	else: move_bot(d,c,wish,run,speed)
@@ -341,7 +347,7 @@ func act(d,c):
 		heat=minf(1.,heat+.165)
 		roll=side*.42
 		impulse_speed+=Vector3(.28*side,.66,1.61)*force
-		if !idx: spring+=Vector2(.56,.14*side)*force
+		spring+=Vector2(.56,.14*side)*force
 		game.shoot(self)
 
 func move_bot(d,c,wish,run,speed):
@@ -363,6 +369,9 @@ func move_bot(d,c,wish,run,speed):
 			vault=1.
 	move_and_slide()
 	eyes=lerpf(eyes,.95 if crouching else 1.59,1.-exp(-d*15.))
+	motor.last_ground=is_on_floor()
+	motor.travel=get_real_velocity()*Vector3(1.,0.,1.)
+	motor.speed=motor.travel.length()
 	var dist=Vector2(velocity.x,velocity.z).length()*d
 	step-=dist
 	if is_on_floor(): stride+=dist*PI/(1.86 if run else 1.48)

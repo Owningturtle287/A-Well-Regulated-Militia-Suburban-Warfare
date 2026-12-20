@@ -155,6 +155,7 @@ func build():
 	sun.directional_shadow_max_distance=82.
 	sun.shadow_bias=.028
 	sun.shadow_normal_bias=.52
+	tag="lawn"
 	box(Vector3(0,-.144,0),Vector3(220,.28,200),"596f45",true,Vector3.ZERO,6)
 	load_district()
 	if layout.phase!="gray":
@@ -210,6 +211,22 @@ func load_district():
 		var s=Vector3(a[4],a[5],a[6])
 		var rot=Vector3(a[11],a[12],a[13])
 		batch_group=tag.get_slice("_",0)+"_room_"+str(floori(p.y/3.2))+"_" if tag.contains("_room") else ""
+		if tag.ends_with("_glass"):
+			var host=wall(p,s,rot)
+			var window=MeshInstance3D.new()
+			host.add_child(window)
+			window.mesh=BoxMesh.new()
+			window.mesh.size=s
+			window.position=p
+			window.rotation=rot
+			window.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			window.material_override=mats[18]
+			owner_node.impacts.register(host,window,"house",p,s)
+			window.material_override.set_shader_parameter("sash",true)
+			continue
+		if tag.ends_with("_sash"): continue
+		var frame=tag.get_slice("_",1) in ["sill","jamb","header"] and fposmod(p.y,3.2)>.34
+		receive=!a[9] and !frame and tag not in ["bloom","stripe","court.line","pool.water","pool.liner","reflector"]
 		if a[8]>=0: primitive(int(a[10]),p,s,a[7],rot,23 if tag=="street.sign" else int(a[8]))
 		if tag=="pool.water":
 			var sheet=StaticBody3D.new()
@@ -223,7 +240,10 @@ func load_district():
 			water.shape.height=s.y
 			sheet.add_child(water)
 			water.position=p
-		if a[9]: wall(p,s,rot,a[10]==5 or (a[10]==2 and rot==Vector3.ZERO))
+		receive=false
+		if a[9] or frame:
+			wall(p,s,rot,a[10]==5 or (a[10]==2 and rot==Vector3.ZERO))
+			body.get_child(-1).set_meta("material_id",int(a[8]))
 	batch_group=""
 	tag=""
 	ribbons()
@@ -244,6 +264,7 @@ func load_district():
 					rod(start.lerp(end,j/8.)-Vector3.UP*sin(j*PI/8)*.87,start.lerp(end,(j+1)/8.)-Vector3.UP*sin((j+1)*PI/8)*.87,.017,IRON)
 			"streetlamp": streetlamp(Vector3(a[1],0,a[2]))
 	tag=""
+	bake_detail()
 
 func ribbons():
 	var strips={}
@@ -269,6 +290,7 @@ func ribbons():
 	for key in strips:
 		var m=MeshInstance3D.new()
 		m.mesh=strips[key].commit()
+		detail[["paving",key.y,key.x,key.z]]=m.mesh.get_faces()
 		m.material_override=mats[key.y]
 		m.layers=2
 		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

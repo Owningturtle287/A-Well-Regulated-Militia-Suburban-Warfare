@@ -43,7 +43,7 @@ var last_move=Vector2.ZERO
 
 func defaults():
 	var modest=gpu.to_lower().contains("intel") or gpu.to_lower().contains("llvmpipe") or gpu.to_lower().contains("basic render") or gpu.to_lower().contains("warp")
-	return {"xp":0,"colors":[0,0,0],"tap_ms":250,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":false,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
+	return {"xp":0,"colors":[0,0,0],"tap_ms":250,"played":0,"wins":0,"elims":0,"support":0,"record":0,"outfit":0,"band":0,"voice":90,"selection":0,"custom":[0,0,0,0],"difficulty":1,"full":false,"res":0,"vsync":true,"cap":2,"quality":0 if modest else 1,"scale3d":100,"fps":false,"fov":90,"sense":9,"invert":false,"headmotion":90,"bank":80,"landing":90,"handmotion":100,"fovboost":5,"body":true,"toggleaim":false,"togglelow":true,"togglerun":false,"padspeed":9,"deadzone":15,"master":80,"effects":85,"music":65,"footsteps":90,"interface":80,"ambience":85,"headphones":true,"quiet":false,"subs":true,"contrast":false,"reduce":false,"blood":90,"remote":100,"recoil":100,"flinching":100,"shake":true,"bob":true,"dim":false,"hud":100,"ui":100,"binds":R.BINDS.duplicate()}
 
 func load_options():
 	gpu=RenderingServer.get_video_adapter_name()
@@ -53,6 +53,7 @@ func load_options():
 	var file=ConfigFile.new()
 	if file.load(save_path)!=OK or file.get_value("game","version",0)!=2: return
 	for key in cfg:
+		if key=="togglelow" and !file.has_section_key("game","toggle_revision"): continue
 		var val=file.get_value("game",key,cfg[key])
 		if typeof(val)!=typeof(cfg[key]): continue
 		if val is Array:
@@ -89,6 +90,7 @@ func save():
 	var f=ConfigFile.new()
 	f.set_value("game","version",2)
 	f.set_value("game","stance_revision",1)
+	f.set_value("game","toggle_revision",1)
 	for key in cfg:
 		if deadline>0 and key in ["res","full"]: f.set_value("game",key,old_display[int(key=="res")])
 		else: f.set_value("game",key,cfg[key])

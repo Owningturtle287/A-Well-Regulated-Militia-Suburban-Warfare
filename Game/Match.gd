@@ -58,6 +58,8 @@ func flush_confirmation():
 	cue_rank=0
 
 const Trace=preload("res://Game/Trace.gd")
+var replay=preload("res://Game/Replay.gd").new()
+var impacts=preload("res://Game/Impacts.gd").new()
 var fx=preload("res://Game/Effects.gd").new()
 var field_items=preload("res://Game/FieldItems.gd").new()
 var award=""
@@ -81,6 +83,7 @@ func setup_match():
 		u.setup(self,i)
 		units.append(u)
 	player=units[0]
+	replay.setup(self)
 	hide_roster()
 
 func chosen():
@@ -97,6 +100,8 @@ func change(next):
 	mode=next
 
 func hide_roster():
+	replay.reset(self)
+	impacts.reset()
 	cue_rank=0
 	flying.clear()
 	brass.clear()
@@ -166,6 +171,7 @@ func tick_match(d):
 	for item in feed: item.t-=d
 	while feed.size() and feed[0].t<0.: feed.pop_front()
 	fx.step(self,d)
+	impacts.step(d)
 	field_items.step(self,d)
 	for arr in [clouds,echoes]:
 		for j in range(arr.size()-1,-1,-1):
@@ -187,6 +193,7 @@ func tick_match(d):
 	if mode!="Match": return
 	if sound: sound.update_field(d)
 	if free_roam:
+		replay.events.clear()
 		player.tick(d)
 		return
 	for j in 8:
@@ -194,6 +201,7 @@ func tick_match(d):
 		var u=units[(j+int(clock*60))%8]
 		u.tick(d)
 		if u.ai and int(clock*60)%30==0: visits[Vector2i(floori(u.position.x/10.),floori(u.position.z/10.))]=true
+	replay.record(self,d)
 
 func free_cell(p,layer=null):
 	if layer==null: layer=world.grid
@@ -391,7 +399,7 @@ func spread_for(u):
 
 func shoot(u):
 	if mode!="Match" or u.hp<=0.: return
-	var origin=u.eye()
+	var origin=u.shot_origin()
 	var spread=spread_for(u)
 	var noise_rng=u.shot_rng
 	var dir=(u.resolved()+Vector3(noise_rng.randfn(0,spread),noise_rng.randfn(0,spread),noise_rng.randfn(0,spread))).normalized()
@@ -401,6 +409,7 @@ func shoot(u):
 	flight.metric=squad.shot(u)
 	flying.append(flight)
 	brass.queue_shot(u)
+	if !free_roam and !player.ai: replay.shot(u)
 	if !silent: sound.report(origin,u.idx==0)
 	noise(origin,u.team,29.)
 
@@ -419,7 +428,7 @@ func update_flights(d):
 				hit=actor
 				break
 			if !hit or hit.surface not in ["glass","water"]: break
-			contact_fx(hit.position,hit.normal,hit.surface,hit.collider)
+			impacts.publish(self,hit,f.momentum)
 			f.panes.append(hit.rid)
 			hit={}
 		var dest=to if hit.is_empty() else hit.position
@@ -434,9 +443,7 @@ func update_flights(d):
 			damage(f.owner,hit.collider,f.distance,f.start,hit.zone)
 			if mode!="Match": return
 		else:
-			contact_fx(dest,hit.normal,hit.surface,hit.collider)
-			if !silent and player.eye().distance_squared_to(dest)<185.:
-				sound.spatial("debris",dest+hit.normal*.045,-12.)
+			impacts.publish(self,hit,f.momentum)
 
 func damage_at(_distance,zone="TORSO"):
 	return R.ZONES[zone]
@@ -465,6 +472,7 @@ func damage(u,v,distance=0.,source=null,zone="TORSO"):
 	v.visible=false
 	v.collision_layer=0
 	v.restart=R.DELAY
+	if !player.ai: replay.credit(self,u,v)
 	v.deaths+=1
 	u.kills+=1
 	u.streak+=1

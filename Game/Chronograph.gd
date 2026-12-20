@@ -46,10 +46,11 @@ static func build():
 static func attach(arm):
 	if !mesh: build()
 	var watch=MeshInstance3D.new()
+	watch.name="Chronograph"
 	watch.mesh=mesh
 	watch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arm.add_child(watch)
 	var axis=Vector3(-.7,-.59,1.).normalized()
 	var front=Vector3(.28,.85,.65).slide(axis).normalized()
 	var up=-axis
-	watch.transform=Transform3D(Basis(up.cross(front),up,front).scaled(Vector3(.858,.858,.858)),axis*.106+front*.054)
+	watch.transform=Transform3D(Basis(up.cross(front),up,front).scaled(Vector3(.858,.858,.858)),axis*.106+front*.0528)

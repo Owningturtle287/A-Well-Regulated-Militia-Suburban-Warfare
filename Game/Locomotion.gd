@@ -24,6 +24,12 @@ var low_gap=0.
 var launch_origin=Vector3.ZERO
 var warp=[]
 var at=0.
+var profile=""
+var stage=""
+var duration=.63
+var hand_anchor=Vector3.ZERO
+var anchor_revision=-1
+var active_window={}
 var previous_low=false
 var block_low=false
 
@@ -35,8 +41,14 @@ func prepare(u,d,c):
 	var pressed=c.get("low_press",c.low and !previous_low)
 	previous_low=c.low
 	if !c.low: block_low=false
-	if pressed and warp.is_empty():
+	if pressed and (u.sliding>0. or warp):
+		if u.game.cfg.togglelow: u.game.toggles[5]=false
+		block_low=true
+		low_gap=0.
+	elif pressed:
+		block_low=false
 		if u.prone:
+			if u.game.cfg.togglelow: u.game.toggles[5]=false
 			u.prone=false
 			block_low=true
 			low_gap=0.
@@ -50,21 +62,94 @@ func prepare(u,d,c):
 		elif u.sliding<=0.:
 			if low_gap>0. and u.is_on_floor():
 				u.prone=true
+				if u.game.cfg.togglelow: u.game.toggles[5]=false
 				low_gap=0.
 			else: low_gap=u.game.cfg.tap_ms*.001+.0001
 	if u.prone and c.jump:
 		u.prone=false
 		c.jump=false
 		block_low=true
-	u.stance(u.prone or (c.low and !block_low) or u.sliding>0.)
+	u.stance(u.prone or (c.low and !block_low) or u.sliding>0. or (profile=="window" and !warp.is_empty()))
+	if pressed and u.crouching and !u.prone and !c.low and u.sliding<=0. and u.game.cfg.togglelow:
+		u.game.toggles[5]=true
+		low_gap=0.
 	u.prone_amount=move_toward(u.prone_amount,1. if u.prone else 0.,d*3.55)
 
+func swept(u,path):
+	for i in range(path.size()-1):
+		var from=u.global_transform
+		from.origin=path[i]
+		if u.test_move(from,path[i+1]-path[i]): return false
+	return true
+
+func window_path(u,dir):
+	var best=-INF
+	var chosen=[]
+	var start=u.position
+	for pane in u.game.impacts.windows:
+		var c=pane.center
+		if c.distance_squared_to(start)>5.5: continue
+		var size=pane.size
+		var axis=Vector3.RIGHT if size.x<size.z else Vector3.BACK
+		var normal=axis*signf((c-start).dot(axis))
+		var tangent=normal.cross(Vector3.UP)
+		var angle=normal.dot(dir)
+		var depth=(c-start).dot(normal)
+		if angle<.66 or depth<.30 or depth>1.48: continue
+		var sill=c.y-size.y*.5
+		if absf(sill-launch_origin.y-.86)>.23: continue
+		var lateral=(start+dir*(depth/angle)-c).dot(tangent)
+		var half=maxf(size.x,size.z)*.5
+		if absf(lateral)>half+.2: continue
+		active_window=pane
+		if !pane.broken or absf(lateral)>half-.43 or size.y<1.39: continue
+		var cross=c+tangent*lateral
+		var lip=u.game.ray(cross,cross-Vector3.UP*1.1,1)
+		if !lip or absf(lip.position.y-sill)>.16: continue
+		var high=lip.position.y+.067
+		var top=u.game.ray(cross,cross+Vector3.UP,1)
+		if top and top.position.y<high+1.18: continue
+		var dest=cross+normal*.84
+		var ground=u.game.ray(dest,dest-Vector3.UP*2.,1)
+		if !ground or ground.normal.y<.87 or absf(ground.position.y-launch_origin.y)>.34: continue
+		var end=ground.position+Vector3.UP*.012
+		var path=[start,Vector3(start.x,high,start.z),Vector3(end.x,high,end.z),end]
+		u.stance(true)
+		var clear=swept(u,path)
+		u.stance(false)
+		var from=u.global_transform
+		from.origin=end
+		if !clear or u.test_move(from,Vector3.UP*.018): continue
+		var score=2.*angle-depth-.6*absf(lateral)-absf(ground.position.y-launch_origin.y)
+		if score<=best: continue
+		best=score
+		profile="window"
+		duration=.72
+		chosen=path
+		hand_anchor=lip.position-tangent*.24
+		vault_dir=normal
+	return chosen
+
 func plan(u,dir):
+	active_window={}
+	anchor_revision=u.game.impacts.revision
+	var candidate=window_path(u,dir) if !u.crouching and warp.is_empty() else []
+	if active_window: return candidate
 	if dir.is_zero_approx() or u.crouching or !warp.is_empty(): return []
 	var start=u.position
 	var probe=Vector3(start.x,launch_origin.y+.52,start.z)
-	var face=u.game.ray(probe,probe+dir*1.39,1)
-	if !face or face.normal.dot(dir)>-.52: return []
+	var face={}
+	var best=-INF
+	# Fan across the chest. Reject oblique grazes before probing the top.
+	for dx in [0.,-.18,.18]:
+		var origin=probe+dir.cross(Vector3.UP)*dx
+		var hit=u.game.ray(origin,origin+dir*1.39,1)
+		if !hit or hit.normal.dot(dir)>-.52: continue
+		var score=-hit.normal.dot(dir)-absf(dx)-.27*origin.distance_to(hit.position)
+		if score>best:
+			best=score
+			face=hit
+	if !face: return []
 	var edge=face.position+dir*(.18 if face.collider==u.game.world.hull else .046)
 	var top=u.game.ray(edge+Vector3.UP*1.18,edge,1)
 	if !top or top.normal.y<.86: return []
@@ -83,27 +168,42 @@ func plan(u,dir):
 	var end=floor_hit.position+Vector3.UP*.009
 	var crest=maxf(start.y,top.position.y+.073)
 	var path=[start,Vector3(start.x,crest,start.z),Vector3(end.x,crest,end.z),end]
-	for i in 3:
-		var from=u.global_transform
-		from.origin=path[i]
-		if u.test_move(from,path[i+1]-path[i]): return []
+	if !swept(u,path): return []
+	profile="car" if top.collider==u.game.world.hull else ("pool" if pool else "vault")
+	duration={"car":.69,"vault":.54,"pool":.63}[profile]
+	vault_dir=dir
+	hand_anchor=top.position-dir.cross(Vector3.UP)*.23
 	return path
 
 func climb(u,d):
 	at+=d
-	var f=clampf(at/.63,0.,1.)
-	var k=0 if f<.37 else (1 if f<.79 else 2)
-	var w=smoothstep([0.,.37,.79][k],[.37,.79,1.][k],f)
+	if profile=="window": u.stance(true)
+	if anchor_revision!=u.game.impacts.revision:
+		anchor_revision=u.game.impacts.revision
+		if (active_window and !active_window.broken) or !swept(u,[u.position,warp[1] if stage=="rise" else warp[2],warp[2],warp[3]]):
+			warp.clear()
+			u.vault=0.
+			stage=""
+			return
+	var f=clampf(at/duration,0.,1.)
+	var up=.31 if profile=="window" else (.43 if profile=="car" else .37)
+	var out=.75 if profile=="window" else .79
+	var k=0 if f<up else (1 if f<out else 2)
+	stage=["rise","reach","settle"][k]
+	var w=smoothstep([0.,up,out][k],[up,out,1.][k],f)
 	var pos=warp[k].lerp(warp[k+1],w)
 	var blocked=u.move_and_collide(pos-u.position)
 	u.velocity=Vector3.ZERO
 	u.vault=1.-f
-	u.eyes=lerpf(u.eyes,1.59-.18*sin(f*PI),.36)
+	u.eyes=lerpf(u.eyes,.96 if profile=="window" else 1.59-.18*sin(f*PI),1.-exp(-28.*d))
 	speed=0.
 	travel=Vector3.ZERO
 	last_ground=false
 	if blocked or f>=1.:
 		warp.clear()
+		stage=""
+		if !blocked: u.velocity=vault_dir*2.43
+		if profile=="window": u.stance(false)
 		u.vault=0.
 		flight=0.
 

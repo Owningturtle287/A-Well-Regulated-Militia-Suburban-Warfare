@@ -11,6 +11,74 @@ var released=false
 var marked=false
 var props=[]
 var strikes=0
+var stab=false
+var ledger={}
+var previous
+var phase=""
+const Trace=preload("res://Game/Trace.gd")
+const RADIUS=.092
+
+func reach_pose(u):
+	var forward=u.resolved()
+	var base=u.shot_origin()-Vector3.UP*.18
+	var right=u.basis.x
+	return [base,forward,right]
+
+func arc(frame,w):
+	var progress=smoothstep(0.,1.,w)
+	if stab: return frame[0]+frame[1]*(.58+1.27*progress)-Vector3.UP*.05
+	return frame[0]+frame[1].rotated(Vector3.UP,lerpf(-.63,.63,progress))*(1.38+.18*sin(PI*progress))+Vector3.UP*(.14-.32*progress)
+
+func sweep(u,a,b,origin):
+	var chosen
+	var nearest=INF
+	var point
+	for target in u.game.units:
+		if target.team==u.team or target.hp<=0. or target.invulnerable>0. or !target.collision_layer or !target.hit_rig: continue
+		if origin.distance_squared_to(target.position)>12.: continue
+		var joints=Trace.joints(target)
+		for zone in Trace.MAP:
+			var x=joints[zone[0]]
+			var y=joints[zone[1]]
+			var pair=[Geometry3D.get_closest_point_to_segment(x,a,b),x] if x==y else Geometry3D.get_closest_points_between_segments(a,b,x,y)
+			if pair[0].distance_to(pair[1])>zone[2]+RADIUS: continue
+			var contact=pair[0].move_toward(pair[1],RADIUS)
+			var dist=origin.distance_to(contact)
+			if dist>=nearest or Trace.world(u.game,origin,contact) or Trace.world(u.game,origin,pair[1]): continue
+			nearest=dist
+			chosen=target
+			point=contact
+	if chosen:
+		ledger[chosen.idx]=point
+		u.game.damage(u,chosen,0.,origin,"MELEE")
+		if u.game.mode=="Match":
+			u.game.impacts.burst(u.game,point,-u.resolved(),true)
+			if !u.game.silent: u.game.sound.spatial("cut",point,-1.)
+
+func step_knife(u,d):
+	var enter=R.STRIKE if !stab else .217
+	var leave=.449 if !stab else .43
+	var frame=reach_pose(u)
+	phase="windup" if t<enter else ("active" if t<=leave else "recovery")
+	if t>=enter and t-d<=leave:
+		if !marked:
+			marked=true
+			strikes+=1
+			if !u.game.silent: u.game.sound.spatial("swish",u.eye(),-2.)
+		# Interpolate the swept edge even if one tick spans the entire action.
+		var from=clampf((t-d-enter)/(leave-enter),0.,1.)
+		var to=clampf((t-enter)/(leave-enter),0.,1.)
+		var count=maxi(1,ceili((to-from)*24.))
+		var last=arc(previous,from)
+		for i in count:
+			if ledger: break
+			var w=float(i+1)/count
+			var next=arc(frame,lerpf(from,to,w))
+			for depth in [.37,.67,1.]:
+				if ledger: break
+				sweep(u,previous[0].lerp(last,depth),frame[0].lerp(next,depth),frame[0])
+			last=next
+	previous=frame
 
 func reset():
 	for n in props:
@@ -28,16 +96,7 @@ static func model(parent,kind,color):
 	var art=Kit.new(node)
 	var shade=R.TINT[color]
 	if kind=="knife":
-		art.box(Vector3.ZERO,Vector3(.029,.119,.025),"323638")
-		for s in [-1,1]:
-			art.ball(Vector3(.012*s,0,0),Vector3(.014,.134,.033),"a43821")
-			art.rod(Vector3(-.02,.05*s,0),Vector3(.02,.05*s,0),.005,"d0c4ae",1)
-		# Two bevels converge at the rounded end of the folding prop.
-		for j in 24:
-			var f=j/23.
-			var trim=pow(f,3.)
-			art.box(Vector3(0,.058+.0046*j,-.009*trim),Vector3(.005-.003*trim,.0049,.021-.019*trim),"b8c3cd",false,Vector3.ZERO,1)
-			art.box(Vector3(0,.058+.0046*j,.012-.018*trim),Vector3(.003,.0049,.006-.005*trim),"f4f5ee",false,Vector3.ZERO,2)
+		preload("res://Game/Folder.gd").build(node,art)
 	elif kind=="lighter":
 		art.box(Vector3.ZERO,Vector3(.037,.066,.022),"cb662d")
 		art.box(Vector3(0,.04,0),Vector3(.038,.02,.023),"ced0cc",false,Vector3.ZERO,1)
@@ -64,6 +123,9 @@ func start(u,next):
 	if state!="idle" or u.vault>0. or u.loading>0. or u.hp<=0.: return
 	reset()
 	state=next
+	ledger.clear()
+	stab=next=="knife" and u.sprinting and u.velocity.dot(-u.basis.z)>3.65
+	previous=reach_pose(u)
 	var parent=u.rig.root if u.idx else u.game.arms.prop
 	props.append(model(parent,"knife" if next=="knife" else "smoke",u.smoke_color))
 	if next=="light": props.append(model(parent,"lighter",0))
@@ -81,15 +143,7 @@ func step(u,c,d):
 	if state=="idle": return
 	t+=d
 	if state=="knife":
-		if t>=R.STRIKE and !marked:
-			marked=true
-			strikes+=1
-			var p=u.eye()
-			var q=p+u.resolved()*1.68-Vector3.UP*.23
-			var hit=u.game.ray(p,q,1)
-			var actor=u.game.Trace.body_hit(u.game,p,hit.position if hit else q,u)
-			if actor: u.game.damage(u,actor.collider,0.,null,"MELEE")
-			if !u.game.silent: u.game.sound.spatial("cloth",p,-2.)
+		step_knife(u,d)
 		if t>=R.MELEE_TIME: reset()
 		return
 	if !c.get("tactical_hold",false): released=true
@@ -126,9 +180,14 @@ func palm():
 	var pos=Vector3(.118,-.095,-.387)
 	var rot=Vector3(.09,-.28,.21)
 	if state=="knife":
-		var cut=smoothstep(.245,.45,t)
-		pos+=Vector3(.071-.284*cut,.044-.105*cut,-.139*sin(PI*cut))
-		rot+=Vector3(-.74*cut,.43,-.58+1.52*cut)
+		var cut=smoothstep(.245,.449,t)
+		var recovery=smoothstep(.46,.68,t)
+		pos=Vector3(.153-.289*cut+.143*recovery,-.064-.05*cut,-.356-.089*sin(PI*cut))
+		rot=Vector3(-.18-.31*cut,-.91,-.28+1.33*cut-.57*recovery)
+		if stab:
+			var thrust=smoothstep(.217,.43,t)*(1.-smoothstep(.435,.645,t))
+			pos=Vector3(.177,-.121,-.295).lerp(Vector3(.044,-.058,-.509),thrust)
+			rot=Vector3(-.91-.54*thrust,-.27,.36)
 	elif state=="throw":
 		var f=smoothstep(.09,.31,t)
 		pos+=Vector3(.135-.21*f,.113-.035*f,.166-.322*f)
@@ -163,9 +222,17 @@ func draw_local(u,rig):
 		var base=Hands.sockets[2*i]
 		var tool=tool_pose(j)
 		var grip=tool*Transform3D(base.basis,Vector3(.06,-.061,.065))
+		if state=="knife" and !j:
+			# Fit the long handle axis through the curled fingers. Hold this
+			# relationship rigidly through the cut, including the recovery.
+			var palm_basis=Basis(Vector3.UP,.91)*Basis(Vector3(.96,0,.28),Vector3(-.28,0,.96),Vector3.DOWN)
+			var socket=Vector3(-.078,.038,.003)
+			grip=tool*Transform3D(palm_basis,-(palm_basis*socket))
 		if j: grip=tool*Transform3D(Hands.sockets[1].basis,Vector3(-.063,-.033,.034))
 		var target=base.interpolate_with(space.affine_inverse()*grip,w)
 		chain.solve(space,target,w if j else 0.,.45 if marked and state=="throw" else 0.)
+		if !j or state!="knife":
+			Hands.Anatomy.flex(chain.digits,chain.side,"knife" if state=="knife" else ("lighter" if j else "canister"),w,0.)
 		if j<props.size():
 			props[j].transform=target*grip.affine_inverse()*tool
 			props[j].visible=props[j].visible and w>.34

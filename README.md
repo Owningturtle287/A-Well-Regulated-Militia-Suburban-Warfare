@@ -1,12 +1,18 @@
 # A Well Regulated Militia: Suburban Warfare
 
-**Windows x64 preview 0.13.0** · Offline · Solo Free Roam and four-on-four matches
+**Windows x64 preview 0.14.0** · Offline · Solo Free Roam and four-on-four matches
 
 ![After the Sirens menu at Mercer Bend](Docs/Captures/Main.jpg)
 
 Select **Play → Start Match**. The first side to 40 wins, with a six-minute limit. You can choose Runner or Anchor, copy a preset to Custom and edit it under **Classes**. Esc pauses. See [PLAY.txt](PLAY.txt) for controls, installation, graphics and save recovery.
 
-## Gameplay in 0.13.0
+## Gameplay in 0.14.0
+
+[Gameplay polish and test results](Docs/Polish.md)
+
+Keep aiming through a reload. Tap C to toggle crouch, tap twice for prone or use it during a sprint to slide. Double-tap jump near an open or shattered window. Press jump to skip the first-person replay. The respawn timer keeps running during playback.
+
+### Previous tuning
 
 The first-person kick follows Version 11 again. Vertical aim travel is half the 0.12.0 value. C replaces Ctrl for stance, and the Smoke Bomb reaches about three times farther. Hit cues have their own sound channel. Bots share delayed reports, choose separate routes and can lose track of you.
 
@@ -100,9 +106,9 @@ Mercer Bend retains the single late-afternoon sky after rain. Shaded porches, in
 
 ## Get the build
 
-The player archive is named `SuburbanWarfare-Win64-v0.13.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
+The player archive is named `SuburbanWarfare-Win64-v0.14.0.zip`. Extract the entire folder and launch `SuburbanWarfare.exe`. The adjacent PCK contains game code, resources and font data. Requires a Windows x64 PC with a compatible graphics driver for OpenGL or the included Direct3D translation layer. The game is unsigned. No editor, account, web browser or network required.
 
-The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-bot-tuning) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.13.0.zip -Algorithm SHA256`.
+The [Windows desktop workflow](https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/workflows/desktop.yml?query=branch%3Afeature%2Fmercer-polish) stores the Windows ZIP and SHA-256 file in the SuburbanWarfare-Windows artifact on successful builds. The supplied ZIP can be checked from its containing directory with `Get-FileHash .\SuburbanWarfare-Win64-v0.14.0.zip -Algorithm SHA256`.
 
 ## Rendering
 

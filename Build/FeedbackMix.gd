@@ -62,6 +62,21 @@ func run():
 		var feedback=stats(cue)
 		print("MIX ",scenario," master ",out," feedback ",feedback)
 		if out[0]<10000 or out[1]>-.5 or out[1]<-20. or (scenario!="reports" and feedback[4]<100): errors+=1
+	# Keep the same source and move both the listener and gameplay ear.
+	for inside in [false,true]:
+		var origin=Vector3(3,1.56,-14.) if inside else Vector3(-2,1.56,8.7)
+		var levels=[]
+		for dist in [1.2,15.]:
+			g.player.position=origin+Vector3.BACK*dist-Vector3.UP*g.player.eyes
+			g.cam.position=g.player.eye()
+			master.clear_buffer()
+			var shot={"at":origin,"normal":Vector3.BACK,"kind":"masonry","glance":false,"broken":false,"id":14}
+			g.sound.impact(shot)
+			await create_timer(.34).timeout
+			var samples=stats(master)
+			levels.append(samples[2])
+			print("CONTACT inside=",inside," distance=",dist," route=",g.sound.contacts[0].bus," master=",samples)
+		if levels[0]<levels[1]+5. or levels[0]<-60.: errors+=1
 	g.sound.stop_all()
 	g.queue_free()
 	OS.delay_msec(190)
