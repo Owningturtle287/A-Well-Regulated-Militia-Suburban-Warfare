@@ -19,12 +19,17 @@ const Exchange=preload("res://Game/Exchange.gd")
 var spare
 var insert
 var chains=[]
+var street=[]
+const FIT=.83
+var relaxed=false
 var phase=0.
 var lean=0.
 var finish=-1
 
 func equip(node,style,arms=false):
-	if is_instance_valid(prop): prop.queue_free()
+	if is_instance_valid(prop):
+		prop.hide()
+		prop.queue_free()
 	finish=style
 	prop=piece(node)
 	slide_detail=Classic.model(prop,style,false,arms)
@@ -40,12 +45,9 @@ func equip(node,style,arms=false):
 	spare.visible=false
 	if arms:
 		wrist=piece(prop)
-		forearm=Cast.attach(wrist,0,true)
-		preload("res://Game/Chronograph.gd").attach(forearm)
+		forearm=Wardrobe.attach(wrist,true)
 		right_wrist=piece(prop)
-		right_forearm=Cast.attach(right_wrist,0,true,true)
-		Wardrobe.attach(wrist,forearm,true)
-		Wardrobe.attach(right_wrist,right_forearm,false)
+		right_forearm=Wardrobe.attach(right_wrist,false)
 		chains=[preload("res://Game/ViewChain.gd").new(wrist,forearm,-1),preload("res://Game/ViewChain.gd").new(right_wrist,right_forearm,1)]
 		dress(0,0)
 	flash=piece(prop,Vector3(0,.018,-.625))
@@ -67,6 +69,11 @@ func person(idx,style):
 	reset_pose()
 	skeleton=Cast.actor(root,idx)
 	chest=piece(root)
+	for i in 2:
+		var socket=piece(chest)
+		var fore=Wardrobe.attach(socket,!i,true,idx)
+		street.append([socket,fore,socket.get_node("ContinuousSkin"),socket.get_node("Digits")])
+	outfit()
 	equip(chest,style)
 	carry()
 	animate(0.,0.,0.,false,0.,0.,0.,false)
@@ -115,7 +122,13 @@ func change_actor(idx):
 		skeleton.queue_free()
 		skeleton=Cast.actor(root,idx)
 		identity=idx
+		outfit()
 	reset_pose()
+
+func outfit(style=0,band=0):
+	Cast.dress(skeleton,identity,"" if identity else Wardrobe.TONES[style])
+	for arm in street:
+		Wardrobe.dress(arm[0],arm[1],style,band,identity)
 
 func reset_pose():
 	root.transform=Transform3D.IDENTITY
@@ -151,6 +164,8 @@ func animate(t,d,speed,crouch,pitch,kick,reloading,dead):
 	pose(t,d,Vector3.FORWARD*speed,crouch,pitch,kick,reloading,dead)
 
 func present(t,d,action):
+	relaxed=action==0
+	prop.visible=!relaxed
 	var v=Vector3.ZERO
 	var ground=true
 	var yaw=0.
@@ -168,6 +183,7 @@ func present(t,d,action):
 			if !ground: v=Vector3.FORWARD*1.35
 		7: yaw=1.86
 	pose(t,d,v,action==5,-.042,0.,0.,false,ground,action==2,yaw)
+	relaxed=false
 	if action==6: root.position.y+=maxf(0.,.42*(1.-pow((fposmod(t,2.2)-.955)/.295,2.)))
 
 func pivot(j,q):
@@ -191,7 +207,7 @@ func plant(u,i,foot,stance,d):
 	foot.y+=ground_offset[i]
 	return foot
 
-func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,yaw=0.,hit=0.,slide=0.,vault=0.,u=null):
+func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,yaw=0.,hit=0.,slide=0.,vault=0.,u=null,recording=null):
 	var soft=1.-exp(-d*12.)
 	var fast=1.-exp(-d*22.)
 	travel=travel.lerp(velocity,fast)
@@ -227,14 +243,14 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 	var twist=brace*recoil_side
 	if u: brace*=.87+.29*sin(u.last_hurt*28.)
 	var recoil=u.impulse if u else Vector3.ZERO
-	var t_reload=u.elapsed() if u and !dead else 0.
+	var t_reload=u.elapsed() if u and !dead else (recording.reload if recording else 0.)
 	var bounce=(.5+.5*cos(2.*cycle))*stride
 	var drop=.044+lean*.394+(.031+.055*dash)*bounce+.012*stride+.133*impact+.065*slide_amount
 	if u and !u.idx: drop-=.031*(1.-stride)*(1.-lean)
 	drop=lerpf(drop,.48,sink)
 	root.rotation=Vector3(0.,0.,side*roll*1.51)
 	root.position=Vector3(-shift*.039+side*roll*.06,lerpf(-drop+.003*pulse,.175,roll),.052*lean+.068*impact)
-	var crawl=u.prone_amount if u else 0.
+	var crawl=u.prone_amount if u else (recording.prone if recording else 0.)
 	# Rotate around the hips rather than swinging the head through the ground.
 	if crawl>0.:
 		root.rotation.x=-1.44*crawl
@@ -305,8 +321,51 @@ func pose(t,d,velocity,low,pitch,kick,reloading,dead,ground=true,running=false,y
 		if u: goal=u.action.world_goal(u,self,i,goal)
 		var direction=Vector3(.77,.3,-.55) if i==0 else Vector3(-.56,.68,-.44)
 		var hand=Quaternion(Vector3(.435*sign_x,-.467,-.77).normalized(),direction.normalized())
+		if relaxed: goal=Vector3(.26*sign_x, .975+.004*pulse,-.074)
 		pose_limb(b,goal,Vector3(sign_x*.43,-1.,.34),hand)
+		# Preserve the original 20 simulation joints. Only the separate render
+		# mesh follows the prop surface, including the magazine and slide.
+		var place=Exchange.hand_target(i,t_reload,insert.transform if insert.visible else spare.transform,0.)
+		var wrist_pose=prop.transform*place[0]
+		var wrist_rot=wrist_pose.basis.orthonormalized()
+		var at=wrist_pose.origin
+		var inverse_chest=chest.transform.affine_inverse()
+		var joint_frame=inverse_chest*skeleton.get_bone_global_pose(b+1)
+		var detach=1. if relaxed else sink
+		var finger_profile="release"
+		if u: detach=maxf(detach,u.action.blend())
+		if detach>0.:
+			var forward=Vector3.DOWN
+			var palm=Vector3(-sign_x,0.,0.)
+			var basis_x=forward*(-sign_x)
+			var loose=Basis(basis_x,palm,basis_x.cross(palm))
+			var target=goal
+			var open=1.
+			if u and u.action.state!="idle" and 1-i<u.action.props.size():
+				var item=inverse_chest*u.action.props[1-i].transform
+				var tool=u.action.socket(1-i)
+				target=item*(tool.origin*FIT)
+				loose=item.basis*tool.basis
+				open=0.
+				finger_profile="knife" if u.action.state=="knife" else ("canister" if i else "lighter")
+				if i and u.action.state=="throw":
+					open=smoothstep(u.action.RELEASE,u.action.RELEASE+.081,u.action.t)
+				place[1]=lerpf(place[1],1.-i,detach)
+			at=at.lerp(target,detach)
+			wrist_rot=wrist_rot.slerp(loose,detach)
+			place[2]=lerpf(place[2],open,detach)
+		var socket=street[i][0]
+		var local_elbow=wrist_rot.inverse()*(joint_frame.origin-at).normalized()
+		var aim_axis=Wardrobe.Anatomy.AXIS.normalized()
+		var basis_fore=Basis(Quaternion(aim_axis,local_elbow))
+		var arm_basis=wrist_rot.scaled(Vector3.ONE*FIT)
+		socket.transform=Transform3D(arm_basis,at-arm_basis*Cast.WRIST)
+		street[i][1].basis=basis_fore
+		street[i][2].set_blend_shape_value(0,(1.-place[2])*place[1])
+		street[i][2].set_blend_shape_value(1,place[2])
+		Wardrobe.Anatomy.carpus(street[i][3],sign_x,local_elbow,0.)
+		Wardrobe.Anatomy.flex(street[i][3],sign_x,finger_profile,maxf(detach,place[2]),kick if i else 0.)
 
-func dress(outfit,band):
-	Wardrobe.dress(wrist,forearm,outfit,band)
-	Wardrobe.dress(right_wrist,right_forearm,outfit,band)
+func dress(outfit,band,who=0):
+	Wardrobe.dress(wrist,forearm,outfit,band,who)
+	Wardrobe.dress(right_wrist,right_forearm,outfit,band,who)

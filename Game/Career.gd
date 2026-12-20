@@ -2,7 +2,7 @@ extends RefCounted
 # Completed offline rounds only. Rewards never change the match ratings.
 const LEVEL=[0,500,1400,2750,4700,7500,11000]
 const NAME=["Recruit","Regular","Scout","Specialist","Veteran","Sentinel","Marshal"]
-const CHOICE={"outfit":["Rolled linen","Field gloves","Olive canvas","Night watch","Sienna"],"band":["Graphite","Brushed steel","Bronze","Signal red","Gold"]}
+const CHOICE={"outfit":["Ivory Oxford","Blue Oxford","Olive canvas","Night watch","Sienna"],"band":["Brown leather","Brushed steel","Bronze","Signal red","Gold"]}
 const UNLOCK={"outfit":[0,0,1,3,5],"band":[0,0,2,4,6]}
 const REWARD=["Standard issue","Olive canvas","Bronze","Night watch","Signal red","Sienna","Gold"]
 

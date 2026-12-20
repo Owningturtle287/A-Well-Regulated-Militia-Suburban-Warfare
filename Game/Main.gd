@@ -127,6 +127,7 @@ func player_spawned():
 	view.reset(self)
 	if arms.finish!=player.kit[3]: arms.equip(cam,player.kit[3],true)
 	arms.dress(cfg.outfit,cfg.band)
+	view.body.outfit(cfg.outfit,cfg.band)
 	clear_input()
 	award_time=0.
 
@@ -151,6 +152,8 @@ func explore():
 	change("Match")
 
 func refresh_style():
+	avatar.prop.show()
+	avatar.outfit(cfg.outfit,cfg.band)
 	var finish=chosen()[3]
 	if demo.finish!=finish: demo.equip(preview,finish)
 	if avatar.finish!=finish:
@@ -175,6 +178,7 @@ func change(next):
 		motion=0
 		action_time=0.
 		avatar.change_actor(0)
+		avatar.outfit(cfg.outfit,cfg.band)
 	if next in ["Classes","Roster"]:
 		demo_reload=0.
 		menu_orig=before
@@ -241,6 +245,7 @@ func activate(action,dir=1):
 		"Member":
 			member=posmod(member+dir,R.NAMES.size())
 			avatar.change_actor(member)
+			if !member: avatar.outfit(cfg.outfit,cfg.band)
 		"Motion":
 			motion=posmod(motion+dir,Rig.MOTIONS.size())
 			action_time=0.

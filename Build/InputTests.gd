@@ -152,7 +152,7 @@ func run():
 	expect(g.mode=="Match","Space to start")
 	var hand=g.arms.wrist.get_child(0)
 	var joint=g.arms.forearm
-	expect(hand is MeshInstance3D and hand.mesh.get_blend_shape_count()==2 and joint.get_child(0).mesh.get_surface_count()==1 and joint.has_node("Cuff") and joint.has_node("Strap") and g.arms.chains[0].arm==joint and hand.get_parent()==joint.get_parent(),"Articulated first-person sleeve and glove")
+	expect(hand is MeshInstance3D and hand.mesh.get_blend_shape_count()==2 and joint.get_child(0).mesh.get_surface_count()==1 and joint.has_node("Cuff") and joint.has_node("Strap") and g.arms.chains[0].arm==joint and hand.get_parent()==joint.get_parent(),"Continuous skin and rolled sleeve")
 	var locked=0
 	for cpu in g.units.slice(1):
 		if cpu.rig.footholds[0]!=null or cpu.rig.footholds[1]!=null: locked+=1

@@ -22,6 +22,7 @@ func drop(g,u):
 	if ground: dead.position=ground.position
 	var rig=Rig.new(dead)
 	rig.person(u.idx,u.kit[3])
+	if !u.idx: rig.outfit(g.cfg.outfit,g.cfg.band)
 	rig.prop.visible=false
 	var marker=Node3D.new()
 	g.add_child(marker)

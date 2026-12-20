@@ -196,22 +196,48 @@ func palm():
 	return Transform3D(Basis.from_euler(rot),pos)
 
 func tool_pose(i):
-	if i==0: return palm()
+	if i==0:
+		var result=palm()
+		if state=="throw" and t<.09:
+			var start_pose=Transform3D(Basis.from_euler(Vector3(.09,-.28,.21)),Vector3(.154,-.095,-.376))
+			result=start_pose.interpolate_with(result,smoothstep(0.,.09,t))
+		elif state=="held":
+			result.origin=Vector3(.118,-.095,-.387).lerp(result.origin,smoothstep(0.,.11,t))
+		return result
 	var near=smoothstep(.23,.48,t)*(1.-smoothstep(.57,.72,t)) if state=="light" else 0.
 	return Transform3D(Basis(Vector3.BACK,-.19),Vector3(-.166,-.39,-.254).lerp(palm().origin+Vector3(-.064,.057,.014),near))
 
-func update_visible(u):
+func update_visible(dim):
 	props[0].visible=!marked or state=="knife"
 	if state=="knife": return
 	props[1].visible=state=="light" and t>.1
 	var spark=props[0].get_node("Glow")
 	spark.visible=lit>0.
 	spark.rotation.y=lit*23.
-	spark.scale=Vector3.ONE*(.35 if u.game.cfg.dim else .83+.22*sin(lit*89.))
+	spark.scale=Vector3.ONE*(.35 if dim else .83+.22*sin(lit*89.))
 
-func draw_local(u,rig):
+# Keep simulation time immutable. Both props and fingers use the same visual sample.
+var display_sample
+func draw_local(dim,rig,sample_time):
 	if state=="idle": return
-	update_visible(u)
+	if !display_sample: display_sample=get_script().new()
+	display_sample.state=state
+	display_sample.stab=stab
+	display_sample.lit=lit
+	display_sample.marked=marked
+	display_sample.t=sample_time
+	display_sample.props=props
+	display_sample.paint(dim,rig)
+
+func socket(j):
+	if j: return Transform3D(Hands.sockets[1].basis,Vector3(-.063,-.033,.034))
+	if state=="knife":
+		var handle=Basis(Vector3.UP,.91)*Basis(Vector3(.96,0,.28),Vector3(-.28,0,.96),Vector3.DOWN)
+		return Transform3D(handle,-(handle*Vector3(-.078,.038,.003)))
+	return Transform3D(Hands.sockets[2].basis,Vector3(.06,-.061,.065))
+
+func paint(dim,rig):
+	update_visible(dim)
 	var w=blend()
 	var prop=rig.prop
 	prop.position+=Chain.SCALE*Vector3(-.12,-.42,.064)*w
@@ -221,29 +247,25 @@ func draw_local(u,rig):
 		var chain=rig.chains[i]
 		var base=Hands.sockets[2*i]
 		var tool=tool_pose(j)
-		var grip=tool*Transform3D(base.basis,Vector3(.06,-.061,.065))
-		if state=="knife" and !j:
-			# Fit the long handle axis through the curled fingers. Hold this
-			# relationship rigidly through the cut, including the recovery.
-			var palm_basis=Basis(Vector3.UP,.91)*Basis(Vector3(.96,0,.28),Vector3(-.28,0,.96),Vector3.DOWN)
-			var socket=Vector3(-.078,.038,.003)
-			grip=tool*Transform3D(palm_basis,-(palm_basis*socket))
-		if j: grip=tool*Transform3D(Hands.sockets[1].basis,Vector3(-.063,-.033,.034))
+		var grip=tool*socket(j)
 		var target=base.interpolate_with(space.affine_inverse()*grip,w)
-		chain.solve(space,target,w if j else 0.,.45 if marked and state=="throw" else 0.)
-		if !j or state!="knife":
-			Hands.Anatomy.flex(chain.digits,chain.side,"knife" if state=="knife" else ("lighter" if j else "canister"),w,0.)
+		var released_weight=.76*smoothstep(RELEASE,RELEASE+.081,t)*w if state=="throw" and !j else 0.
+		var profile="knife" if state=="knife" else ("lighter" if j else "canister")
+		if j and state=="knife" or released_weight>0.: profile="release"
+		chain.solve(space,target,w if j else 0.,released_weight,profile,w)
 		if j<props.size():
 			props[j].transform=target*grip.affine_inverse()*tool
 			props[j].visible=props[j].visible and w>.34
 
 func world_goal(u,rig,i,goal):
 	if state=="idle": return goal
-	if i==0: update_visible(u)
+	if i==0: update_visible(u.game.cfg.dim)
 	var j=1-i
 	var tool=tool_pose(j)
 	tool.origin+=Vector3(0,1.52,.014)
 	if j<props.size():
 		props[j].transform=tool
 		props[j].visible=props[j].visible and blend()>.34
-	return goal.lerp(rig.chest.transform.affine_inverse()*(tool.origin+Vector3(0,-.023,.045)),blend())
+	# Preserve the simulation's original palm trajectory for the hit skeleton.
+	var origin=palm().origin+Vector3(0,1.52,.014) if !j else tool.origin
+	return goal.lerp(rig.chest.transform.affine_inverse()*(origin+Vector3(0,-.023,.045)),blend())

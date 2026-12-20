@@ -1,56 +1,68 @@
 extends RefCounted
-# Shared close-up wristwatch. The bezel, glass, lip and knurled edge
-# use one indexed surface with a separate material zone in UV2.
-static var mesh
-static func build():
-	const SEGS=160
-	const RINGS=[
-		[.000,.000,0.],[.026,.000,0.],[.029,.003,0.],[.029,.008,0.],
-		[.028,.009,0.],[.030,.010,1.],[.030,.014,1.],[.029,.015,0.],
-		[.028,.015,2.],[.024,.015,2.],[.0234,.0145,0.],[.0228,.0135,0.],
-		[.0226,.0136,3.],[.017,.0141,3.],[.007,.0144,3.],[.0,.01445,3.]]
-	var a=[]
-	a.resize(Mesh.ARRAY_MAX)
-	var pos=PackedVector3Array()
-	var n=PackedVector3Array()
-	var uv=PackedVector2Array()
-	var zones=PackedVector2Array()
-	var index=PackedInt32Array()
-	for j in range(1,RINGS.size()):
-		var lo=RINGS[j-1]
-		var hi=RINGS[j]
-		for i in SEGS+1:
-			var theta=TAU*i/SEGS
-			var v=Vector2(cos(theta),sin(theta))
-			var normal=Vector3(v.x*(hi[1]-lo[1]),v.y*(hi[1]-lo[1]),lo[0]-hi[0]).normalized()
-			for r in [lo,hi]:
-				var radius=r[0]+(.00044*cos(theta*80.) if hi[2]==1. else 0.)
-				pos.append(Vector3(radius*v.x,radius*v.y,r[1]))
-				n.append(normal)
-				uv.append(v*radius/.0226)
-				zones.append(Vector2(hi[2],theta))
-			if i:
-				var k=pos.size()-4
-				index.append_array(PackedInt32Array([k,k+1,k+2,k+2,k+1,k+3]))
-	a[Mesh.ARRAY_VERTEX]=pos
-	a[Mesh.ARRAY_NORMAL]=n
-	a[Mesh.ARRAY_TEX_UV]=uv
-	a[Mesh.ARRAY_TEX_UV2]=zones
-	a[Mesh.ARRAY_INDEX]=index
-	mesh=ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	var mat=ShaderMaterial.new()
-	mat.shader=preload("res://Game/Dial.gdshader")
-	mesh.surface_set_material(0,mat)
+# Case, ceramic dial and shallow crystal are independent surfaces on the left socket.
+static var cache={}
+static var metals={}
+const COLORS=["978c78","bdc2c5","ad7953","9d4733","cda758"]
+const AXIS=Vector3(-.7,-.59,1.)
+const CENTER=.082
+const HEIGHT=.0434
 
-static func attach(arm):
-	if !mesh: build()
+static func metal(band):
+	if !metals.has(band):
+		var mat=StandardMaterial3D.new()
+		mat.albedo_color=Color(COLORS[band])
+		mat.metallic=.79
+		mat.roughness=.29
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		metals[band]=mat
+	return metals[band]
+
+static func build(world):
+	var m=ArrayMesh.new()
+	var count=24 if world else 96
+	for rings in [
+		[[0.,0.],[.022,0.],[.024,.002],[.024,.008],[.023,.009],[.0235,.010],[.023,.011],[.0208,.011],[.0202,.009],[.0202,.008]],
+		[[.0203,.008],[0.,.008]],
+		[[.0203,.009],[.014,.0097],[.0,.010]]]:
+		var st=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for j in range(1,rings.size()):
+			var a=rings[j-1]
+			var b=rings[j]
+			for i in count+1:
+				var theta=TAU*i/count
+				var v=Vector2(cos(theta),sin(theta))
+				for r in [a,b]:
+					st.set_normal(Vector3(v.x*(b[1]-a[1]),v.y*(b[1]-a[1]),a[0]-b[0]).normalized())
+					st.set_uv(v*r[0]/.0202)
+					st.add_vertex(Vector3(v.x*r[0],v.y*r[0],r[1]))
+				if i:
+					var k=(j-1)*2*(count+1)+2*i-2
+					for x in [k,k+1,k+2,k+2,k+1,k+3]: st.add_index(x)
+		st.commit(m)
+	var face=ShaderMaterial.new()
+	face.shader=preload("res://Game/Dial.gdshader")
+	var glass=StandardMaterial3D.new()
+	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode=BaseMaterial3D.CULL_DISABLED
+	glass.albedo_color=Color(.66,.8,.89,.13)
+	glass.roughness=.087
+	glass.metallic_specular=.85
+	m.surface_set_material(0,metal(0))
+	m.surface_set_material(1,face)
+	m.surface_set_material(2,glass)
+	cache[world]=m
+
+static func finish(arm,band):
+	arm.get_node("Chronograph").set_surface_override_material(0,metal(band))
+
+static func attach(arm,world=false):
+	if !cache.has(world): build(world)
 	var watch=MeshInstance3D.new()
 	watch.name="Chronograph"
-	watch.mesh=mesh
-	watch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	watch.mesh=cache[world]
 	arm.add_child(watch)
-	var axis=Vector3(-.7,-.59,1.).normalized()
+	var axis=AXIS.normalized()
 	var front=Vector3(.28,.85,.65).slide(axis).normalized()
 	var up=-axis
-	watch.transform=Transform3D(Basis(up.cross(front),up,front).scaled(Vector3(.858,.858,.858)),axis*.106+front*.0528)
+	watch.transform=Transform3D(Basis(up.cross(front),up,front),axis*CENTER+front*HEIGHT)

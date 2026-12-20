@@ -26,7 +26,7 @@ func run():
 	g.activate("band")
 	expect(g.cfg.outfit==1 and g.cfg.band==1,"Starter wardrobe skips locked entries")
 	g.activate("Preview")
-	expect(g.free_roam and g.arms.forearm.get_child(0).visible,"Gloved preview")
+	expect(g.free_roam and g.arms.forearm.get_child(0).visible,"Blue Oxford tab in preview")
 	g.record_result()
 	expect(g.cfg.xp==0 and g.cfg.played==0,"No progression in Free Roam")
 	g.activate("Return to Lobby")

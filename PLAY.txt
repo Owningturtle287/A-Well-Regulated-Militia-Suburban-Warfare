@@ -1,6 +1,7 @@
 A Well Regulated Militia: Suburban Warfare
-Windows x64  /  v0.14.0  /  Work in progress
+Windows x64  /  v0.15.0  /  Work in progress
 
+Visit Roster for the civilian preview. Select a shirt and watch in Career.
 See Docs/Polish.md for changes, tuning, checks and screenshots.
 Tap C to crouch or stand. Sprint+C slides. A second quick C tap goes prone.
 Double-tap jump to pass through a clear broken window or climb a car.

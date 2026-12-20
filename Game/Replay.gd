@@ -22,6 +22,9 @@ var remaining=0.
 var stage
 var arms
 var doubles=[]
+var gesture=preload("res://Game/Action.gd").new()
+var knife=[]
+var smoke_tools=[]
 var cards=[]
 var panes={}
 var smoke=[]
@@ -68,7 +71,7 @@ func record(g,d):
 		var rotation=Vector3(u.pitch+u.offset.x,u.rotation.y+u.offset.y,0.)
 		if pose: rotation+=pose.camera_kick+pose.angles*Vector3(1.-pose.focus,1.-pose.focus,1.)
 		var location=u.position+u.basis*pose.eye if pose else u.eye()
-		players.append({"x":u.transform,"camera":Transform3D(Basis.from_euler(rotation),location),"alive":u.hp>0.,"pose":pose,"clip":u.clip,"reload":u.elapsed(),"kick":u.kick,"single":u.single,"style":u.kit[3],"pitch":u.pitch,"velocity":u.basis.inverse()*u.velocity,"age":u.age,"low":u.crouching,"run":u.sprinting,"floor":u.is_on_floor(),"action":u.action.state,"phase":u.action.t})
+		players.append({"x":u.transform,"camera":Transform3D(Basis.from_euler(rotation),location),"alive":u.hp>0.,"pose":pose,"clip":u.clip,"reload":u.elapsed(),"kick":u.kick,"single":u.single,"style":u.kit[3],"pitch":u.pitch,"velocity":u.basis.inverse()*u.velocity,"age":u.age,"low":u.crouching,"run":u.sprinting,"floor":u.is_on_floor(),"action":u.action.state,"phase":u.action.t,"stab":u.action.stab,"lit":u.action.lit,"marked":u.action.marked,"color":u.smoke_color,"duration":u.duration,"slide":u.sliding,"vault":u.vault,"prone":u.prone_amount,"stride":u.hit_rig.phase})
 	var haze=[]
 	for cloud in g.clouds: haze.append([cloud.p,cloud.radius,cloud.node.material_override])
 	tape[tick%LIMIT]={"id":tick,"actors":players,"events":events,"smoke":haze}
@@ -106,7 +109,15 @@ func freeze(g):
 	prepare(g)
 	stage.show()
 	var style=clip[death-start].actors[killer].style
-	if arms.finish!=style: arms.equip(g.cam,style,true)
+	if arms.finish!=style:
+		arms.equip(g.cam,style,true)
+		knife=[gesture.model(arms.prop,"knife",0)]
+		smoke_tools=[gesture.model(arms.prop,"smoke",clip[death-start].actors[killer].color),gesture.model(arms.prop,"lighter",0)]
+		for item in knife+smoke_tools:
+			item.hide()
+			for mesh in item.find_children("*","GeometryInstance3D",true,false): mesh.layers=4
+	arms.dress(0,0,killer)
+	doubles[0][1].outfit(g.cfg.outfit,g.cfg.band)
 	arms.prop.show()
 	playing=true
 	remaining=maxf(.016,g.player.restart-.034)
@@ -210,8 +221,8 @@ func draw(g,alpha):
 		if !copy.visible: continue
 		copy.transform=x.x.interpolate_with(y.x,f) if y.alive else x.x
 		var body=doubles[i][1]
-		body.phase=fposmod(lerpf(x.age,y.age,f)*.67,1.)
-		body.pose(x.age,1./60.,x.velocity,x.low,x.pitch,x.kick,Exchange.arc(x.reload,R.EMPTY),false,x.floor,x.run)
+		body.phase=fposmod(x.stride+wrapf(y.stride-x.stride,-.5,.5)*f,1.)
+		body.pose(lerpf(x.age,y.age,f),1./60.,x.velocity,x.low,x.pitch,x.kick,Exchange.arc(x.reload,x.duration),false,x.floor,x.run,0.,0.,x.slide,x.vault,null,x)
 	var x=a.actors[killer]
 	var y=b.actors[killer]
 	if !x.pose:
@@ -226,7 +237,17 @@ func draw(g,alpha):
 	var h=tan(deg_to_rad(lerpf(x.pose.fov,y.pose.fov,f)*.5))
 	var focus=lerpf(x.pose.focus,y.pose.focus,f)
 	g.cam.fov=rad_to_deg(2.*atan(h/aspect))*(1.-focus*.22)
-	View.present(arms,x.pose,y.pose,f,h,aspect,focus,lerpf(x.kick,y.kick,f),0.)
+	for item in knife: item.hide()
+	for item in smoke_tools: item.hide()
+	View.present(arms,x.pose,y.pose,f,h,aspect,focus,lerpf(x.kick,y.kick,f),lerpf(x.prone,y.prone,f),g.cam,x.action!="idle")
+	if x.action!="idle":
+		gesture.state=x.action
+		gesture.t=lerpf(x.phase,y.phase,f) if x.action==y.action else x.phase
+		gesture.stab=x.stab
+		gesture.marked=x.marked
+		gesture.lit=x.lit
+		gesture.props=knife if x.action=="knife" else smoke_tools
+		gesture.paint(g.cfg.dim,arms)
 	arms.select_mode(x.single,0.)
 	for j in range(displayed+1,index+1):
 		for e in clip[j].events: event_fx(g,e,j)

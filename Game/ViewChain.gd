@@ -27,6 +27,7 @@ var upper
 var layers=[]
 var hand
 var rest
+var owner="support"
 var digits
 var sleeve
 
@@ -38,7 +39,7 @@ func _init(w,a,s):
 	side=s
 	hand=w.get_child(0)
 	for layer in a.get_children():
-		if layer.material_override and layer.material_override.shader==preload("res://Game/Wrist.gdshader"):
+		if layer is MeshInstance3D and layer.material_override and layer.material_override.shader==preload("res://Game/Wrist.gdshader"):
 			layers.append(layer.material_override)
 	rest=Vector3(.177*s,-.191,-.006)
 	pole=Vector3(.48*s,-1.,.145).normalized()
@@ -63,7 +64,8 @@ func room_offset(space,goal,distance):
 	var over=delta.dot(n)-max_dot*delta.length()
 	return -n*maxf(0.,over)*smoothstep(.0,.017,over)*(1.-distance)
 
-func solve(space,goal,mix_to,release):
+# The final owner supplies the prop-relative target and the finger profile together.
+func solve(space,goal,mix_to,release,profile="",strength=0.,trigger=0.):
 	socket=goal
 	transfer=mix_to
 	free=release
@@ -74,6 +76,7 @@ func solve(space,goal,mix_to,release):
 	var aim=delta.normalized()
 	var gap=delta.length()-(UPPER+LOWER-.076)
 	var advance=clampf(gap,0.,.067)
+	if gap>0. and gap<.012: advance=gap*smoothstep(0.,.012,gap)
 	shoulder=rest+aim*advance
 	var d=point.distance_to(shoulder)
 	var along=(d*d+UPPER*UPPER-LOWER*LOWER)/(2.*maxf(.001,d))
@@ -81,7 +84,9 @@ func solve(space,goal,mix_to,release):
 	var alignment=Vector3(-.89,-.34,.29) if side<0 else Vector3(.55,.11,.83)
 	if side>0: alignment=alignment.slerp(Vector3(.63,.36,-.64).normalized(),mix_to)
 	var metacarpal=(pose.basis*alignment).normalized()
-	var ring=pole.slide(aim).normalized()
+	var guide_plane=pole.slide(aim)
+	if guide_plane.length_squared()<.00001: guide_plane=Vector3.BACK.slide(aim)
+	var ring=guide_plane.normalized()
 	if side<0 or mix_to<1.:
 		# Constrain the elbow to the outside of the rear stock. The circle
 		# of valid elbow positions preserves both segment lengths exactly.
@@ -97,7 +102,8 @@ func solve(space,goal,mix_to,release):
 			if excess>-.22:
 				var rounded=(excess+.22)*(excess+.22)/.88 if excess<.22 else excess
 				var rotation=rounded*(1. if side<0 else 1.-mix_to)
-				ring=ring.rotated(ring.cross(axis_out).normalized(),rotation)
+				var hinge_axis=ring.cross(axis_out)
+				if hinge_axis.length_squared()>.0000001: ring=ring.rotated(hinge_axis.normalized(),rotation)
 	elbow=shoulder+aim*along+ring*radius
 	fore=(elbow-point).normalized()
 	upper=(shoulder-elbow).normalized()
@@ -121,9 +127,9 @@ func solve(space,goal,mix_to,release):
 	hand.set_blend_shape_value(0,(1.-free)*mix_to)
 	hand.set_blend_shape_value(1,free)
 	var joint=Quaternion(axis,inv*upper)
-	var cap=Quaternion(axis,(inv*metacarpal).normalized())
-	var correction=Quaternion.IDENTITY.slerp(cap,minf(.48,.52/maxf(bend,.001)))
-	Hands.Anatomy.drive(sleeve,arm,joint,correction,twist)
-	Hands.Anatomy.flex(digits,side,stage,free if free>0. else mix_to,0.)
+	Hands.Anatomy.carpus(digits,side,pose.basis.inverse()*fore,twist)
+	Hands.Anatomy.drive(sleeve,arm,joint,twist)
+	owner=profile if profile else stage
+	Hands.Anatomy.flex(digits,side,owner,strength if profile else (free if free>0. else mix_to),trigger)
 	for m in layers:
 		m.set_shader_parameter("swing",Vector4(joint.x,joint.y,joint.z,joint.w))

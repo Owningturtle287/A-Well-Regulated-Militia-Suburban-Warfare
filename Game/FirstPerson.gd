@@ -41,6 +41,11 @@ class Pose:
 	var insert=0.
 	var fov=0.
 	var focus=0.
+	var action_time=0.
+	var action_state="idle"
+	var ledge=Vector3.ZERO
+	var plant=0.
+	var prone=0.
 
 var render_kick=Vector3.ZERO
 var map_position=Vector3.ZERO
@@ -132,6 +137,13 @@ func compose(g,d,snap,actor=null):
 	var m=u.motor
 	var cfg=g.cfg
 	var pose=Pose.new()
+	pose.action_time=u.action.t
+	pose.action_state=u.action.state
+	pose.prone=u.prone_amount
+	if m.warp and u.loading<=0. and u.action.state=="idle":
+		var over_lip=1.-u.vault
+		pose.plant=smoothstep(.03,.31,over_lip)*(1.-smoothstep(.47,.87,over_lip))
+		pose.ledge=m.hand_anchor
 	var live=u.hp>0.
 	var amount=0. if cfg.reduce else 1.
 	var camera=amount*cfg.headmotion*.01
@@ -318,26 +330,26 @@ func draw_view(g,fraction):
 	var arms=g.arms
 	var prop=arms.prop
 	prop.visible=u.hp>0.
-	present(arms,a,b,f,h,aspect,focus,u.kick,u.prone_amount)
-	if u.motor.warp and u.loading<=0. and u.action.state=="idle":
-		var chain=arms.chains[0]
-		var space=Exchange.Chain.presentation(prop)
-		var palm=g.cam.to_local(u.motor.hand_anchor)
-		palm.z=minf(palm.z,-.275)
-		palm.y=clampf(palm.y,-.38,-.125)
-		palm.x=clampf(palm.x,-.29,-.095)
-		var reach=(palm-chain.rest).limit_length(.53)+chain.rest
-		var hand=space*chain.socket
-		var f2=1.-u.vault
-		var w=smoothstep(.03,.31,f2)*(1.-smoothstep(.47,.87,f2))
-		hand.origin=hand.origin.lerp(reach,w)
-		chain.solve(space,space.affine_inverse()*hand,0.,w*.88)
-		Exchange.Hands.Anatomy.flex(chain.digits,-1,"ledge",w,0.)
+	present(arms,a,b,f,h,aspect,focus,u.kick,lerpf(a.prone,b.prone,f),g.cam,u.action.state!="idle")
 	arms.select_mode(u.single,u.mode_flash)
-	u.action.draw_local(u,arms)
+	var sample_time=lerpf(a.action_time,b.action_time,f) if a.action_state==b.action_state and b.action_state==u.action.state else u.action.t
+	u.action.draw_local(g.cfg.dim,arms,sample_time)
 	g.brass.draw(g,f)
 
-static func present(arms,a,b,f,h,aspect,focus,kick,prone):
+static func ledge_pose(arms,cam,anchor_point,w):
+	var prop=arms.prop
+	var chain=arms.chains[0]
+	var space=Exchange.Chain.presentation(prop)
+	var palm=cam.to_local(anchor_point)
+	palm.z=minf(palm.z,-.275)
+	palm.y=clampf(palm.y,-.38,-.125)
+	palm.x=clampf(palm.x,-.29,-.095)
+	var reach=(palm-chain.rest).limit_length(.53)+chain.rest
+	var hand=space*Exchange.Hands.sockets[0]
+	hand.origin=hand.origin.lerp(reach,w)
+	chain.solve(space,space.affine_inverse()*hand,0.,w*.88,"ledge",w)
+
+static func present(arms,a,b,f,h,aspect,focus,kick,prone,cam=null,tool=false):
 	var prop=arms.prop
 	var normal=Vector3(.176*h,-.147*h*(16./9.)/aspect,-.46)
 	var target=normal.lerp(SIGHT,focus)
@@ -351,16 +363,28 @@ static func present(arms,a,b,f,h,aspect,focus,kick,prone):
 	prop.transform=Transform3D(rotation.scaled(Vector3.ONE*VIEW_SCALE),(target+shift)*VIEW_SCALE)
 	var t=lerpf(a.insert,b.insert,f) if b.insert>=a.insert else b.insert
 	var returning=lerpf(a.returning if a.cancel_time==b.cancel_time else 0.,b.returning,f)
-	Exchange.pose(arms,t,true,kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL,focus*(1.-Exchange.arc(t,b.duration))*(returning if b.cancel_time>0. else 1.))
+	var plant=lerpf(a.plant,b.plant,f) if cam and !tool else 0.
+	var owned=3 if tool else (1 if plant>0. else 0)
+	Exchange.pose(arms,t,true,kick,b.cancel_time,maxf(.000001,returning) if b.cancel_time>0. else 0.,b.duration==R.PARTIAL,focus*(1.-Exchange.arc(t,b.duration))*(returning if b.cancel_time>0. else 1.),owned)
+	if plant>0.:
+		ledge_pose(arms,cam,b.ledge if b.plant>0. else a.ledge,plant)
 
 func record_actor(g,u,d):
 	# The same damped presentation path used by the live player.
-	if !current or current.base.distance_squared_to(u.position)>3.:
+	if !current or current.base.distance_squared_to(u.position)>3. or u.life<=d:
 		tilt=Spring.new()
 		inertia=Spring.new()
 		landing=Spring.new()
 		posture=Spring.new()
 		action=Spring.new()
+		breath=0.
+		floor_lag=0.
+		obstruction=0.
+		fatigue=0.
+		last_steps=0
+		step_side=0.
+		turn_delta=0.
+		turn=Vector2.ZERO
 		last_velocity=u.velocity
 		weight=0.
 		down=0.

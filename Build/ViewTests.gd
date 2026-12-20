@@ -11,6 +11,8 @@ var where={}
 var previous={}
 var samples=0
 var detail
+var positions=[]
+var angles=[]
 
 var sample_id=""
 func _initialize(): run.call_deferred()
@@ -51,11 +53,16 @@ func check(t,f):
 		var goal=A.sockets[2*i]
 		if weight>.99999:
 			goal=part.transform*A.sockets[1] if i==0 else Transform3D(A.sockets[3].basis,E.right_contact(t))
-		if g.view.current.cancel_time==0. and chain.stage!="release" and (t<=.048 or t>=2.818 or (i==1 and t<2.076) or (i==1 and t>=2.356 and t<=2.539) or (i==0 and ((t>=.339 and t<=1.756) or t>=2.032))) and free<.00001 and (weight>.99999 or weight<.00001):
-			record(key+"socket_mm",p.distance_to(goal.origin)*1000.)
+		var planted=g.view.current.cancel_time==0. and chain.stage!="release" and (t<=.048 or t>=2.818 or (i==1 and t<2.076) or (i==1 and t>=2.356 and t<=2.539) or (i==0 and ((t>=.339 and t<=1.756) or t>=2.032))) and free<.00001 and (weight>.99999 or weight<.00001)
+		if planted:
+			positions.append(p.distance_to(goal.origin)*1000.)
+			angles.append(rad_to_deg(goal.basis.get_rotation_quaternion().angle_to(w.quaternion)))
+			record(key+"socket_mm",positions[-1])
 			record(key+"angle",rad_to_deg(goal.basis.get_rotation_quaternion().angle_to(w.quaternion)))
 		if detail:
-			detail.store_line(JSON.stringify([sample_id,i,t,weight,free,rad_to_deg(chain.bend),var_to_str(prop),var_to_str(part.transform),var_to_str(space.affine_inverse()*chain.elbow),var_to_str(space.affine_inverse()*chain.shoulder),var_to_str(space.basis.inverse()*chain.fore)]))
+			var pole=(chain.elbow-chain.shoulder).slide(chain.point.direction_to(chain.shoulder))
+			var pole_axis=chain.pole.slide(chain.point.direction_to(chain.shoulder))
+			detail.store_line(JSON.stringify([sample_id,i,t,weight,free,rad_to_deg(chain.bend),var_to_str(prop),var_to_str(part.transform),var_to_str(space.affine_inverse()*chain.elbow),var_to_str(space.affine_inverse()*chain.shoulder),var_to_str(space.basis.inverse()*chain.fore),rad_to_deg(chain.twist),pole.normalized().dot(pole_axis.normalized()),chain.owner,1000.*p.distance_to(goal.origin) if planted else null,rad_to_deg(goal.basis.get_rotation_quaternion().angle_to(w.quaternion)) if planted else null]))
 
 func run():
 	g=load("res://Game/Main.tscn").instantiate()
@@ -126,6 +133,10 @@ func run():
 					sample_id="move/%s/%s/%s"%[outfit,j,f]
 					check(0.,f)
 	if detail: detail.close()
+	positions.sort()
+	angles.sort()
+	var p95=ceili(positions.size()*.95)-1
+	print("PLANTED n=",positions.size()," mm p95=",positions[p95]," peak=",positions[-1]," deg p95=",angles[p95]," peak=",angles[-1])
 	var errors=0
 	for key in peak:
 		print("MAX ",key," ",snappedf(peak[key],.0001)," @ ",where[key])
