@@ -1,0 +1,6 @@
+22 Ledge idle ledge / support
+75 Knife knife release / knife
+141 Ignition light lighter / canister
+154 Withdraw light lighter / canister
+166 Held held lighter / canister
+184 Throw throw lighter / canister

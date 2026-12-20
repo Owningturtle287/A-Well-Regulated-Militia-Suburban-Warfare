@@ -1,0 +1,90 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 10454 ms | Headless test |
+PASS ADS follows resolved direction with no dot
+PASS Residual recoil survives retap
+PASS Equal shooter inputs give equal vectors and climbing impact points
+PASS Asymmetric recovery settles on both actors
+PASS Reload starts in sprint
+PASS One transfer after sprint exit
+PASS HEAD survives one fewer
+PASS HEAD confirmed lethal once
+PASS TORSO survives one fewer
+PASS TORSO confirmed lethal once
+PASS LIMBS survives one fewer
+PASS LIMBS confirmed lethal once
+PASS Mixed sequence sums to 71
+PASS Mixed sequence 105 is lethal
+PASS Bone queries in standing
+PASS Bone queries in crouch
+PASS Bone queries in transition
+PASS Bone queries in prone
+PASS Bone queries in slide
+PASS Non-owner cannot claim a snapshot
+PASS Partial reserve plus one unspent smoke
+PASS Repeated overlap consumes nothing
+PASS Incompatible ammo remains
+PASS Body stays until 20 seconds
+PASS Pickup survives body removal
+PASS Two claimants share one balance
+PASS Record expires at 40 seconds
+PASS Batch cleanup
+PASS Long hold never deploys
+PASS Cosmetic cancel consumes nothing
+PASS Early release creates one can
+PASS First contact persists at 30 Hz
+PASS Exactly two seconds at 30 Hz
+PASS Early release creates one can
+PASS First contact persists at 60 Hz
+PASS Exactly two seconds at 60 Hz
+PASS Early release creates one can
+PASS First contact persists at 120 Hz
+PASS Exactly two seconds at 120 Hz
+PASS Single knife event on deploy/action/recover
+PASS Palette and Salvager persist
+PASS Double crouch enters prone
+PASS Blocked recovery preserves small capsule
+PASS Jump exits prone after clearance
+LAND (-22.0, 0.06, -27.45) -> (-22.0, 0.196825, -29.27105)
+PASS Clear approach, crest and landing
+LAND (-22.0, 0.26, -29.4) -> (-22.0, -0.003157, -27.5176)
+PASS Clear approach, crest and landing
+LAND (-7.0, 0.05, -2.0) -> (-7.0, 1.580837, -3.589833)
+PASS Clear approach, crest and landing
+PASS Slide consumes press
+WINDOW CHECKS 194 obstructions []
+PASS All glass openings verified from both sides
+PASS Upper aperture (-51.0, 4.8, -12.0)
+PASS Upper aperture (3.0, 4.8, -10.0)
+PASS Production car body hit
+PASS Near-contact and zero segment
+PASS Visible gap bypasses movement hull
+PASS Outdoor, threshold and room classifications
+PASS Map corners and floor independence
+PASS Interpolated marker 30 Hz
+PASS Interpolated marker 60 Hz
+PASS Interpolated marker 120 Hz
+WARNING: Missing impact surface on /root/SuburbanWarfare/@StaticBody3D@3660 / 0
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] publish (res://Game/Impacts.gd:92)
+         [1] update_flights (res://Game/Match.gd:446)
+         [2] glazing_and_reset (res://Build/GameplayTests.gd:254)
+PASS Single pane continuation stops at following wall
+PASS Surface removal also removes its mark
+PASS Death while holding preserves the unspent charge
+PASS Out of bounds cleanup never blooms
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 30 Hz
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 60 Hz
+PASS Solid mark before timeout
+PASS Pause preserves time
+PASS Mark expires at 10 seconds, 120 Hz
+PASS Reduce flashes disables light
+PASS Light cap
+PASS Lights returned
+PASS Round end releases records
+GAMEPLAY_CHECKS 76 errors=0

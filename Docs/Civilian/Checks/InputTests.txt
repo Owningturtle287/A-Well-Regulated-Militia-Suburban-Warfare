@@ -1,0 +1,76 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6620 ms | Headless test |
+PASS Fresh settings have one C stance key
+PASS Migrate legacy Ctrl
+PASS Keep custom stance key
+PASS Keep existing C conflict intact
+PASS Binding UI swaps conflicting keys
+PASS Explicit Ctrl after migration persists
+PASS Reset restores C
+PASS Score and ambience started
+PASS Audio assets loaded
+PASS menu focus targets
+PASS Unique binding targets
+PASS keyboard lobby navigation
+PASS Single lighting setup in lobby
+PASS Open roster from lobby
+PASS Eight distinct fitted meshes and twenty joints
+PASS Roster wraps backwards
+PASS Keyboard motion selection
+PASS Roster orbit and portrait
+PASS Normalized directional, airborne and turning poses
+PASS Blink uses independent upper eyelids
+PASS Staged collapse
+PASS Reset releases foot contacts
+PASS Exit roster restores the lobby
+PASS Legacy lighting preference ignored
+PASS Obsolete key removed on save
+PASS Model scroll zoom
+PASS Model zoom reset
+PASS Space to start
+PASS Continuous skin and rolled sleeve
+PASS Active bots plant feet on the map
+PASS Sun stays fixed between menus and gameplay
+PASS Baked map dimensions
+PASS Shared bounce lighting on material 0
+PASS Shared bounce lighting on material 5
+PASS Shared bounce lighting on material 6
+PASS Shared bounce lighting on material 8
+PASS Shared bounce lighting on material 11
+PASS Shared bounce lighting on material 12
+PASS Shared bounce lighting on material 16
+PASS Ctrl no longer holds stance
+PASS Logical C with another physical key position
+PASS Keyboard auto-repeat suppressed
+PASS C crouch
+PASS C double tap enters prone
+PASS C exits prone
+PASS Simultaneous Shift and C while moving at speed
+PASS Controller B shares stance action
+PASS 1 second walk including acceleration (-2.0, -0.003156, 8.685898)
+PASS Shift sprint
+PASS C slide consumes press
+PASS No prone on slide repeat
+PASS Jump
+PASS Aim
+PASS Primary click 18
+PASS Interrupted reload
+PASS Reload transfer
+PASS Q Echo
+PASS E Rally
+PASS Esc pauses
+PASS Resumes without firing
+PASS Single input edge
+PASS Back to Auto
+PASS D-pad right
+PASS Enter 1476 (3.0, 0.02807, -14.52352)
+PASS Climb stairs (9.0, 3.228186, -21.77734)
+PASS Descend stairs (9.0, 0.028836, -11.53627)
+PASS Blue House rear exit (4.0, -0.003438, 27.21489)
+PASS VSync preference
+PASS Revert display
+PASS Pointer selection
+PASS v0.2 binding migration
+PASS Invalid settings recovery
+INTEGRATION_ERRORS 0

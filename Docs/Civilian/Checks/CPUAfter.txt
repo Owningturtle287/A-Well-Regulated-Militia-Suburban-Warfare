@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6560 ms | Headless test |
+Units 8 seed 120 ticks 900 after 120 warmup
+Sim usec p50=3140 p95=5668 max=28761
+View usec p50=201 p95=514 max=3834
+Combined usec p50=3379 p95=6003 max=32595

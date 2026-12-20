@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6376 ms | Headless test |
+PASS Rank boundaries
+PASS Radio bank
+PASS Starter wardrobe skips locked entries
+PASS Blue Oxford tab in preview
+PASS No progression in Free Roam
+PASS Match announcement
+PASS Nonessential lines cannot overlap
+PASS Priority call with subtitles
+PASS Pause freezes radio
+PASS Resume radio
+PASS No consecutive local report repeats
+PASS Visible selector travel
+PASS Faster automatic mode
+PASS Minimal fall across a street
+PASS Fall builds over a long lane
+PASS Award once and persist best streak
+PASS Multiple ranks in one match
+PASS Results replace field audio
+PASS Rewards and voice level survive restart
+PASS Rolled sleeves on spawn
+PASS No reward on abandoned round
+CAREER_CHECKS 21 errors=0

@@ -1,0 +1,153 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 13104 ms | Headless test |
+PASS C down at 0, still crouched at 333 ms
+PASS Stand veto under low ceiling
+PASS Tap after head clearance
+PASS C +100 ms C selects prone
+PASS Sprint tap, second tap 17 ms, 800 ms recovery
+SIGHT fps=30 walk=false post_px=0.00057696252735 notch_px=0.36190717564631 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=30 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=60 walk=false post_px=0.00057696252735 notch_px=0.36212385352905 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=60 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=120 walk=false post_px=0.00057696252735 notch_px=0.3623208814429 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+SIGHT fps=120 walk=true post_px=0.00057696252735 notch_px=0.59363605417882 zoom=46.3899803161621 commit=229
+PASS 1080p cosmetic limits and ADS reload
+PASS Cancel before commit
+PASS Release aim mid-reload
+PASS Fire after one commit
+FLIGHT (-26.55, 0.0, -32.0) -> (-18.48697, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 1.59 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-13.1072, 1.580515, -32.0) legal=true path=true
+PASS Pool -22 side -1 idx 0 y 1.59 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 0.95 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 0 y 0.95 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-18.48697, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 1.59 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-13.1072, 1.580515, -32.0) legal=true path=true
+PASS Pool -22 side -1 idx 5 y 1.59 to 1.590
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 0.95 to 1.305
+FLIGHT (-26.55, 0.0, -32.0) -> (-25.67478, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side -1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (-17.45, 0.0, -32.0) -> (-25.51303, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 1.59 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-28.7705, 1.583016, -32.0) legal=true path=true
+PASS Pool -22 side 1 idx 0 y 1.59 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 0.95 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 0 y 0.95 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-25.51303, 1.333898, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 1.59 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-28.7705, 1.583016, -32.0) legal=true path=true
+PASS Pool -22 side 1 idx 5 y 1.59 to 1.590
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 0.983937, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 0.95 to 1.305
+FLIGHT (-17.45, 0.0, -32.0) -> (-18.32522, 1.011348, -32.0) legal=false path=false
+PASS Pool -22 side 1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (37.45, 0.0, 33.0) -> (45.51303, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 1.59 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (50.8928, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side -1 idx 0 y 1.59 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 0.95 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 1.011348, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 0 y 0.95 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (45.51303, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 1.59 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (50.8928, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side -1 idx 5 y 1.59 to 1.590
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 0.95 to 1.305
+FLIGHT (37.45, 0.0, 33.0) -> (38.32522, 1.011348, 33.0) legal=false path=false
+PASS Pool 42 side -1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+FLIGHT (46.55, 0.0, 33.0) -> (38.48697, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 1.59 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (33.1072, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side 1 idx 0 y 1.59 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 0.95 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 1.011347, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 0 y 0.95 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (38.48697, 1.333898, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 1.59 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (33.1072, 1.580515, 33.0) legal=true path=true
+PASS Pool 42 side 1 idx 5 y 1.59 to 1.590
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 0.983937, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 0.95 to 1.305
+FLIGHT (46.55, 0.0, 33.0) -> (45.67478, 1.011347, 33.0) legal=false path=false
+PASS Pool 42 side 1 idx 5 y 0.95 to 1.590
+PASS ADS gated fire / alternate
+PASS ADS gated fire / alternate
+PASS Intact pane rejects traversal
+PASS Independent pane hit 1
+PASS Independent pane hit 2
+PASS Independent pane hit 3
+PASS Pane disappears from both paths
+PASS Sill retained
+SWEEP window 1 [(-56.65, -0.003477, -11.05), (-56.65, 0.976, -11.05), (-56.65, 0.976, -12.84), (-56.65, 0.04, -12.84)]
+PASS Broken window side 1
+SWEEP window -1 [(-56.65, 0.029043, -12.95), (-56.65, 0.976, -12.95), (-56.65, 0.976, -11.16), (-56.65, 0.008, -11.16)]
+PASS Broken window side -1
+PASS Blocked landing veto
+PASS Narrow aperture veto
+PASS Oblique car -0.21
+PASS Oblique car 0.21
+PASS Restart restores pane
+PASS Glancing thin moving slope / metal side 1.0
+PASS Glancing thin moving slope / metal side -1.0
+PASS Glancing thin moving slope / masonry side 1.0
+PASS Glancing thin moving slope / masonry side -1.0
+PASS Glancing thin moving slope / wood side 1.0
+PASS Glancing thin moving slope / wood side -1.0
+PASS Glancing thin moving slope / water side 1.0
+PASS Glancing thin moving slope / water side -1.0
+PASS Glancing thin moving slope / glass side 1.0
+PASS Glancing thin moving slope / glass side -1.0
+PASS Glancing thin moving slope / generic side 1.0
+PASS Glancing thin moving slope / generic side -1.0
+BOUNDS decals=64 voices=20 fragments=96 panes=153
+PASS Burst budgets
+PASS 15 Hz moving target spam / contact sprint=false
+PASS 15 Hz moving target spam / miss sprint=false
+PASS 15 Hz moving target spam / blocked sprint=false
+PASS 15 Hz moving target spam / contact sprint=true
+PASS 15 Hz moving target spam / miss sprint=true
+PASS 15 Hz moving target spam / blocked sprint=true
+HANDS fov=72 rate=30 samples=172 peak_step=17.753061841643 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=72 rate=60 samples=344 peak_step=9.29157334215284 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=72 rate=120 samples=688 peak_step=5.10336879121908 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=30 samples=172 peak_step=20.1797016952489 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=60 samples=344 peak_step=10.3178297555148 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+HANDS fov=110 rate=120 samples=688 peak_step=5.52807464956553 seam_mm=0.0 flips=0
+PASS Continuous forearm, both melee profiles
+REPLAY start=120 death=420 last=450 speed=3.75170532060027 ring=390
+PASS Pre-roll and post-roll
+PASS Single respawn, no replay writes / ticks=121
+REPLAY start=0 death=12 last=42 speed=1.0 ring=390
+PASS Pre-roll and post-roll
+PASS Single respawn, no replay writes / ticks=121
+REPLAY start=0 death=85 last=115 speed=1.30741246020918 ring=390
+PASS Pre-roll and post-roll
+PASS Remapped skip
+PASS Single respawn, no replay writes / ticks=121
+POLISH errors=0

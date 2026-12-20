@@ -1,0 +1,24 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 8978 ms | Headless test |
+KICK hip_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00686962436885 swing=0.02907814830542 camera=0.0073955792468 settle_steps=11
+KICK hip_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301156819 swing=0.04766291379929 camera=0.01611598953605 settle_steps=11
+KICK hip_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.01072301063687 swing=0.04766288399696 camera=0.01611598813906 settle_steps=11
+KICK ads_still_1 n=1 peak=0.00179999996908 +250ms=0.00049548741663 prop=0.00495241954923 swing=0.02368027251214 camera=0.00532481702976 settle_steps=11
+KICK ads_still_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750699592754 swing=0.03764926735312 camera=0.0116035155952 settle_steps=10
+KICK ads_move_18 n=18 peak=0.04199999943376 +250ms=0.01156137231737 prop=0.00750698894262 swing=0.03764927806333 camera=0.0116035155952 settle_steps=10
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=30 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.06666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.05 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=120 elevation=0.0 move=0.0 xz=20.3317680358887 contact=1.04166666666667 wall_before=false
+THROW hz=60 elevation=-10.0 move=0.0 xz=12.689115524292 contact=0.66666666666667 wall_before=false
+THROW hz=60 elevation=10.0 move=0.0 xz=28.3449115753174 contact=1.46666666666667 wall_before=false
+THROW hz=60 elevation=0.0 move=5.0 xz=21.9914741516113 contact=1.05 wall_before=false
+THROW hz=60 elevation=0.0 move=0.0 xz=4.0643835067749 contact=0.93333333333333 wall_before=true
+THROW hz=60 elevation=0.0 move=0.0 xz=19.0182800292969 contact=0.98333333333333 wall_before=false
+BENCH errors=0

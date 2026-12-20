@@ -10,6 +10,8 @@ Select **Play → Start Match**. The first side to 40 wins, with a six-minute li
 
 The default character wears a rolled ivory Oxford, charcoal denim and a brown leather watch. Open **Roster** for a relaxed view, then select a movement to see the carry pose. **Career** keeps all five outfit and wristwear IDs. The second outfit now uses a blue work shirt. Bots, replay and first person share each character’s skin and clothing palette.
 
+[Civilian rig, matched frames, test results and known limitations](Docs/Civilian.md) · [Roster](Docs/Civilian/Showroom.jpg) · [Reload at quarter speed](Docs/Civilian/After/Reload.mp4)
+
 ## Gameplay in 0.14.0
 
 [Gameplay polish and test results](Docs/Polish.md)

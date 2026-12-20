@@ -25,6 +25,18 @@
 | Godot runtime and built-in theme font | Godot Engine contributors, Juan Linietsky and Ariel Manzur. https://github.com/godotengine/godot/tree/4.7.2-stable | MIT engine. Third-party components have their own licenses. See Godot-LICENSE.txt and Godot-COPYRIGHT.txt. Official runtime in Windows archive only. |
 | Built-in ANGLE translation layer | Official Godot Windows export templates. The ANGLE Project Authors. | Bundled for Direct3D fallback. See ANGLE-LICENSE.txt and engine notices. |
 
+## Civilian assets in 0.15.0
+
+The table above also records previous releases and authoring inputs. The [current mesh inventory, rig and import notes](Civilian.md) identify which surfaces remain live.
+
+| Source | Outputs and rights |
+| --- | --- |
+| Build/CivilianHands.py, Build/Contacts.py, Palms.bin and ContactPoses.bin | StudioL/R and StreetL/R. Project-specific geometry and weights derived from the credited CC0 adult hand and skin UVs. |
+| Build/Civilian.py, Cast0–3 and Game/Cast.gd | Oxford.bin, hair, belt, shirt, laces and fitted civilian variants. Original procedural surfaces fitted to the credited MakeHuman adult, retaining the credited CC0 face, eyes, brows, boot and trouser sources. |
+| Build/SkinField.py and project shaders | Original generated relief, follicles, pigmentation and roughness in Dermis.png. Native procedural weave, seams, nails, stubble, iris and leather shading. |
+| Game/Arms.gd, Chronograph.gd and Dial.gdshader | Original rolled cloth, stitched band, case, dial, hands and crystal. |
+| Docs/Civilian | Game captures and analysis. The supplied workshop, figure and reload images were visual references only. They are excluded from the repository and the build. |
+
 ## Source records
 
 - [MakeHuman asset packs](https://static.makehumancommunity.org/assets/assetpacks/) and [system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)

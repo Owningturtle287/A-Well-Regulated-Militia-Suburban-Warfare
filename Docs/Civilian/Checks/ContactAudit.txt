@@ -1,0 +1,14 @@
+detail socket 0 Body min 0.582 mm vertices within 2 mm 37
+detail socket 1 BX25 min 0.345 mm vertices within 2 mm 737
+detail socket 2 Body min 0.530 mm vertices within 2 mm 141
+detail socket 3 Bolt min 1.852 mm vertices within 2 mm 1
+side 1 samples 17800 unique hand frames 5192 detail probes 39725
+hand minima mm [11.71 -0.79  0.79 -0.96 -0.29 -0.39 10.14] worst 0/0/3.16/166/0.5 block 3 below -2 mm 0
+cuff minima mm [99.67 53.34 48.83 17.14 31.09 82.7   4.38] worst cut/2/2.51/start block 6 below -2 mm 0
+longest consecutive hand outliers 0
+side 0 samples 17800 unique hand frames 6614 detail probes 198534
+hand minima mm [ -0.22   3.75  26.96 107.93 100.02  51.85  -0.58] worst 4/0/3.16/98/0.75 block 6 below -2 mm 0
+cuff minima mm [28.13 15.97 10.46  9.02 11.42 95.32 14.21] worst 0/0/3.16/158/0.0 block 3 below -2 mm 0
+longest consecutive hand outliers 0
+CONTACT_ERRORS 0
+0

@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6345 ms | Headless test |
+PASS BX-25 match capacity
+PASS Seated magazine silhouette relative to stock and overall length
+PASS Old, replacement and first-person magazines share the same mesh
+PASS Curved handle belongs to the same sliding mesh in both views
+PASS Paddle clears both ends of the recessed window
+PASS Preview latch moves before withdrawal
+PASS Preview withdraws the magazine
+PASS Seated replacement before bolt motion
+PASS Class preview resets
+PASS Controller can preview the same take
+PASS Reopening Classes clears preview time
+PASS Smoked oak retains the magazine profile
+PASS Live shot drives the trigger once
+PASS Bolt cycles on both rigs
+PASS One shell per fired round
+PASS Case appears during bolt opening
+PASS Ejection carries to the right and up
+PASS Bolt and trigger return to rest
+PASS Shell separates and tumbles after the bolt returns
+PASS Pause freezes spent cases
+PASS Case bounces and rests on the map
+PASS Spent brass retires
+PASS Rest pose after cancellation at 0.37
+PASS Rest pose after cancellation at 0.71
+PASS Rest pose after cancellation at 1.23
+PASS Rest pose after cancellation at 1.60
+PASS Rest pose after cancellation at 2.52
+PASS Preview and cancelled reloads do not produce cases
+PASS World rig ejects through its own port and reuses the pool
+PASS Match reset clears active and queued shells
+PASS Rapid fire ejects exactly once per spent round
+PASS Independent spin on instances sharing a mesh
+PASS Dry trigger does not eject
+PASS Bounded pool recycles the oldest cases
+RIFLE_CHECKS 34 errors=0

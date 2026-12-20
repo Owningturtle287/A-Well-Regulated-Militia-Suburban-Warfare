@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 5400 ms | Headless test |
+PASS Free Roam has no timer, visible bots or bot collisions
+PASS Ground distance drives stride
+PASS Steady walk speed
+PASS Camera interpolates between physics ticks
+PASS Mouse look bypasses positional delay
+PASS Sprint field change stays bounded
+PASS Slide steers with lateral input
+PASS Back input brakes slide
+PASS Stand up and settle
+PASS Jump cannot repeat in midair
+PASS Jump just before landing is buffered
+PASS Fall speed produces a landing dip and recovery
+PASS Low planter allows vault
+PASS Vault clears the obstacle and returns to the street
+PASS No phantom footsteps or bob at a wall
+PASS Near-wall arm pose
+PASS Tall wall rejects vault
+PASS Low ceiling prevents standing through geometry
+PASS Stand after headroom clears
+PASS Short ledge grace window
+PASS Local lower body is attached
+PASS Hide local legs
+PASS Reduced Motion suppresses roll, bob and dynamic FOV
+PASS Camera shortcut in pause menu
+PASS Motion preference round trip
+PASS Reset discards motion history
+PASS Regular match restores both teams
+MOTION_CHECKS 27 errors=0

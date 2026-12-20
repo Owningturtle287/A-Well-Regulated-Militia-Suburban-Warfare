@@ -1,0 +1,21 @@
+Selected lines from https://github.com/Owningturtle287/A-Well-Regulated-Militia-Suburban-Warfare/actions/runs/50639732110/job/156256993090
+Revision 9ab783224d1320bab0f0c83e2846c13fe86b4baf
+Duplicate output and timestamp prefixes removed
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+INTEGRATION_ERRORS 0
+MOTION_CHECKS 27 errors=0
+FEEDBACK_CHECKS 47 errors=0
+GAMEPLAY_CHECKS 76 errors=0
+AGENT_CHECKS 35 errors=0
+POLISH errors=0
+BENCH errors=0
+PLANTED n=27500 mm p95=0.00001490116119 peak=0.00006828570065 deg p95=0.0 peak=0.05595290968074
+VIEW_SAMPLES 17800 errors=0
+CAREER_CHECKS 21 errors=0
+RIFLE_CHECKS 34 errors=0
+CHECKS 1219 passed / 0 failed
+SHA256 aa68a14cb5fa54ff4b9a8eaa46ca953715497fa1dd557e107ae7dbfb10432248
+CHECKS_DONE errors=0 elapsed_ms=38447
+OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Microsoft) - ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.20348.5756)
+CAPTURES_DONE

@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6796 ms | Headless test |
+DISTRICT full lots 24 links 40
+ROUTE 1472 stairs failures 0
+ROUTE 1472 failures 0
+ROUTE 1476 stairs failures 0
+ROUTE 1476 failures 0
+ROUTE 1480 failures 0
+ROUTE 1473 failures 0
+ROUTE 1477 failures 0
+ROUTE 22 failures 0
+ROUTE Mercer west failures 0
+ROUTE Linden failures 0
+ROUTE Wren failures 0
+ROUTE North greenway failures 0
+ROUTE South greenway failures 0
+ROUTE East link failures 0
+ROUTE West link failures 0
+CONTACT { "closed": 18, "porch": 46, "plinth": 46, "rail": 6, "room": 146, "street.post": 4, "median": 4, "fence": 20, "pool": 112, "mail": 39, "bin": 13, "utility": 8, "cone": 6, "cone.core": 6, "bench": 9, "garden": 11, "tree": 39, "hoop": 1 }
+CHECKS 1219 passed / 0 failed

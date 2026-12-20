@@ -1,0 +1,39 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 6331 ms | Headless test |
+PASS Opaque wall provides no observation or report
+PASS Visual acquisition delayed
+PASS Breaking sight freezes the observation and detects hard cover
+PASS Hidden position never refreshed
+PASS Reacquisition costs time
+PASS Chord attenuation through thin and dense smoke
+PASS Clip optical depth at observer and target
+PASS Partial sight produces weaker observations
+PASS Dense smoke withholds silhouette
+PASS Expired observation removed
+PASS Sound yields an uncertain location
+PASS An uncertain cue can cause an actual shot in smoke
+PASS No rear perception without a cue
+PASS Team, range, duplicate and sender cooldown
+PASS No immediate radio knowledge
+PASS Delayed report retains timestamp and loses certainty
+PASS Replay discarded
+PASS Expired report discarded
+PASS Only teammates see destination leases
+PASS Passage contention
+PASS Congestion leads to a different route
+PASS Leases expire
+PASS Bounded decaying regional adaptation
+PASS Round clears learning
+PASS Late close score changes planning without stat overrides
+PASS Normal opening
+PASS Bounded angular acceleration and speed 0
+PASS Bounded angular acceleration and speed 1
+PASS Bounded angular acceleration and speed 2
+PASS Bot climbed 1472.0 (-57.0, 3.007975, -21.92581)
+PASS Bot climbed 1476.0 (9.0, 3.027684, -19.97088)
+PASS One audible lethal cue wins a mixed frame
+PASS Local dry bus
+PASS Distinct quieter head cue
+PASS Interface slider mutes hit cues
+AGENT_CHECKS 35 errors=0

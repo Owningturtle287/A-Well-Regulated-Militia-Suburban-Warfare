@@ -1,0 +1,57 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mercer Bend ready in 8102 ms | Headless test |
+PASS No instant damage
+PASS Velocity, drag and drop
+PASS Flight freezes in pause
+PASS Single contact and delayed confirmation
+PASS Fixed zone values across range
+PASS Live mobility and dispersion
+WARNING: Missing impact surface on /root/SuburbanWarfare/@StaticBody3D@3294 / 0
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] publish (res://Game/Impacts.gd:92)
+         [1] update_flights (res://Game/Match.gd:446)
+         [2] run (res://Build/FeedbackTests.gd:101)
+PASS Segment stops on thin cover
+PASS Profile range limit
+PASS Visible skeleton flinch
+PASS Blood coverage accumulates and follows source
+PASS Impact changes POV direction
+PASS Reduced motion suppresses impulse
+PASS Clean screen setting
+PASS Health recovery clears edge texture
+PASS Layered camera and hand kick
+PASS Follow-up variation
+PASS Recoil settles
+PASS Old insert moves with glove
+PASS New insert enters independently
+PASS No premature transfer
+PASS Five cues and one transfer
+PASS Partial reload skips slide and extra cues
+PASS Shared opening finishes before slide gesture
+PASS Slide starts between sound cues
+PASS Empty gesture reaches both rigs
+PASS Right hand follows moving detail
+PASS Slide returns before ammo transfer
+PASS Empty reload with short reserve
+PASS Manual empty reload repeats gesture
+PASS Sprint preserves empty reload without an early transfer
+PASS Proper joint frames on both sides
+PASS Wrist and forearm anchors coincide throughout playback
+PASS Continuous wrists and cuffs over 2.20 seconds, max 14.79 degrees per sample
+PASS Proper joint frames on both sides
+PASS Wrist and forearm anchors coincide throughout playback
+PASS Continuous wrists and cuffs over 3.16 seconds, max 14.79 degrees per sample
+PASS Distance and obstruction lower level
+PASS Independent acoustic buses
+PASS Foley assets available
+PASS Remote shots past the old cutoff are scheduled
+PASS Distant sound delayed
+PASS Positional playback on arrival
+PASS Own shot is immediate
+PASS Mute other shots
+PASS Feedback settings round trip
+PASS Impact budget and reduced flashes
+PASS Return to lobby purges flight and audio
+FEEDBACK_CHECKS 47 errors=0
